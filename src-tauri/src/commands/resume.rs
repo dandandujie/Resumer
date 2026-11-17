@@ -599,8 +599,10 @@ mod tests {
     fn setup_conn() -> Connection {
         let conn = Connection::open_in_memory().unwrap();
         conn.execute_batch("PRAGMA foreign_keys=ON;").unwrap();
-        conn.execute_batch(include_str!("../../migrations/001_initial.sql"))
-            .unwrap();
+        conn.execute_batch(include_str!(
+            "../../../crates/resumer-core/migrations/001_initial.sql"
+        ))
+        .unwrap();
         conn.execute(
             "INSERT INTO users (id, fingerprint, settings) VALUES (?1, ?2, ?3)",
             params!["user-1", "fingerprint-1", "{}"],

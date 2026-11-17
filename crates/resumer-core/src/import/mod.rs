@@ -5,15 +5,15 @@ use zip::ZipArchive;
 
 use crate::db::repo::resume as resume_repo;
 #[derive(Debug)]
-pub(crate) struct ImportAssets {
-    pub(crate) text: String,
-    pub(crate) avatar: Option<String>,
+pub struct ImportAssets {
+    pub text: String,
+    pub avatar: Option<String>,
     /// 只包含从文件里推断出来的字段（fontScheme / fontSize / margin），由调用方与基底合并。
-    pub(crate) inferred_theme: Value,
+    pub inferred_theme: Value,
 }
 
 /// 导入的主题 = 前端传入的基底（唯一默认主题）⊕ 从文件推断出的字段。Rust 侧不保存默认值。
-pub(crate) fn merge_theme(mut base: Value, inferred: &Value) -> Value {
+pub fn merge_theme(mut base: Value, inferred: &Value) -> Value {
     if let (Some(target), Some(extra)) = (base.as_object_mut(), inferred.as_object()) {
         for (key, value) in extra {
             target.insert(key.clone(), value.clone());
@@ -22,7 +22,7 @@ pub(crate) fn merge_theme(mut base: Value, inferred: &Value) -> Value {
     base
 }
 
-pub(crate) fn pick_avatar_candidate(images: Vec<(u32, u32, Vec<u8>)>) -> Option<Vec<u8>> {
+pub fn pick_avatar_candidate(images: Vec<(u32, u32, Vec<u8>)>) -> Option<Vec<u8>> {
     images
         .into_iter()
         .filter(|(width, height, _)| {
@@ -124,7 +124,7 @@ fn docx_reader_text(value: &Value, output: &mut String) {
     }
 }
 
-pub(crate) fn docx_text(xml: &str) -> String {
+pub fn docx_text(xml: &str) -> String {
     let mut output = Vec::new();
     let mut cursor = 0;
     while let Some(relative) = xml[cursor..].find("<w:tr") {
@@ -211,7 +211,7 @@ fn docx_theme(styles: &str, document: &str) -> Value {
     Value::Object(inferred)
 }
 
-pub(crate) fn parse_docx_assets(bytes: &[u8]) -> Result<ImportAssets, String> {
+pub fn parse_docx_assets(bytes: &[u8]) -> Result<ImportAssets, String> {
     crate::db::repo::document::validate(bytes)?;
     let reader = docx_rs::read_docx(bytes).map_err(|e| format!("DOCX 读取失败: {}", e))?;
     let reader_json: Value = serde_json::from_str(&reader.json())
@@ -278,7 +278,7 @@ fn pdf_font_scheme(document: &lopdf::Document, page_id: lopdf::ObjectId) -> Opti
         })
 }
 
-pub(crate) fn parse_pdf_assets(bytes: &[u8]) -> Result<ImportAssets, String> {
+pub fn parse_pdf_assets(bytes: &[u8]) -> Result<ImportAssets, String> {
     let document = lopdf::Document::load_mem(bytes).map_err(|e| format!("PDF 读取失败: {}", e))?;
     let page_id = *document.get_pages().values().next().ok_or("PDF 没有页面")?;
     let mut images = Vec::new();
@@ -335,7 +335,7 @@ pub(crate) fn parse_pdf_assets(bytes: &[u8]) -> Result<ImportAssets, String> {
     })
 }
 
-pub(crate) fn extract_knowledge_text(filename: &str, bytes: &[u8]) -> Result<String, String> {
+pub fn extract_knowledge_text(filename: &str, bytes: &[u8]) -> Result<String, String> {
     let extension = filename
         .rsplit('.')
         .next()
@@ -358,10 +358,7 @@ pub(crate) fn extract_knowledge_text(filename: &str, bytes: &[u8]) -> Result<Str
     }
 }
 
-pub(crate) fn crop_avatar_from_box(
-    parsed: &mut Value,
-    bytes: &[u8],
-) -> Result<Option<String>, String> {
+pub fn crop_avatar_from_box(parsed: &mut Value, bytes: &[u8]) -> Result<Option<String>, String> {
     let box_value = parsed
         .get("sections")
         .and_then(Value::as_array)
@@ -403,7 +400,7 @@ pub(crate) fn crop_avatar_from_box(
     Ok(Some(image_data_url(output.into_inner())?))
 }
 
-pub(crate) fn add_avatar(parsed: &mut Value, avatar: Option<String>) {
+pub fn add_avatar(parsed: &mut Value, avatar: Option<String>) {
     let Some(avatar) = avatar else {
         return;
     };
@@ -421,7 +418,7 @@ pub(crate) fn add_avatar(parsed: &mut Value, avatar: Option<String>) {
 }
 
 /// 视觉模型返回的 avatarBox 只用于裁剪，不属于简历数据，落库前删掉。
-pub(crate) fn strip_avatar_box(parsed: &mut Value) {
+pub fn strip_avatar_box(parsed: &mut Value) {
     if let Some(sections) = parsed.get_mut("sections").and_then(Value::as_array_mut) {
         for section in sections {
             if let Some(content) = section.get_mut("content").and_then(Value::as_object_mut) {
@@ -431,7 +428,7 @@ pub(crate) fn strip_avatar_box(parsed: &mut Value) {
     }
 }
 
-pub(crate) fn persist_import(
+pub fn persist_import(
     conn: &mut rusqlite::Connection,
     user_id: &str,
     parsed: &Value,

@@ -81,11 +81,7 @@ impl From<reqwest::Error> for ProviderError {
     }
 }
 
-pub(crate) fn api_error(
-    status: reqwest::StatusCode,
-    body: &str,
-    config: &AIConfig,
-) -> ProviderError {
+pub fn api_error(status: reqwest::StatusCode, body: &str, config: &AIConfig) -> ProviderError {
     let mut message = body.to_owned();
     for key in [
         &config.api_key,

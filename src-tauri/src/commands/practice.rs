@@ -9,7 +9,7 @@ use crate::{
         AppDb,
         repo::{practice as repo, resume, version},
     },
-    knowledge::{self, compiler},
+    knowledge::compiler,
 };
 use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::{Value, json};
@@ -404,7 +404,7 @@ pub fn practice_wiki_prepare(
     db: State<AppDb>,
     id: String,
 ) -> Result<Value, CommandError> {
-    let root = knowledge::ensure(&app).map_err(err)?;
+    let root = crate::commands::knowledge_root(&app).map_err(err)?;
     let conn = db.conn.lock().map_err(err)?;
     let session = repo::get(&conn, &id).map_err(err)?;
     if session["summary"].is_null() {

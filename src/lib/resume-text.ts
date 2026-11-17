@@ -1,7 +1,7 @@
 import { CJK_FONTS, LATIN_FONTS, isFontSchemeId, isLatinFontId } from '@/lib/theme-config';
 
 /**
- * 简历文本字段的内联标记（与 src-tauri/src/export/inline.rs 同一算法，见 docs/plans/2026-09-05-optimization/标记语法.md）：
+ * 简历文本字段的内联标记（与 crates/resumer-core/src/export/inline.rs 同一算法，见 docs/plans/2026-09-05-optimization/标记语法.md）：
  * `**粗体**` `*斜体*` `__下划线__` `` `代码` `` 是开关式标记；`{{color=#c00}}…{{/color}}`
  * `{{size=12}}…{{/size}}`（pt）`{{font=songti}}…{{/font}}`（中文字体 id）是可嵌套的属性标记；
  * `\` 转义其后的 `\ * _ ` {`。

@@ -223,7 +223,7 @@ pub fn prune_unreferenced(conn: &Connection) -> rusqlite::Result<()> {
 mod tests {
     use super::*;
     use std::io::Write;
-    const FIXTURE: &[u8] = include_bytes!("../../../../scripts/fixtures/original-document.docx");
+    const FIXTURE: &[u8] = include_bytes!("../../../../../scripts/fixtures/original-document.docx");
 
     fn setup() -> Connection {
         let conn = Connection::open_in_memory().unwrap();

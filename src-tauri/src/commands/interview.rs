@@ -61,7 +61,9 @@ pub async fn interview_chat(
         jd,
         round.as_deref().unwrap_or(""),
     );
-    if let Ok(context) = crate::knowledge::prompt_context(&app) {
+    if let Ok(context) = crate::commands::knowledge_root(&app)
+        .and_then(|root| crate::knowledge::prompt_context(&root, &db))
+    {
         system_prompt.push_str(&context);
     }
     if !external.is_empty() {
@@ -77,22 +79,30 @@ pub async fn interview_chat(
         })
         .collect();
 
-    let res =
-        match stream::stream_chat(&app, &stream_id, &cfg, &system_prompt, &chat_msgs, None).await {
-            Ok(r) => r,
-            Err(e) => {
-                let msg = e.to_string();
-                log::error!("interview_chat stream failed: {msg}");
-                let _ = app.emit(
-                    "ai-chat-event",
-                    json!({
-                        "streamId": &stream_id,
-                        "event": { "type": "error", "message": msg }
-                    }),
-                );
-                return Err(CommandError { message: msg });
-            }
-        };
+    let res = match stream::stream_chat(
+        &crate::commands::emitter(&app),
+        &stream_id,
+        &cfg,
+        &system_prompt,
+        &chat_msgs,
+        None,
+    )
+    .await
+    {
+        Ok(r) => r,
+        Err(e) => {
+            let msg = e.to_string();
+            log::error!("interview_chat stream failed: {msg}");
+            let _ = app.emit(
+                "ai-chat-event",
+                json!({
+                    "streamId": &stream_id,
+                    "event": { "type": "error", "message": msg }
+                }),
+            );
+            return Err(CommandError { message: msg });
+        }
+    };
 
     stream::clear_cancel(&stream_id);
     let _ = app.emit(

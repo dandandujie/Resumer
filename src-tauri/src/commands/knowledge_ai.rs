@@ -3,10 +3,7 @@ use super::{
     recordings::{self, SpeechConfig},
     workspace::generate,
 };
-use crate::{
-    db::AppDb,
-    knowledge::{self, library},
-};
+use crate::{db::AppDb, knowledge::library};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -127,7 +124,7 @@ pub async fn library_audio_transcribe(
 ) -> Result<Value, CommandError> {
     let _job = recordings::job(&format!("asset:{asset_id}"))?;
     let url = recordings::endpoint(&config)?;
-    let root = knowledge::ensure(&app).map_err(err)?;
+    let root = crate::commands::knowledge_root(&app).map_err(err)?;
     let (path, filename) = {
         let conn = db.conn.lock().map_err(err)?;
         original(&conn, &root, &asset_id)?
@@ -476,7 +473,8 @@ mod tests {
         std::fs::create_dir_all(&root).unwrap();
         let mut conn = conn;
         let collection =
-            library::put_collection(&conn, None, "测试", "", "", "document", true).unwrap();
+            library::put_collection_tags(&conn, None, "测试", "", "", "document", true, Some(&[]))
+                .unwrap();
         let text = format!("{}全文最后一段独有证据", "长资料🦀".repeat(5000));
         let asset =
             library::import(&mut conn, &root, &collection, "全文.md", text.as_bytes()).unwrap();

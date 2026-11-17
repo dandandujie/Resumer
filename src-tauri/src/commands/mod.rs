@@ -9,8 +9,11 @@ pub mod knowledge;
 pub mod resume;
 pub mod user;
 
+use std::path::PathBuf;
+
 use serde::Serialize;
 use serde_json::Value;
+use tauri::{AppHandle, Emitter, Manager};
 
 use crate::ai::provider::AIConfig;
 
@@ -38,6 +41,19 @@ pub(crate) fn cfg_from(config: Value) -> Result<AIConfig, CommandError> {
     serde_json::from_value(config).map_err(|error| CommandError {
         message: format!("AI 配置无效: {error}"),
     })
+}
+
+/// 知识库根目录：Tauri 解析应用数据目录，其余交给核心。
+pub(crate) fn knowledge_root(app: &AppHandle) -> Result<PathBuf, String> {
+    let data_dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    crate::knowledge::ensure(&data_dir)
+}
+
+/// 核心推送事件的出口：转发到 Tauri 事件总线。
+pub(crate) fn emitter(app: &AppHandle) -> impl Fn(&str, Value) + Send + Sync + '_ {
+    move |event, payload| {
+        let _ = app.emit(event, payload);
+    }
 }
 
 pub mod lifecycle;

@@ -12,7 +12,7 @@ import {
   type InlineRun,
 } from '../src/lib/resume-text';
 
-// 与 src-tauri/src/export/inline.rs 的用例对齐：同一段标记，前端出 HTML，Rust 出 Run
+// 与 crates/resumer-core/src/export/inline.rs 的用例对齐：同一段标记，前端出 HTML，Rust 出 Run
 assert.equal(md('**粗体** *斜体* __下划线__ `代码`'), '<strong>粗体</strong> <em>斜体</em> <u>下划线</u> <code>代码</code>');
 assert.equal(md('{{color=#C00}}红{{/color}}'), '<span data-fmt style="color:#c00">红</span>');
 assert.equal(md('{{size=12}}大{{/size}}'), '<span data-fmt style="font-size:12pt">大</span>');

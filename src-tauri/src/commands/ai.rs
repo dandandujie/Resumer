@@ -19,7 +19,7 @@ pub(crate) async fn prefetch_context(
     query: &str,
 ) -> String {
     let mut sections = Vec::new();
-    if let Ok(root) = crate::knowledge::ensure(app) {
+    if let Ok(root) = crate::commands::knowledge_root(app) {
         if let Ok(conn) = db.conn.lock()
             && let Ok(hits) = crate::knowledge::fts::search(&conn, query, None, 5)
             && !hits.is_empty()

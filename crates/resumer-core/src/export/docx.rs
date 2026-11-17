@@ -468,7 +468,7 @@ fn avatar_bytes(value: &str) -> Result<Option<Vec<u8>>, String> {
 
 /// 圆形头像：先居中裁成正方形，再把圆外像素置为透明。Word 没有稳定的图形裁剪 API，
 /// 直接给它一张带透明角的 PNG 最可靠。
-pub(crate) fn circle_avatar_png(bytes: &[u8]) -> Result<Vec<u8>, String> {
+pub fn circle_avatar_png(bytes: &[u8]) -> Result<Vec<u8>, String> {
     let source = image::load_from_memory(bytes).map_err(|e| format!("头像解码失败: {}", e))?;
     let (width, height) = (source.width(), source.height());
     let side = width.min(height);
@@ -947,7 +947,7 @@ pub fn generate_docx(
     theme: &ResolvedTheme,
     output_path: &Path,
 ) -> Result<(), String> {
-    let fonts = Path::new(env!("CARGO_MANIFEST_DIR")).join("fonts");
+    let fonts = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src-tauri/fonts");
     generate_docx_with_fonts(sections, language, theme, output_path, Some(&fonts))
 }
 

@@ -1,10 +1,10 @@
 use std::collections::HashSet;
 use std::sync::{Mutex, OnceLock};
 
+use crate::Emit;
 use futures::StreamExt;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter};
 
 use super::provider::{AIConfig, ChatMessage, ProviderError, ToolSpec};
 
@@ -95,14 +95,14 @@ fn is_native_search_error(msg: &str) -> bool {
 }
 
 pub async fn stream_chat(
-    app: &AppHandle,
+    sink: Emit<'_>,
     stream_id: &str,
     config: &AIConfig,
     system: &str,
     messages: &[ChatMessage],
     tools: Option<&[ToolSpec]>,
 ) -> Result<ChatStreamResult, ProviderError> {
-    let result = stream_dispatch(app, stream_id, config, system, messages, tools).await;
+    let result = stream_dispatch(sink, stream_id, config, system, messages, tools).await;
     if config.web_search_mode == "native"
         && let Err(error) = &result
         && is_native_search_error(&error.to_string())
@@ -110,13 +110,13 @@ pub async fn stream_chat(
         log::warn!("native search rejected ({error}); retrying without built-in search");
         let mut fallback = config.clone();
         fallback.web_search_mode = "off".into();
-        return stream_dispatch(app, stream_id, &fallback, system, messages, tools).await;
+        return stream_dispatch(sink, stream_id, &fallback, system, messages, tools).await;
     }
     result
 }
 
 async fn stream_dispatch(
-    app: &AppHandle,
+    sink: Emit<'_>,
     stream_id: &str,
     config: &AIConfig,
     system: &str,
@@ -124,37 +124,38 @@ async fn stream_dispatch(
     tools: Option<&[ToolSpec]>,
 ) -> Result<ChatStreamResult, ProviderError> {
     match config.provider.as_str() {
-        "anthropic" => stream_anthropic(app, stream_id, config, system, messages, tools).await,
-        "gemini" => stream_gemini(app, stream_id, config, system, messages, tools).await,
+        "anthropic" => stream_anthropic(sink, stream_id, config, system, messages, tools).await,
+        "gemini" => stream_gemini(sink, stream_id, config, system, messages, tools).await,
         _ => {
             // GPT models default to the OpenAI Responses protocol; if that endpoint
             // is unavailable (e.g. a relay that only speaks chat/completions), the
             // request fails before anything streams, so we fall back to chat.
             if config.model.to_ascii_lowercase().contains("gpt") {
-                match stream_openai_responses(app, stream_id, config, system, messages, tools).await
+                match stream_openai_responses(sink, stream_id, config, system, messages, tools)
+                    .await
                 {
                     Ok(r) => Ok(r),
                     Err(e) => {
                         log::warn!(
                             "responses API unavailable ({e}); falling back to chat/completions"
                         );
-                        stream_openai(app, stream_id, config, system, messages, tools).await
+                        stream_openai(sink, stream_id, config, system, messages, tools).await
                     }
                 }
             } else {
-                stream_openai(app, stream_id, config, system, messages, tools).await
+                stream_openai(sink, stream_id, config, system, messages, tools).await
             }
         }
     }
 }
 
-fn emit(app: &AppHandle, stream_id: &str, event: StreamEvent) {
+fn emit(sink: Emit<'_>, stream_id: &str, event: StreamEvent) {
     let payload = json!({ "streamId": stream_id, "event": event });
-    let _ = app.emit("ai-chat-event", payload);
+    sink("ai-chat-event", payload);
 }
 
 async fn stream_openai(
-    app: &AppHandle,
+    sink: Emit<'_>,
     stream_id: &str,
     config: &AIConfig,
     system: &str,
@@ -320,7 +321,7 @@ async fn stream_openai(
                             let notice = "\n\n> ⚠️ 输出达到长度上限被截断，可回复“继续”接着生成。";
                             text_out.push_str(notice);
                             emit(
-                                app,
+                                sink,
                                 stream_id,
                                 StreamEvent::TextDelta {
                                     text: notice.to_string(),
@@ -334,7 +335,7 @@ async fn stream_openai(
                         {
                             text_out.push_str(content);
                             emit(
-                                app,
+                                sink,
                                 stream_id,
                                 StreamEvent::TextDelta {
                                     text: content.to_string(),
@@ -352,7 +353,7 @@ async fn stream_openai(
                             && !reasoning.is_empty()
                         {
                             emit(
-                                app,
+                                sink,
                                 stream_id,
                                 StreamEvent::ReasoningDelta {
                                     text: reasoning.to_string(),
@@ -378,7 +379,7 @@ async fn stream_openai(
                                     {
                                         entry.1 = name.to_string();
                                         emit(
-                                            app,
+                                            sink,
                                             stream_id,
                                             StreamEvent::ToolCallStart {
                                                 id: entry.0.clone(),
@@ -416,7 +417,7 @@ async fn stream_openai(
             "\n\n> ⚠️ 上游连接中断，回复不完整（可能是代理/网关超时）。可回复“继续”接着生成。";
         text_out.push_str(notice);
         emit(
-            app,
+            sink,
             stream_id,
             StreamEvent::TextDelta {
                 text: notice.to_string(),
@@ -432,7 +433,7 @@ async fn stream_openai(
     {
         let notice = format!("\n\n> ⚠️ 生成被上游终止（finish_reason: {fr}）。");
         text_out.push_str(&notice);
-        emit(app, stream_id, StreamEvent::TextDelta { text: notice });
+        emit(sink, stream_id, StreamEvent::TextDelta { text: notice });
     }
 
     if !citations.is_empty() && pending_tc.is_empty() {
@@ -441,7 +442,7 @@ async fn stream_openai(
             footer.push_str(&format!("{}. {}\n", index + 1, citation));
         }
         text_out.push_str(&footer);
-        emit(app, stream_id, StreamEvent::TextDelta { text: footer });
+        emit(sink, stream_id, StreamEvent::TextDelta { text: footer });
     }
 
     // Finalize tool calls
@@ -452,7 +453,7 @@ async fn stream_openai(
         let args: Value =
             serde_json::from_str(&args_str).unwrap_or(Value::Object(Default::default()));
         emit(
-            app,
+            sink,
             stream_id,
             StreamEvent::ToolCallArgs {
                 id: id.clone(),
@@ -478,7 +479,7 @@ async fn stream_openai(
 /// chat/completions without duplicating output. Once streaming starts it always
 /// returns Ok (mid-stream drops just end the turn early).
 async fn stream_openai_responses(
-    app: &AppHandle,
+    sink: Emit<'_>,
     stream_id: &str,
     config: &AIConfig,
     system: &str,
@@ -587,7 +588,7 @@ async fn stream_openai_responses(
                         if let Some(t) = v.get("delta").and_then(|d| d.as_str()) {
                             text_out.push_str(t);
                             emit(
-                                app,
+                                sink,
                                 stream_id,
                                 StreamEvent::TextDelta {
                                     text: t.to_string(),
@@ -598,7 +599,7 @@ async fn stream_openai_responses(
                     "response.reasoning_summary_text.delta" | "response.reasoning_text.delta" => {
                         if let Some(t) = v.get("delta").and_then(|d| d.as_str()) {
                             emit(
-                                app,
+                                sink,
                                 stream_id,
                                 StreamEvent::ReasoningDelta {
                                     text: t.to_string(),
@@ -626,7 +627,7 @@ async fn stream_openai_responses(
                                 .unwrap_or("")
                                 .to_string();
                             emit(
-                                app,
+                                sink,
                                 stream_id,
                                 StreamEvent::ToolCallStart {
                                     id: call_id.clone(),
@@ -677,7 +678,7 @@ async fn stream_openai_responses(
                             let args: Value = serde_json::from_str(&args_str)
                                 .unwrap_or(Value::Object(Default::default()));
                             emit(
-                                app,
+                                sink,
                                 stream_id,
                                 StreamEvent::ToolCallArgs {
                                     id: call_id.clone(),
@@ -732,7 +733,7 @@ async fn stream_openai_responses(
 }
 
 async fn stream_anthropic(
-    app: &AppHandle,
+    sink: Emit<'_>,
     stream_id: &str,
     config: &AIConfig,
     system: &str,
@@ -856,7 +857,7 @@ async fn stream_anthropic(
                                     .unwrap_or("")
                                     .to_string();
                                 emit(
-                                    app,
+                                    sink,
                                     stream_id,
                                     StreamEvent::ToolCallStart {
                                         id: id.clone(),
@@ -873,7 +874,7 @@ async fn stream_anthropic(
                                     if let Some(t) = delta.get("text").and_then(|v| v.as_str()) {
                                         text_out.push_str(t);
                                         emit(
-                                            app,
+                                            sink,
                                             stream_id,
                                             StreamEvent::TextDelta {
                                                 text: t.to_string(),
@@ -884,7 +885,7 @@ async fn stream_anthropic(
                                     if let Some(t) = delta.get("thinking").and_then(|v| v.as_str())
                                     {
                                         emit(
-                                            app,
+                                            sink,
                                             stream_id,
                                             StreamEvent::ReasoningDelta {
                                                 text: t.to_string(),
@@ -905,7 +906,7 @@ async fn stream_anthropic(
                                 let args: Value = serde_json::from_str(&args_str)
                                     .unwrap_or(Value::Object(Default::default()));
                                 emit(
-                                    app,
+                                    sink,
                                     stream_id,
                                     StreamEvent::ToolCallArgs {
                                         id: id.clone(),
@@ -935,7 +936,7 @@ async fn stream_anthropic(
 }
 
 async fn stream_gemini(
-    app: &AppHandle,
+    sink: Emit<'_>,
     stream_id: &str,
     config: &AIConfig,
     system: &str,
@@ -1075,7 +1076,7 @@ async fn stream_gemini(
                     format!("\n\n> ⚠️ 生成被上游终止（finishReason: {fr}）。")
                 };
                 text_out.push_str(&notice);
-                emit(app, stream_id, StreamEvent::TextDelta { text: notice });
+                emit(sink, stream_id, StreamEvent::TextDelta { text: notice });
             }
             log::info!("gemini stream finishReason={fr}");
         }
@@ -1094,7 +1095,7 @@ async fn stream_gemini(
                         .unwrap_or(false)
                     {
                         emit(
-                            app,
+                            sink,
                             stream_id,
                             StreamEvent::ReasoningDelta {
                                 text: t.to_string(),
@@ -1103,7 +1104,7 @@ async fn stream_gemini(
                     } else {
                         text_out.push_str(t);
                         emit(
-                            app,
+                            sink,
                             stream_id,
                             StreamEvent::TextDelta {
                                 text: t.to_string(),
@@ -1123,7 +1124,7 @@ async fn stream_gemini(
                         .unwrap_or(Value::Object(Default::default()));
                     let id = uuid::Uuid::new_v4().to_string();
                     emit(
-                        app,
+                        sink,
                         stream_id,
                         StreamEvent::ToolCallStart {
                             id: id.clone(),
@@ -1131,7 +1132,7 @@ async fn stream_gemini(
                         },
                     );
                     emit(
-                        app,
+                        sink,
                         stream_id,
                         StreamEvent::ToolCallArgs {
                             id: id.clone(),

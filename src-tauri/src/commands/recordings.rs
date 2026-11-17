@@ -182,7 +182,7 @@ pub async fn recording_import(
     if paths.len() > 20 {
         return Err(err("一次最多导入 20 段录音"));
     }
-    let root = knowledge::ensure(&app).map_err(err)?;
+    let root = crate::commands::knowledge_root(&app).map_err(err)?;
     let paths = paths
         .into_iter()
         .map(|p| p.into_path().map_err(err))
@@ -252,7 +252,7 @@ pub fn recording_save(
 #[tauri::command]
 pub fn recording_open(app: AppHandle, db: State<AppDb>, id: String) -> Result<(), CommandError> {
     use tauri_plugin_shell::ShellExt;
-    let root = knowledge::ensure(&app).map_err(err)?;
+    let root = crate::commands::knowledge_root(&app).map_err(err)?;
     let conn = db.conn.lock().map_err(err)?;
     let path = recording_path(&root, &find(&conn, &id)?)?;
     #[allow(deprecated)]
@@ -263,7 +263,7 @@ pub fn recording_open(app: AppHandle, db: State<AppDb>, id: String) -> Result<()
 #[tauri::command]
 pub fn recording_delete(app: AppHandle, db: State<AppDb>, id: String) -> Result<(), CommandError> {
     ensure_idle(&id)?;
-    let root = knowledge::ensure(&app).map_err(err)?;
+    let root = crate::commands::knowledge_root(&app).map_err(err)?;
     let conn = db.conn.lock().map_err(err)?;
     let path = recording_path(&root, &find(&conn, &id)?)?;
     if path.exists() {
@@ -479,7 +479,7 @@ pub async fn recording_transcribe(
         let conn = db.conn.lock().map_err(err)?;
         find(&conn, &id)?
     };
-    let root = knowledge::ensure(&app).map_err(err)?;
+    let root = crate::commands::knowledge_root(&app).map_err(err)?;
     let path = recording_path(&root, &record)?;
     let ffmpeg = config.ffmpeg_path.clone();
     let (parts, _temp) =
@@ -574,7 +574,7 @@ pub fn recording_publish(
     db: State<AppDb>,
     id: String,
 ) -> Result<String, CommandError> {
-    let root = knowledge::ensure(&app).map_err(err)?;
+    let root = crate::commands::knowledge_root(&app).map_err(err)?;
     let mut conn = db.conn.lock().map_err(err)?;
     publish(&mut conn, &root, &id)
 }

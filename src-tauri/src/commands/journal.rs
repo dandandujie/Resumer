@@ -48,7 +48,7 @@ pub fn delete_application(
     let conn = db.conn.lock().map_err(|e| CommandError {
         message: e.to_string(),
     })?;
-    let root = crate::knowledge::ensure(&app).map_err(CommandError::from)?;
+    let root = crate::commands::knowledge_root(&app).map_err(CommandError::from)?;
     let paths = super::recordings::application_paths(&conn, &root, &id)?;
     repo::delete_application(&conn, &id)?;
     for path in paths {

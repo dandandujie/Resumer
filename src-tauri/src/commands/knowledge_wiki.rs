@@ -59,7 +59,7 @@ pub async fn knowledge_compile_prepare(
     }
     let _job = super::recordings::job(&format!("wiki:{collection_id}"))?;
     let _queue = knowledge::ingest_queue().lock().await;
-    let root = knowledge::ensure(&app).map_err(err)?;
+    let root = crate::commands::knowledge_root(&app).map_err(err)?;
     knowledge::reindex(&db, &root).map_err(err)?;
     let (state, title, assets, skipped) = {
         let conn = db.conn.lock().map_err(err)?;
@@ -392,7 +392,7 @@ pub fn knowledge_apply_draft(
     id: String,
     markdown: Option<String>,
 ) -> Result<Value, CommandError> {
-    let root = knowledge::ensure(&app).map_err(err)?;
+    let root = crate::commands::knowledge_root(&app).map_err(err)?;
     let mut conn = db.conn.lock().map_err(err)?;
     let(kind,collection,key,expected,raw,status):(String,Option<String>,String,String,String,String)=conn.query_row("SELECT kind,collection_id,source_key,source_hash,payload,status FROM knowledge_drafts WHERE id=?1",[&id],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?,r.get(5)?)))?;
     let mut payload: Value = serde_json::from_str(&raw).map_err(err)?;
@@ -492,7 +492,7 @@ pub fn knowledge_save_answer(
     {
         return Err(err("仅保存有来源的有效回答"));
     }
-    let root = knowledge::ensure(&app).map_err(err)?;
+    let root = crate::commands::knowledge_root(&app).map_err(err)?;
     let mut conn = db.conn.lock().map_err(err)?;
     let mut pages = vec![];
     let mut sources = vec![];
@@ -579,7 +579,7 @@ pub async fn knowledge_maintain_prepare(
     instructions: String,
 ) -> Result<Value, CommandError> {
     let _job = super::recordings::job("wiki:maintenance")?;
-    let root = knowledge::ensure(&app).map_err(err)?;
+    let root = crate::commands::knowledge_root(&app).map_err(err)?;
     knowledge::reindex(&db, &root).map_err(err)?;
     let structural = knowledge::lint(&root).map_err(err)?;
     let catalog = knowledge::summaries(&root, None).map_err(err)?;
@@ -639,7 +639,7 @@ pub async fn knowledge_maintain_prepare(
 #[tauri::command]
 pub fn knowledge_open_vault(app: AppHandle) -> Result<(), CommandError> {
     use tauri_plugin_shell::ShellExt;
-    let root = knowledge::ensure(&app).map_err(err)?;
+    let root = crate::commands::knowledge_root(&app).map_err(err)?;
     #[allow(deprecated)]
     app.shell()
         .open(root.to_string_lossy().to_string(), None)
@@ -652,7 +652,7 @@ pub fn knowledge_propose_edit(
     db: State<AppDb>,
     actions: Value,
 ) -> Result<Value, CommandError> {
-    let root = knowledge::ensure(&app).map_err(err)?;
+    let root = crate::commands::knowledge_root(&app).map_err(err)?;
     let clean = super::workspace::validate_actions(&actions, "wiki")?;
     let mut pages = vec![];
     for action in clean {
@@ -712,7 +712,8 @@ mod tests {
         let mut conn = rusqlite::Connection::open_in_memory().unwrap();
         crate::db::migrate::run(&conn).unwrap();
         let collection =
-            library::put_collection(&conn, None, "面试", "", "", "document", true).unwrap();
+            library::put_collection_tags(&conn, None, "面试", "", "", "document", true, Some(&[]))
+                .unwrap();
         let asset = library::import(
             &mut conn,
             &root,

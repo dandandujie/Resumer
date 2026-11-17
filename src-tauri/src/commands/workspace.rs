@@ -126,7 +126,7 @@ pub async fn workspace_assist(
     {
         return Err(err("请求范围或内容无效"));
     }
-    let root = knowledge::ensure(&app).map_err(err)?;
+    let root = crate::commands::knowledge_root(&app).map_err(err)?;
     knowledge::reindex(&db, &root).map_err(err)?;
     knowledge::index::rebuild_from_disk(&root).map_err(err)?;
     let pages = knowledge::summaries(&root, None).map_err(err)?;

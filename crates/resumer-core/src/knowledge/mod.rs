@@ -12,7 +12,6 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager};
 
 use crate::db::AppDb;
 use crate::import;
@@ -89,8 +88,7 @@ pub struct PageSummary {
     pub sources: Vec<String>,
 }
 
-pub fn prompt_context(app: &AppHandle) -> Result<String, String> {
-    let root = ensure(app)?;
+pub fn prompt_context(root: &Path, db: &AppDb) -> Result<String, String> {
     let purpose = std::fs::read_to_string(root.join("purpose.md"))
         .map_err(|error| error.to_string())?
         .chars()
@@ -102,13 +100,7 @@ pub fn prompt_context(app: &AppHandle) -> Result<String, String> {
         .take(60)
         .collect::<Vec<_>>()
         .join("\n");
-    let catalog = library::catalog(
-        &*app
-            .state::<AppDb>()
-            .conn
-            .lock()
-            .map_err(|e| e.to_string())?,
-    )?;
+    let catalog = library::catalog(&*db.conn.lock().map_err(|e| e.to_string())?)?;
     Ok(format!(
         concat!(
             "\n\n## 知识库上下文\n### 求职目标\n{}\n### 索引\n{}\n",
@@ -122,16 +114,9 @@ pub fn prompt_context(app: &AppHandle) -> Result<String, String> {
     ))
 }
 
-pub fn root(app: &AppHandle) -> Result<PathBuf, String> {
-    Ok(app
-        .path()
-        .app_data_dir()
-        .map_err(|error| error.to_string())?
-        .join("knowledge"))
-}
-
-pub fn ensure(app: &AppHandle) -> Result<PathBuf, String> {
-    let root = root(app)?;
+/// 知识库根目录位于应用数据目录下；数据目录由宿主解析后传入。
+pub fn ensure(data_dir: &Path) -> Result<PathBuf, String> {
+    let root = data_dir.join("knowledge");
     vault::initialize(&root)?;
     Ok(root)
 }

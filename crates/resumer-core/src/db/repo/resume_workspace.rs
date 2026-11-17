@@ -477,7 +477,7 @@ mod tests {
     #[test]
     fn frozen_docx_blobs_survive_source_deletion_and_target_document_changes() {
         let (mut conn, _) = setup();
-        let fixture = include_bytes!("../../../../scripts/fixtures/original-document.docx");
+        let fixture = include_bytes!("../../../../../scripts/fixtures/original-document.docx");
         let source = document::import(&mut conn, "u", "source.docx", fixture, None).unwrap();
         let original = document::reference(&conn, &source).unwrap().unwrap();
         let target = derive(&mut conn, "u", &request(&source)).unwrap();

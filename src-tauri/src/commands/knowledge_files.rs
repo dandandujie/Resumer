@@ -58,12 +58,12 @@ fn folders(root: &Path) -> Result<Vec<String>, CommandError> {
 }
 #[tauri::command]
 pub fn knowledge_folders(app: AppHandle) -> Result<Vec<String>, CommandError> {
-    let root = knowledge::ensure(&app).map_err(err)?;
+    let root = crate::commands::knowledge_root(&app).map_err(err)?;
     folders(&root)
 }
 #[tauri::command]
 pub fn knowledge_create_folder(app: AppHandle, path: String) -> Result<(), CommandError> {
-    let root = knowledge::ensure(&app).map_err(err)?;
+    let root = crate::commands::knowledge_root(&app).map_err(err)?;
     let path = directory(&root, &path)?;
     if path.exists() {
         return Err(err("同名文件夹已存在"));
@@ -129,7 +129,7 @@ pub fn knowledge_update_properties(
     tags: Vec<String>,
     expected: String,
 ) -> Result<(), CommandError> {
-    let root = knowledge::ensure(&app).map_err(err)?;
+    let root = crate::commands::knowledge_root(&app).map_err(err)?;
     let current = vault::read_raw(&root, &path).map_err(err)?;
     if current != expected {
         return Err(err("页面已被其他编辑器更新，请重新读取后再修改属性"));
@@ -140,7 +140,7 @@ pub fn knowledge_update_properties(
 #[tauri::command]
 pub fn knowledge_open_file(app: AppHandle, path: String) -> Result<(), CommandError> {
     use tauri_plugin_shell::ShellExt;
-    let root = knowledge::ensure(&app).map_err(err)?;
+    let root = crate::commands::knowledge_root(&app).map_err(err)?;
     if !["raw/", "materials/", "skills/"]
         .iter()
         .any(|prefix| path.starts_with(prefix))

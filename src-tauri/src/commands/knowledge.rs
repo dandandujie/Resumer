@@ -20,13 +20,13 @@ pub fn knowledge_list(
     app: AppHandle,
     kind: Option<String>,
 ) -> Result<Vec<knowledge::PageSummary>, CommandError> {
-    let root = knowledge::ensure(&app).map_err(error)?;
+    let root = crate::commands::knowledge_root(&app).map_err(error)?;
     knowledge::summaries(&root, kind.as_deref()).map_err(error)
 }
 
 #[tauri::command]
 pub fn knowledge_read(app: AppHandle, path: String) -> Result<String, CommandError> {
-    let root = knowledge::ensure(&app).map_err(error)?;
+    let root = crate::commands::knowledge_root(&app).map_err(error)?;
     knowledge::vault::read_raw(&root, &path).map_err(error)
 }
 
@@ -38,7 +38,7 @@ pub fn knowledge_write(
     content: String,
     expected: Option<String>,
 ) -> Result<(), CommandError> {
-    let root = knowledge::ensure(&app).map_err(error)?;
+    let root = crate::commands::knowledge_root(&app).map_err(error)?;
     if let Some(expected) = expected {
         let current = knowledge::vault::read_raw(&root, &path).map_err(error)?;
         if current != expected {
@@ -61,7 +61,7 @@ pub fn knowledge_create_page(
     body: String,
     sources: Option<Vec<String>>,
 ) -> Result<(), CommandError> {
-    let root = knowledge::ensure(&app).map_err(error)?;
+    let root = crate::commands::knowledge_root(&app).map_err(error)?;
     if root.join(&path).exists() {
         return Err(error(format!("页面已存在：{path}")));
     }
@@ -87,7 +87,7 @@ pub fn knowledge_search(
     limit: Option<usize>,
     expand: Option<bool>,
 ) -> Result<Vec<knowledge::fts::SearchHit>, CommandError> {
-    knowledge::ensure(&app).map_err(error)?;
+    crate::commands::knowledge_root(&app).map_err(error)?;
     let conn = db
         .conn
         .lock()
@@ -105,7 +105,7 @@ pub fn knowledge_search(
 
 #[tauri::command]
 pub fn knowledge_reindex(app: AppHandle, db: State<'_, AppDb>) -> Result<usize, CommandError> {
-    let root = knowledge::ensure(&app).map_err(error)?;
+    let root = crate::commands::knowledge_root(&app).map_err(error)?;
     let count = knowledge::reindex(&db, &root).map_err(error)?;
     knowledge::index::rebuild_from_disk(&root).map_err(error)?;
     Ok(count)
@@ -119,7 +119,7 @@ pub async fn knowledge_ingest_file(
     bytes: Vec<u8>,
     filename: String,
 ) -> Result<knowledge::IngestResult, CommandError> {
-    let root = knowledge::ensure(&app).map_err(error)?;
+    let root = crate::commands::knowledge_root(&app).map_err(error)?;
     let cfg = cfg_from(config)?;
     let _queue = knowledge::ingest_queue().lock().await;
     knowledge::ingest_with_generator(&db, &root, &bytes, &filename, move |text| async move {
@@ -157,7 +157,7 @@ pub async fn knowledge_ingest_file(
 
 #[tauri::command]
 pub fn knowledge_lint(app: AppHandle) -> Result<knowledge::KnowledgeLintOutput, CommandError> {
-    let root = knowledge::ensure(&app).map_err(error)?;
+    let root = crate::commands::knowledge_root(&app).map_err(error)?;
     let output = knowledge::lint(&root).map_err(error)?;
     emit_proposals(&app, &output.proposals, None);
     Ok(output)
@@ -165,7 +165,7 @@ pub fn knowledge_lint(app: AppHandle) -> Result<knowledge::KnowledgeLintOutput, 
 
 #[tauri::command]
 pub fn knowledge_graph(app: AppHandle) -> Result<knowledge::graph::KnowledgeGraph, CommandError> {
-    let root = knowledge::ensure(&app).map_err(error)?;
+    let root = crate::commands::knowledge_root(&app).map_err(error)?;
     knowledge::graph::build(&root).map_err(error)
 }
 
@@ -267,7 +267,7 @@ pub async fn knowledge_reflect(
     application_id: String,
     config: Value,
 ) -> Result<knowledge::ReflectOutput, CommandError> {
-    let root = knowledge::ensure(&app).map_err(error)?;
+    let root = crate::commands::knowledge_root(&app).map_err(error)?;
     let context = reflect_context(&db, &application_id).map_err(error)?;
     let (system, prompt) = prompts::knowledge_reflect_prompt(&context);
     let raw = generate_json(config, system, prompt).await.map_err(error)?;
@@ -285,7 +285,7 @@ pub async fn knowledge_interview_prep(
     config: Value,
     language: Option<String>,
 ) -> Result<knowledge::ExperiencePage, CommandError> {
-    let root = knowledge::ensure(&app).map_err(error)?;
+    let root = crate::commands::knowledge_root(&app).map_err(error)?;
     let application = {
         let conn = db.conn.lock().map_err(|e| error(e.to_string()))?;
         journal_repo::find_application(&conn, &application_id)
@@ -358,7 +358,7 @@ pub async fn knowledge_strategy_review(
     db: State<'_, AppDb>,
     config: Value,
 ) -> Result<knowledge::StrategyOutput, CommandError> {
-    let root = knowledge::ensure(&app).map_err(error)?;
+    let root = crate::commands::knowledge_root(&app).map_err(error)?;
     let (applications, pages) = {
         let conn = db
             .conn
@@ -411,7 +411,7 @@ pub async fn knowledge_strategy_review(
 
 #[tauri::command]
 pub fn knowledge_purpose(app: AppHandle) -> Result<String, CommandError> {
-    let root = knowledge::ensure(&app).map_err(error)?;
+    let root = crate::commands::knowledge_root(&app).map_err(error)?;
     std::fs::read_to_string(root.join("purpose.md"))
         .map_err(|error| error.to_string())
         .map_err(error)
@@ -502,7 +502,7 @@ pub async fn library_import_file(
     filename: String,
     bytes: Vec<u8>,
 ) -> Result<knowledge::library::Asset, CommandError> {
-    let root = knowledge::ensure(&app).map_err(error)?;
+    let root = crate::commands::knowledge_root(&app).map_err(error)?;
     tauri::async_runtime::spawn_blocking(move || {
         use tauri::Manager;
         let db = app.state::<AppDb>();
@@ -566,7 +566,7 @@ pub fn library_open_original(
     asset_id: String,
 ) -> Result<(), CommandError> {
     use tauri_plugin_shell::ShellExt;
-    let root = knowledge::ensure(&app).map_err(error)?;
+    let root = crate::commands::knowledge_root(&app).map_err(error)?;
     let conn = db.conn.lock().map_err(|e| error(e.to_string()))?;
     let path: String = conn.query_row(
         "SELECT storage_path FROM knowledge_assets WHERE id=?1",
@@ -681,7 +681,7 @@ pub async fn library_import_picked_file(
         .get(&token)
         .cloned()
         .ok_or_else(|| error("文件选择已失效，请重新选择".into()))?;
-    let root = knowledge::ensure(&app).map_err(error)?;
+    let root = crate::commands::knowledge_root(&app).map_err(error)?;
     tauri::async_runtime::spawn_blocking(move || {
         use std::io::Read;
         use tauri::Manager;

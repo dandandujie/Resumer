@@ -1,21 +1,18 @@
 // Tauri 命令天然是平铺参数，参数数量由前端契约决定，不为此拆结构体。
 #![allow(clippy::too_many_arguments)]
 
-mod ai;
 mod commands;
-mod db;
-mod export;
-mod import;
-mod knowledge;
 
 use db::AppDb;
+// 领域实现位于 resumer-core；在 crate 根重新引入，命令层沿用 `crate::db` 等路径。
+use resumer_core::{ai, db, export, import, knowledge};
 use std::sync::atomic::Ordering;
 use tauri::{Emitter, Manager};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     env_logger::Builder::from_env(
-        env_logger::Env::default().default_filter_or("reseumer_lib=info"),
+        env_logger::Env::default().default_filter_or("reseumer_lib=info,resumer_core=info"),
     )
     .init();
 
@@ -38,8 +35,8 @@ pub fn run() {
             }
             let db_path = app_data_dir.join("reseumer.db");
             let db = AppDb::new(&db_path).expect("failed to initialize database");
-            let root =
-                knowledge::ensure(app.handle()).expect("failed to initialize knowledge vault");
+            let root = commands::knowledge_root(app.handle())
+                .expect("failed to initialize knowledge vault");
             {
                 let conn = db.conn.lock().expect("failed to lock knowledge imports");
                 knowledge::import_registry::recover(&conn, &root)

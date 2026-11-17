@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { formatDateRange, formatMonth, normalizeMonth, normalizeResumeDates } from '../src/lib/resume-date';
 
-// 与 src-tauri/src/export/date.rs 的用例逐条相同，两侧必须同步修改。
+// 与 crates/resumer-core/src/export/date.rs 的用例逐条相同，两侧必须同步修改。
 const NORMALIZE_CASES: [string, string][] = [
   ['2022.7', '2022-07'],
   ['2022-07', '2022-07'],

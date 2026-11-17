@@ -771,7 +771,7 @@ mod tests {
     #[test]
     fn docx_preserves_content_and_invalid_inputs_show_errors() {
         let (mut conn, root, id) = setup();
-        let bytes = include_bytes!("../../../scripts/fixtures/original-document.docx");
+        let bytes = include_bytes!("../../../../scripts/fixtures/original-document.docx");
         let file = import(&mut conn, &root, &id, "原文.docx", bytes).unwrap();
         assert_eq!(file.status, "ready");
         assert!(file.characters > 50);
