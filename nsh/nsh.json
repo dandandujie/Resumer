@@ -1,0 +1,15 @@
+{
+  "name": "Resumer",
+  "id": "com.reseumer.desktop.nsh",
+  "version": "0.7.1",
+  "build": 1,
+  "rust": ".",
+  "theme": "theme.json",
+  "window": {
+    "title": "Resumer",
+    "defaultSize": { "width": 1440, "height": 960 },
+    "minSize": { "width": 1200, "height": 760 },
+    "defaultPosition": "center",
+    "titleBar": { "style": "hidden", "height": 28 }
+  }
+}

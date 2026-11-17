@@ -7,10 +7,7 @@ use crate::db::repo::user as repo;
 
 #[tauri::command]
 pub fn ensure_user(db: State<AppDb>) -> Result<repo::User, CommandError> {
-    let conn = db.conn.lock().map_err(|e| CommandError {
-        message: e.to_string(),
-    })?;
-    repo::ensure_local_user(&conn).map_err(Into::into)
+    resumer_core::commands::user::ensure_user(&db).map_err(Into::into)
 }
 
 #[tauri::command]

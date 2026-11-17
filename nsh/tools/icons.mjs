@@ -1,0 +1,23 @@
+// 从 lucide-react 导出界面用到的图标为 SVG：nsh 没有 DOM，图标以图片加 tintColor 的方式着色。
+// 用法：node nsh/tools/icons.mjs（新增图标时在 ICONS 里登记后重新运行）。
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ICONS = ['file-text', 'book-open-check', 'library', 'settings', 'lock-keyhole', 'upload', 'plus', 'search', 'arrow-up-right'];
+// 与原界面 .app-nav-item svg 的 stroke-width 一致。
+const STROKE_WIDTH = 1.7;
+
+const here = dirname(fileURLToPath(import.meta.url));
+const source = join(here, '../../node_modules/lucide-react/dist/esm/icons');
+const target = join(here, '../assets/icons');
+await mkdir(target, { recursive: true });
+
+for (const name of ICONS) {
+  const { __iconNode } = await import(pathToFileURL(join(source, `${name}.js`)).href);
+  const shapes = __iconNode
+    .map(([tag, { key: _key, ...attrs }]) => `<${tag} ${Object.entries(attrs).map(([k, v]) => `${k}="${v}"`).join(' ')}/>`)
+    .join('');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="${STROKE_WIDTH}" stroke-linecap="round" stroke-linejoin="round">${shapes}</svg>\n`;
+  await writeFile(join(target, `${name}.svg`), svg);
+}

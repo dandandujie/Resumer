@@ -3,7 +3,6 @@
 
 mod commands;
 
-use db::AppDb;
 // 领域实现位于 resumer-core；在 crate 根重新引入，命令层沿用 `crate::db` 等路径。
 use resumer_core::{ai, db, export, import, knowledge};
 use std::sync::atomic::Ordering;
@@ -33,18 +32,9 @@ pub fn run() {
                 Ok(false) => {}
                 Err(error) => log::error!("pending restore failed: {error}"),
             }
-            let db_path = app_data_dir.join("reseumer.db");
-            let db = AppDb::new(&db_path).expect("failed to initialize database");
-            let root = commands::knowledge_root(app.handle())
-                .expect("failed to initialize knowledge vault");
-            {
-                let conn = db.conn.lock().expect("failed to lock knowledge imports");
-                knowledge::import_registry::recover(&conn, &root)
-                    .expect("failed to recover knowledge imports");
-            }
-            knowledge::reindex(&db, &root).expect("failed to index knowledge vault");
-            knowledge::index::rebuild_from_disk(&root).expect("failed to write knowledge index");
-            app.manage(db);
+            let host = resumer_core::host::Host::open(&app_data_dir)
+                .expect("failed to initialize application data");
+            app.manage(host.db);
             app.manage(commands::lifecycle::ExitGuard::default());
             #[cfg(target_os = "macos")]
             commands::lifecycle::install_macos_guard(app.handle())?;

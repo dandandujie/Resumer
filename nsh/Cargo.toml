@@ -1,0 +1,16 @@
+[package]
+name = "resumer-native"
+version = "0.7.1"
+description = "Resumer 的 nsh 宿主：把 resumer-core 导出给 TSX 界面"
+edition = "2024"
+publish = false
+
+# 独立于仓库里的其它 crate 构建（nsh 的宿主与运行器按本目录解析依赖）。
+[workspace]
+
+[dependencies]
+# nsh 尚无满足需求的正式版本（多窗口、WebView url_scheme 等只在 main），固定到已核对的提交。
+nsh-core = { git = "https://github.com/longbridge/nsh", rev = "dc5607cfb5f8944a7b9c5dc946a95754d8be7917" }
+nsh-base = { git = "https://github.com/longbridge/nsh", rev = "dc5607cfb5f8944a7b9c5dc946a95754d8be7917" }
+resumer-core = { path = "../crates/resumer-core" }
+dirs = "6"

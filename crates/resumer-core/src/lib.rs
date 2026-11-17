@@ -5,8 +5,10 @@
 #![allow(clippy::too_many_arguments)]
 
 pub mod ai;
+pub mod commands;
 pub mod db;
 pub mod export;
+pub mod host;
 pub mod import;
 pub mod knowledge;
 
