@@ -53,7 +53,7 @@ mod coverage_tests {
             )
             .unwrap();
         }
-        let fonts = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src-tauri/fonts");
+        let fonts = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("fonts");
         pdf::generate_pdf_from_html(
             capture["requests"]["export_pdf"]["options"]["html"]
                 .as_str()

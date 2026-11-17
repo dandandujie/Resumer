@@ -14,3 +14,7 @@ nsh-core = { git = "https://github.com/longbridge/nsh", rev = "dc5607cfb5f8944a7
 nsh-base = { git = "https://github.com/longbridge/nsh", rev = "dc5607cfb5f8944a7b9c5dc946a95754d8be7917" }
 resumer-core = { path = "../crates/resumer-core" }
 dirs = "6"
+open = "5"
+rfd = "0.15"
+serde_json = "1"
+tokio = { version = "1", features = ["sync"] }

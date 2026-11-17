@@ -1,36 +1,80 @@
-//! 界面可调用的命令：宿主无关的命令体，加上按名称分发的统一入口。
-//! Tauri 命令与 nsh 导出都委托到这里，前端契约只在此处表达一次。
-
+pub mod ai;
+pub mod backup;
+pub mod chat;
+pub mod document;
+pub mod export;
+pub mod interview;
+pub mod journal;
+pub mod knowledge;
 pub mod resume;
 pub mod user;
 
-use serde::Deserialize;
+use std::path::PathBuf;
+
+use serde::Serialize;
 use serde_json::Value;
 
+use crate::ai::provider::AIConfig;
 use crate::host::Host;
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct UserArgs {
-    user_id: String,
+#[derive(Debug, Serialize)]
+pub struct CommandError {
+    pub message: String,
 }
 
-fn args<T: for<'de> Deserialize<'de>>(command: &str, value: Value) -> Result<T, String> {
-    serde_json::from_value(value).map_err(|e| format!("{command} 参数无效: {e}"))
-}
-
-fn json<T: serde::Serialize>(value: T) -> Result<Value, String> {
-    serde_json::to_value(value).map_err(|e| e.to_string())
-}
-
-/// 按命令名执行；命令名与参数字段沿用原 Tauri 命令的约定。
-pub fn invoke(host: &Host, command: &str, payload: Value) -> Result<Value, String> {
-    match command {
-        "ensure_user" => json(user::ensure_user(&host.db)?),
-        "list_resumes" => {
-            let UserArgs { user_id } = args(command, payload)?;
-            json(resume::list_resumes(&host.db, &user_id)?)
+impl From<rusqlite::Error> for CommandError {
+    fn from(e: rusqlite::Error) -> Self {
+        CommandError {
+            message: e.to_string(),
         }
-        _ => Err(format!("未知命令: {command}")),
     }
 }
+
+impl From<String> for CommandError {
+    fn from(s: String) -> Self {
+        CommandError { message: s }
+    }
+}
+
+/// 前端传来的 AI 配置：解析失败要报出来，而不是默认成空 Key 让用户去猜 401 的原因。
+pub(crate) fn cfg_from(config: Value) -> Result<AIConfig, CommandError> {
+    serde_json::from_value(config).map_err(|error| CommandError {
+        message: format!("AI 配置无效: {error}"),
+    })
+}
+
+impl From<CommandError> for String {
+    fn from(error: CommandError) -> Self {
+        error.message
+    }
+}
+
+pub(crate) fn knowledge_root(app: &Host) -> Result<PathBuf, String> {
+    crate::knowledge::ensure(&app.data_dir)
+}
+
+/// 流式输出的事件出口：转发给宿主。
+pub(crate) fn emitter(app: &Host) -> impl Fn(&str, Value) + Send + Sync + '_ {
+    move |event, payload| app.emit(event, payload)
+}
+
+pub mod recordings;
+
+pub mod workspace;
+
+pub mod knowledge_ai;
+
+pub mod knowledge_wiki;
+
+pub mod knowledge_files;
+
+pub mod practice;
+
+pub mod experiences;
+pub mod note_reminder;
+pub mod work_notes;
+
+pub mod resume_workspace;
+
+mod dispatch;
+pub use dispatch::invoke;

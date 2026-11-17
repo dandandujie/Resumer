@@ -3,6 +3,7 @@
   "id": "com.reseumer.desktop.nsh",
   "version": "0.7.1",
   "build": 1,
+  "icon": "icon.png",
   "rust": ".",
   "theme": "theme.json",
   "window": {

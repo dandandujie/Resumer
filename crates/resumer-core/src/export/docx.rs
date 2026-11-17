@@ -947,7 +947,7 @@ pub fn generate_docx(
     theme: &ResolvedTheme,
     output_path: &Path,
 ) -> Result<(), String> {
-    let fonts = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src-tauri/fonts");
+    let fonts = Path::new(env!("CARGO_MANIFEST_DIR")).join("fonts");
     generate_docx_with_fonts(sections, language, theme, output_path, Some(&fonts))
 }
 
