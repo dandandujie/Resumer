@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { normalizeResumeData } from '../src/lib/resume-api-data';
+import { normalizeResumeData } from '../nsh/lib/resume-api-data';
 
 const seconds = 1791000000;
 const row = { id: 'time-test', createdAt: seconds, updatedAt: seconds + 1 };

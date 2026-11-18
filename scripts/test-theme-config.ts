@@ -10,7 +10,7 @@ import {
   resolveScreenFontStack,
   resolveTheme,
   THEME_PRESETS,
-} from '../src/lib/theme-config';
+} from '../nsh/lib/theme-config';
 
 // 旧配对方案 / 旧 fontFamily 迁移到 中文字体 + 西文字体
 assert.deepEqual(

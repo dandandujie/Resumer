@@ -18,7 +18,11 @@ const RESTART_EVENT: &str = "app-restart";
 
 #[native_module("resumer/native")]
 fn native(registry: &mut Registry) {
-    registry.module::<Core>().module::<Settings>();
+    registry
+        .module::<Core>()
+        .module::<Settings>()
+        .module::<Qr>()
+        .module::<Fonts>();
 }
 
 struct Events {
@@ -201,5 +205,111 @@ impl Settings {
         std::fs::write(&temp, bytes).map_err(|e| format!("保存界面设置失败: {e}"))?;
         std::fs::rename(&temp, dir.join(SETTINGS_FILE))
             .map_err(|e| format!("保存界面设置失败: {e}"))
+    }
+}
+
+/// 二维码四周留白的模块数（与原先纸面的留白一致）。
+const QR_MARGIN: usize = 1;
+
+/// `url` 的二维码矩阵：每行一组布尔值，true 为深色模块。
+fn qr_matrix(url: &str) -> Result<Vec<Vec<bool>>, String> {
+    let code = qrcode::QrCode::new(url.as_bytes()).map_err(|e| format!("二维码生成失败: {e}"))?;
+    let width = code.width();
+    let dark: Vec<bool> = code
+        .to_colors()
+        .into_iter()
+        .map(|color| color == qrcode::Color::Dark)
+        .collect();
+    Ok(dark.chunks(width).map(<[bool]>::to_vec).collect())
+}
+
+/// 纸面与导出文件里的二维码。
+#[module]
+pub struct Qr;
+
+#[module]
+impl Qr {
+    /// `url` 的二维码，边长 `size` 像素的 SVG 文本（白底黑码）。
+    pub fn svg(url: String, size: u32) -> Result<String, String> {
+        let matrix = qr_matrix(&url)?;
+        let side = matrix.len() + QR_MARGIN * 2;
+        let mut path = String::new();
+        for (y, row) in matrix.iter().enumerate() {
+            for (x, _) in row.iter().enumerate().filter(|(_, dark)| **dark) {
+                path.push_str(&format!("M{} {}h1v1h-1z", x + QR_MARGIN, y + QR_MARGIN));
+            }
+        }
+        Ok(format!(
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{size}\" height=\"{size}\" \
+             viewBox=\"0 0 {side} {side}\" shape-rendering=\"crispEdges\">\
+             <path fill=\"#ffffff\" d=\"M0 0h{side}v{side}H0z\"/><path fill=\"#000000\" d=\"{path}\"/></svg>"
+        ))
+    }
+
+    /// `url` 的二维码，边长约 `size` 像素的 PNG，以 data URL 返回（写入 DOCX 用）。
+    pub fn png(url: String, size: u32) -> Result<String, String> {
+        use base64::Engine;
+        let matrix = qr_matrix(&url)?;
+        let side = (matrix.len() + QR_MARGIN * 2) as u32;
+        let scale = (size / side).max(1);
+        let image = image::GrayImage::from_fn(side * scale, side * scale, |x, y| {
+            let (column, row) = ((x / scale) as usize, (y / scale) as usize);
+            let dark = row >= QR_MARGIN
+                && column >= QR_MARGIN
+                && matrix
+                    .get(row - QR_MARGIN)
+                    .and_then(|cells| cells.get(column - QR_MARGIN))
+                    .copied()
+                    .unwrap_or(false);
+            image::Luma([if dark { 0 } else { 255 }])
+        });
+        let mut bytes = std::io::Cursor::new(Vec::new());
+        image
+            .write_to(&mut bytes, image::ImageFormat::Png)
+            .map_err(|e| format!("二维码生成失败: {e}"))?;
+        Ok(format!(
+            "data:image/png;base64,{}",
+            base64::engine::general_purpose::STANDARD.encode(bytes.into_inner())
+        ))
+    }
+}
+
+/// 本机已安装的字体；首次查询时扫描系统字体目录。
+fn font_database() -> &'static fontdb::Database {
+    static DATABASE: OnceLock<fontdb::Database> = OnceLock::new();
+    DATABASE.get_or_init(|| {
+        let mut database = fontdb::Database::new();
+        database.load_system_fonts();
+        database
+    })
+}
+
+/// 本机字体查询：导出 Word 时写入预览实际用到的字体名。
+#[module]
+pub struct Fonts;
+
+#[module]
+impl Fonts {
+    /// `families` 里的每个字体族名本机是否已安装（按族名匹配，含本地化名称），顺序与入参一致。
+    ///
+    /// # Rust
+    ///
+    /// 扫描系统字体较慢，在后台线程上执行。
+    pub async fn installed(families: Vec<String>) -> Result<Vec<bool>, String> {
+        blocking(move || {
+            let database = font_database();
+            families
+                .iter()
+                .map(|family| {
+                    database.faces().any(|face| {
+                        face.families
+                            .iter()
+                            .any(|(name, _)| name.eq_ignore_ascii_case(family))
+                    })
+                })
+                .collect()
+        })
+        .await
+        .map_err(|e| e.to_string())
     }
 }

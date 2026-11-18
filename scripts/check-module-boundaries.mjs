@@ -21,11 +21,11 @@ export function checkModuleBoundaries(overrides = {}) {
       const named = node.importClause?.namedBindings;
       if (named && ts.isNamedImports(named) && named.elements.every(item => item.isTypeOnly)) continue;
       const specifier = node.moduleSpecifier.text;
-      if (/^(react|next|zustand|@tauri-apps)(\/|$)/.test(specifier) || /^@\/(components|pages|stores|hooks)\//.test(specifier)) {
+      if (/^(nsh|resumer)(\/|$)/.test(specifier) || /(^|\/)(screens|stores|ui)\//.test(specifier) || /(^|\/)(native|api|store)$/.test(specifier)) {
         issues.push(`${file}: 纯规则不得依赖界面、状态或 IPC (${specifier})`);
         continue;
       }
-      const base = specifier.startsWith('@/') ? resolve(root, 'src', specifier.slice(2)) : specifier.startsWith('.') ? resolve(root, dirname(file), specifier) : null;
+      const base = specifier.startsWith('.') ? resolve(root, dirname(file), specifier) : null;
       if (!base) continue;
       const target = [`${base}.ts`, `${base}.tsx`, base].find(path => existsSync(path));
       if (!target) { issues.push(`${file}: 导入不存在 (${specifier})`); continue; }
@@ -41,7 +41,7 @@ export function checkModuleBoundaries(overrides = {}) {
     for (const dependency of graph.get(file) || []) visit(dependency);
     visiting.delete(file); visited.add(file);
   }
-  for (const file of ['src/lib/resume-template.ts', 'src/lib/interview-practice.ts', 'src/lib/work-notes.ts']) inspect(file);
+  for (const file of ['nsh/lib/resume-template.ts', 'nsh/lib/interview-practice.ts', 'nsh/lib/work-notes.ts']) inspect(file);
   for (const file of graph.keys()) visit(file);
   return issues;
 }

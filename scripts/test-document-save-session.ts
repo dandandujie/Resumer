@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { DocumentSaveSession } from '../src/lib/document-save-session';
+import { DocumentSaveSession } from '../nsh/lib/document-save-session';
 
 const deferred = () => {
   let resolve!: () => void;

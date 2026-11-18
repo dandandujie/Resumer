@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { buildRewriteInstruction } from '../src/lib/ai-rewrite';
+import { buildRewriteInstruction } from '../nsh/lib/ai-rewrite';
 
 const context = { sectionId: 'sec-1', sectionTitle: '工作经历', item: '字节跳动 · 后端', field: '亮点' };
 const zh = buildRewriteInstruction('quantify', '负责订单系统', context, 'zh');

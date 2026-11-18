@@ -3,9 +3,9 @@ import {
   buildJournalDraft,
   assertUnchanged,
   validateWorkspaceFields,
-} from "../src/lib/workspace-plan";
-import type { Application } from "../src/stores/journal-store";
-import type { WorkspaceAction } from "../src/lib/tauri-api";
+} from "../nsh/lib/workspace-plan";
+import type { Application } from "../nsh/stores/journal-store";
+import type { WorkspaceAction } from "../nsh/lib/tauri-api";
 const app: Application = {
   id: "existing",
   resumeId: null,

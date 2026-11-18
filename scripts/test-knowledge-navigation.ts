@@ -4,7 +4,7 @@ import {
   normalizeTags,
   matchesTags,
   countTags,
-} from "../src/lib/knowledge-tags";
+} from "../nsh/lib/knowledge-tags";
 import {
   buildWikiTree,
   wikiBreadcrumb,
@@ -15,8 +15,8 @@ import {
   formatWikiTimestamp,
   wikiExtraProperties,
   reorderWikiTabs,
-} from "../src/lib/wiki-workspace";
-import type { KnowledgePageSummary } from "../src/lib/tauri-api";
+} from "../nsh/lib/wiki-workspace";
+import type { KnowledgePageSummary } from "../nsh/lib/tauri-api";
 assert.deepEqual(collectionTags({ category: "旧分类,不拆分" }), [
   "旧分类,不拆分",
 ]);

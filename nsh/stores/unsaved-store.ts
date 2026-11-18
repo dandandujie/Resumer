@@ -1,5 +1,5 @@
 import { useRecordingStore } from "./recording-store";
-import { create } from "zustand";
+import { create } from "../lib/store";
 import { useResumeStore } from "./resume-store";
 import { useKnowledgeStore } from "./knowledge-store";
 import { serializePurpose } from "../lib/knowledge-page";

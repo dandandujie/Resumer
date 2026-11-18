@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { appendNoteMaterial, localDay, noteDraftFingerprint } from '../src/lib/work-notes';
-import type { ResumeSection, WorkExperienceItem } from '../src/types/resume';
+import { appendNoteMaterial, localDay, noteDraftFingerprint } from '../nsh/lib/work-notes';
+import type { ResumeSection, WorkExperienceItem } from '../nsh/types/resume';
 const item: WorkExperienceItem = { id: 'i', company: '甲公司', position: '实习', startDate: '', endDate: null, current: true, description: '原有职责', technologies: ['SQL'], highlights: ['原有成果'] };
 const sections = [{ id: 's', type: 'work_experience', content: { items: [item, { ...item, id: 'other', company: '乙公司' }] } }] as ResumeSection[];
 const patch = appendNoteMaterial(sections, 's', structuredClone(item), ['维护报表'], ['参与一次排查']);

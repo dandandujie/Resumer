@@ -18,8 +18,8 @@ test("新建简历后进入编辑器，返回首页可见", async () => {
   await app.waitFor("从空白简历开始创建");
   await app.type("id:create-title", "产品经理简历");
   await app.press("创建");
-  await app.waitUntil(() => !app.shows("从空白简历开始创建"));
-  await app.press("我的简历");
+  await app.waitFor("添加模块");
+  await app.press("id:editor-back");
   await app.waitFor("产品经理简历");
   await app.waitFor("共 1 份简历");
   await app.waitFor("基础简历 · 0 份定向稿");
@@ -53,4 +53,67 @@ test("搜索、复制、重命名与删除", async () => {
   await app.waitFor("共 1 份简历");
   expect(app.texts()).toContain("产品经理（数据方向）");
   expect(app.texts()).not.toContain("产品经理简历 (Copy)");
+});
+
+test("编辑器：添加模块、填写、手动保存后重新打开仍在", async () => {
+  const app = await start();
+  await app.press("新建基础简历");
+  await app.type("id:create-title", "编辑器回归");
+  await app.press("创建");
+  await app.waitFor("添加模块");
+  await app.press("个人信息");
+  await app.waitFor("基本信息");
+  await app.type("label:姓名", "张三");
+  await app.press("工作经历");
+  await app.waitFor("添加条目");
+  await app.press("添加条目");
+  await app.waitFor("公司");
+  await app.type("label:公司", "示例科技");
+  await app.press("添加");
+  await app.waitUntil(() => app.shows("label:亮点 1"));
+  await app.type("label:亮点 1", "搭建指标体系");
+  // 默认手动保存：修改后是草稿，保存后才落盘。
+  await app.waitFor("未保存");
+  await app.press("保存");
+  await app.waitFor("已保存到本机");
+  await app.press("id:editor-back");
+  await app.waitFor("共 2 份简历");
+  await app.type("label:搜索简历...", "编辑器回归");
+  await app.press("编辑器回归");
+  await app.waitFor("简历模块");
+  await app.press("工作经历");
+  await app.waitFor("示例科技");
+  expect(app.texts()).toContain("搭建指标体系");
+});
+
+test("编辑器：撤销恢复被删除的模块，未保存时离开会询问", async () => {
+  const app = await start();
+  await app.type("label:搜索简历...", "编辑器回归");
+  await app.press("编辑器回归");
+  await app.waitFor("简历模块");
+  await app.press("工作经历");
+  await app.waitFor("示例科技");
+  await app.press("label:删除模块：工作经历 >> nth=0");
+  await app.waitUntil(() => !app.shows("示例科技"));
+  await app.press("撤销");
+  await app.waitFor("示例科技");
+  await app.press("id:editor-back");
+  await app.waitFor("有尚未保存的修改");
+  await app.press("不保存");
+  await app.waitFor("我的简历");
+});
+
+test("编辑器：手动保存模式下导出前要求先保存", async () => {
+  const app = await start();
+  await app.type("label:搜索简历...", "编辑器回归");
+  await app.press("编辑器回归");
+  await app.waitFor("简历模块");
+  await app.press("个人信息 >> nth=0");
+  await app.waitFor("基本信息");
+  await app.type("label:职位", "产品经理");
+  await app.press("导出");
+  await app.waitFor("先保存当前工作稿");
+  await app.press("id:unsaved-save");
+  await app.waitFor("选择导出格式下载简历");
+  expect(app.texts()).toContain("PDF");
 });

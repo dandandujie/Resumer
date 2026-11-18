@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import type { Resume } from '../src/types/resume';
-import { compareResumeVersions } from '../src/lib/resume-version-diff';
+import type { Resume } from '../nsh/types/resume';
+import { compareResumeVersions } from '../nsh/lib/resume-version-diff';
 const source = {
   id:'r',title:'简历',template:'classic',language:'zh',themeConfig:{},
   sections:[{id:'s',title:'工作经历',type:'work_experience',sortOrder:0,visible:true,content:{items:[{id:'i',company:'公司 A',position:'工程师'}]}}],

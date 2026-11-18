@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { parsePurpose, serializePurpose, stripFrontmatter, wikilinksToMarkdown } from '../src/lib/knowledge-page';
+import { parsePurpose, serializePurpose, stripFrontmatter, wikilinksToMarkdown } from '../nsh/lib/knowledge-page';
 
 // purpose.md 往返：写出的必须是真实换行，读回字段一致（曾因字面量 \n 写坏文件）
 const fields = { role: '后端工程师', city: '上海、杭州', industry: '互联网', constraints: '不接受 996', other: '' };

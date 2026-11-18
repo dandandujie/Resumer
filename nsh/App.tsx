@@ -7,11 +7,14 @@ import { zh } from "./lib/locale";
 import { navigate, type Route, route } from "./lib/router";
 import { CreateResumeDialog } from "./screens/dashboard/CreateResumeDialog";
 import { Dashboard } from "./screens/dashboard/Dashboard";
+import { Editor } from "./screens/editor/Editor";
 import { useUIStore } from "./stores/ui-store";
 import { Button } from "./ui/Button";
 import { Icon, type IconName } from "./ui/Icon";
+import { ErrorLog } from "./ui/ErrorLog";
 import { ConfirmHost } from "./ui/Overlay";
 import { Toaster } from "./ui/Toast";
+import { UnsavedGuard } from "./ui/UnsavedGuard";
 
 const APP_NAME = "Resumer";
 const NAVIGATION: { route: Route["name"]; label: string; icon: IconName }[] = [
@@ -66,7 +69,8 @@ const current = (): { label: string; icon: IconName } => {
   return { label: t(item.label), icon: item.icon };
 };
 
-function App() {
+/** 工作台外壳：左侧主导航加当前页面。 */
+function Shell() {
   const modal = () => useUIStore().activeModal;
   const { openModal, closeModal } = useUIStore.getState();
   return (
@@ -115,10 +119,30 @@ function App() {
         <Page />
       </View>
       <CreateResumeDialog open={modal() === "create-resume"} onClose={closeModal} onImport={() => openModal("import")} />
+    </View>
+  );
+}
+
+function App() {
+  const editorId = () => {
+    const current = route();
+    return current.name === "editor" ? current.id : null;
+  };
+  return (
+    <View class="flex-1 bg-app-bg">
+      <If when={editorId()} else={<Shell />}>
+        {(id) => (
+          // 每份简历一个编辑器实例：换简历时整块重建。
+          <Each of={[id()]}>{(current) => <Editor id={current()} />}</Each>
+        )}
+      </If>
       <ConfirmHost />
+      <UnsavedGuard />
+      <ErrorLog />
       <Toaster />
     </View>
   );
 }
+
 
 mount(App);

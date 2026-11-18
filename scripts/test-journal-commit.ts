@@ -1,3 +1,4 @@
+import { dirname, join } from 'node:path';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -38,20 +39,25 @@ function setup() {
     const code = ts.transpileModule(readFileSync(new URL('../' + path, import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
     runInNewContext(code, {
       exports, require: (name: string) => {
-        if (name === '@/lib/tauri-api') return api;
-        if (name === '@/lib/utils') return { generateId: randomUUID };
+        if (name.endsWith('lib/api')) return api;
+        if (name.endsWith('lib/utils')) return { generateId: randomUUID };
+        // 界面的 store 容器依赖 nsh 运行时；这里换成同接口的 zustand。
+        if (name.endsWith('lib/store')) return require('zustand');
         if (name.includes('recording-store')) return { useRecordingStore: { getState: () => ({ drafts: {} }) } };
-        if (name.includes('workspace-plan')) return load('src/lib/workspace-plan.ts');
-        if (name.includes('journal-values')) return load('src/lib/journal-values.ts');
-        if (name.includes('journal-store')) return load('src/stores/journal-store.ts');
-        if (name === '@tauri-apps/api/event') return { listen: async () => () => {} };
+        if (name.includes('workspace-plan')) return load('nsh/lib/workspace-plan.ts');
+        if (name.includes('journal-values')) return load('nsh/lib/journal-values.ts');
+        if (name.includes('journal-store')) return load('nsh/stores/journal-store.ts');
+        if (name.endsWith('lib/local-storage')) return { localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } };
+        if (name.endsWith('lib/native')) return { listen: async () => () => {} };
+        // 其余相对导入按被加载文件的位置解析，同样转译后加载。
+        if (name.startsWith('.')) return load(join(dirname(path), name).replace(/\\/g, '/') + '.ts');
         return require(name);
       }, crypto: { randomUUID }, structuredClone, Date, Promise, setTimeout, clearTimeout, console,
     });
     return exports;
   }
-  const store = load('src/stores/journal-store.ts').useJournalStore;
-  const { applyJournalActions } = load('src/lib/workspace-actions.ts');
+  const store = load('nsh/stores/journal-store.ts').useJournalStore;
+  const { applyJournalActions } = load('nsh/lib/workspace-actions.ts');
   const base = { id: 'existing', resumeId: null, resumeVersionId: null, company: '公司', role: '原岗位', channel: '', appliedDate: '2026-10-31', status: 'submitted', hrName: '', hrContact: '', jd: '', notes: '', nextFollowUp: '', interviews: [], outcome: null, createdAt: 1, updatedAt: 1 };
   const seed = () => { db.set(base.id, clone(base)); store.setState({ applications: [clone(base)] }); };
   const action = (fields: any, targetId = 'existing') => ({ kind: 'application', targetId, fields, reason: 'test' });

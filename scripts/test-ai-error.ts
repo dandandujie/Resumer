@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { classifyAiError, formatDiagnostics, hostOf } from '../src/lib/ai-error';
+import { classifyAiError, formatDiagnostics, hostOf } from '../nsh/lib/ai-error';
 
 assert.equal(classifyAiError('401 {"error":{"message":"Incorrect API key provided"}}'), 'auth');
 assert.equal(classifyAiError('429 insufficient_quota: You exceeded your current quota'), 'quota');

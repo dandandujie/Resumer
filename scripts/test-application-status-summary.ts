@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { applicationStatusSummary } from '../src/lib/application-status-summary';
+import { applicationStatusSummary } from '../nsh/lib/application-status-summary';
 
 assert.deepEqual(applicationStatusSummary([]), { waiting: 0, interview: 0, offer: 0, closed: 0 });
 const applications = [

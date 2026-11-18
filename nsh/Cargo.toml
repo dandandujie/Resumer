@@ -13,8 +13,12 @@ publish = false
 nsh-core = { git = "https://github.com/longbridge/nsh", rev = "dc5607cfb5f8944a7b9c5dc946a95754d8be7917" }
 nsh-base = { git = "https://github.com/longbridge/nsh", rev = "dc5607cfb5f8944a7b9c5dc946a95754d8be7917" }
 resumer-core = { path = "../crates/resumer-core" }
+base64 = "0.22"
 dirs = "6"
+fontdb = "0.23"
+image = { version = "0.25", default-features = false, features = ["png"] }
 open = "5"
+qrcode = { version = "0.14", default-features = false }
 rfd = "0.15"
 serde_json = "1"
 tokio = { version = "1", features = ["sync"] }

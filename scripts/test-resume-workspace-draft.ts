@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { clearResumeWorkspaceDraft, emptyResumeWorkspaceDraft, loadResumeWorkspaceDraft, saveResumeWorkspaceDraft } from '../src/lib/resume-workspace-draft';
+import { clearResumeWorkspaceDraft, emptyResumeWorkspaceDraft, loadResumeWorkspaceDraft, saveResumeWorkspaceDraft } from '../nsh/lib/resume-workspace-draft';
 const values = new Map<string, string>();
 const storage = {
   getItem: (key: string) => values.get(key) ?? null,

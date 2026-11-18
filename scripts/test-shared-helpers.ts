@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createListEditor } from '../src/lib/list-editor';
-import { isValidQrUrl } from '../src/lib/qrcode';
+import { createListEditor } from '../nsh/lib/list-editor';
+import { isValidQrUrl } from '../nsh/lib/paper/links';
 
 test('list editor adds, updates, and removes without mutating the source', () => {
   const source = [{ name: 'first' }, { name: 'second' }];

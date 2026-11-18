@@ -16,9 +16,8 @@ import { compile } from 'tailwindcss';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
-const PREVIEW_DIR = path.join(ROOT, 'src/components/preview');
-const EXPORT_BUILDERS = path.join(ROOT, 'src/lib/export/builders.ts');
-const OUTPUT_FILE = path.join(ROOT, 'src/lib/pdf/export-tailwind-css.ts');
+const PREVIEW_DIR = path.join(ROOT, 'nsh/lib/paper');
+const OUTPUT_FILE = path.join(PREVIEW_DIR, 'tailwind-css.ts');
 
 // Resolve the tailwindcss package root for loading stylesheets
 const TW_PKG_DIR = path.dirname(
@@ -97,7 +96,7 @@ async function main() {
   // Collect all source files to scan
   const files: string[] = [];
 
-  // HTML/PDF 与编辑器共用 React 模板，必须从实际渲染组件生成工具类。
+  // HTML/PDF 与编辑器预览共用同一套纸面模板，工具类从模板源码里收集。
   const collect = (directory: string) => {
     for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
       const file = path.join(directory, entry.name);
@@ -106,7 +105,6 @@ async function main() {
     }
   };
   collect(PREVIEW_DIR);
-  files.push(EXPORT_BUILDERS);
 
   // Extract all candidates
   const allCandidates = new Set<string>();

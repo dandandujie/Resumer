@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { defaultResumeWorkspaceTitle } from '../src/lib/resume-workspace-title';
+import { defaultResumeWorkspaceTitle } from '../nsh/lib/resume-workspace-title';
 
 assert.equal(defaultResumeWorkspaceTitle('基础简历', '数据分析实习'), '基础简历 · 数据分析实习');
 assert.equal(defaultResumeWorkspaceTitle('  基础  ', '  面试\n交流  '), '基础 · 面试 交流');

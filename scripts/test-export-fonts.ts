@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { resolveAvailableFont } from '../src/lib/export/fonts';
+import { resolveAvailableFont } from '../nsh/lib/export-fonts';
 
 async function main() {
   const stack = "'Microsoft YaHei', 'PingFang SC', 'Reseumer Hei'";

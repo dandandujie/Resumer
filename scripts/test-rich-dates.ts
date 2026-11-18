@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { formatMonth, normalizeMonth, normalizeResumeDates, restyleDate } from '../src/lib/resume-date';
-import { parseInline, plainText } from '../src/lib/resume-text';
+import { formatMonth, normalizeMonth, normalizeResumeDates, restyleDate } from '../nsh/lib/resume-date';
+import { parseInline, plainText } from '../nsh/lib/resume-text';
 const date = '**2026**-{{color=#c00}}09{{/color}}';
 assert.equal(normalizeMonth(date), '2026-09');
 assert.equal(normalizeResumeDates({date}).date, date);

@@ -1,5 +1,5 @@
 import { type JSX, signal, Text, View, windowSize } from "nsh";
-import { Button as BaseButton, Dialog as BaseDialog, Menu as BaseMenu, MenuItem as BaseMenuItem } from "nsh/base";
+import { Button as BaseButton, Dialog as BaseDialog, Menu as BaseMenu, MenuItem as BaseMenuItem, MenuSeparator as BaseMenuSeparator } from "nsh/base";
 import { cn } from "../lib/utils";
 import { Button } from "./Button";
 import { type ColorToken, Icon, type IconName } from "./Icon";
@@ -89,14 +89,18 @@ export function ConfirmHost() {
 
 export interface MenuAction {
   label: string;
+  /** 标签下的一行说明。 */
+  description?: string;
   icon?: IconName;
+  /** 与上一项之间加分隔线。 */
+  separated?: boolean;
   destructive?: boolean;
   disabled?: boolean;
   onSelect: () => void;
 }
 
 /** 下拉菜单：触发器由调用方给出，菜单项为图标加文字。 */
-export function Menu(props: { trigger: JSX.Element; items: MenuAction[]; align?: "start" | "end" }) {
+export function Menu(props: { trigger: JSX.Element; items: MenuAction[]; align?: "start" | "end"; hint?: string; class?: string }) {
   const tone = (item: MenuAction): ColorToken => (item.destructive ? "destructive" : "app-text-secondary");
   return (
     <BaseMenu
@@ -104,20 +108,27 @@ export function Menu(props: { trigger: JSX.Element; items: MenuAction[]; align?:
       align={props.align ?? "end"}
       offset={4}
       margin={12}
-      popupClass="max-w-[360px] min-w-32 rounded-xl border border-app-border bg-app-surface p-[5px] shadow-lg"
+      popupClass={cn("max-w-[360px] min-w-32 rounded-xl border border-app-border bg-app-surface p-[5px] shadow-lg", props.class)}
       popupStartingClass="opacity-0"
       popupEndingClass="opacity-0"
     >
+      {props.hint ? <Text class="px-2 py-1.5 text-[11px] text-app-text-muted">{props.hint}</Text> : null}
       <Each of={props.items} key={(item) => item.label}>
         {(item) => (
+          <>
+          {item().separated ? <BaseMenuSeparator class="my-1 h-px bg-app-border" /> : null}
           <BaseMenuItem
             disabled={item().disabled}
             onSelect={item().onSelect}
             class={cn("min-h-[34px] flex-row items-center gap-2 rounded-[7px] px-2 disabled:opacity-40", item().destructive ? "focus:bg-destructive/9" : "focus:bg-app-hover")}
           >
             {item().icon ? <Icon name={item().icon!} size={16} color={tone(item())} /> : null}
-            <Text class={`text-xs leading-[1.5] text-${tone(item())}`}>{item().label}</Text>
+            <View class="min-w-0 shrink py-1">
+              <Text class={`text-xs leading-[1.5] text-${tone(item())}`}>{item().label}</Text>
+              {item().description ? <Text class="text-[10px] leading-[1.5] text-app-text-muted">{item().description}</Text> : null}
+            </View>
           </BaseMenuItem>
+          </>
         )}
       </Each>
     </BaseMenu>

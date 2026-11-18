@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import {captureTemplate,arrangeTemplateSections} from '../src/lib/resume-template';
-import {resolveTheme, buildThemeCss} from '../src/lib/theme-config';
-import {practiceTargets,practiceRewrite,targetKey} from '../src/lib/interview-practice';
-import type {Resume,ResumeSection} from '../src/types/resume';
-import type {PracticeSession} from '../src/types/practice';
+import {captureTemplate,arrangeTemplateSections} from '../nsh/lib/resume-template';
+import {resolveTheme, buildThemeCss} from '../nsh/lib/theme-config';
+import {practiceTargets,practiceRewrite,targetKey} from '../nsh/lib/interview-practice';
+import type {Resume,ResumeSection} from '../nsh/types/resume';
+import type {PracticeSession} from '../nsh/types/practice';
 const section = (id:string,type:string,content:unknown):ResumeSection=>({id,resumeId:'r',type,title:id,sortOrder:0,visible:true,content,createdAt:new Date(),updatedAt:new Date()} as ResumeSection);
 const sections=[section('personal','personal_info',{fullName:'不能带入模板的私人姓名',avatar:'private-photo'}),section('a','custom',{items:[{id:'i',title:'经历',description:'参与测试',highlights:['具体成果'] }]}),section('b','custom',{items:[]}),section('skills','skills',{categories:[]})];
 const resume={id:'r',title:'简历',template:'modern',themeConfig:resolveTheme({sidebarWidth:42,sidebarColor:'#123456',sidebarTypes:['custom']}),sections} as Resume;
