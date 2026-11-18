@@ -1,0 +1,137 @@
+import { type JSX, signal, Text, View, windowSize } from "nsh";
+import { Button as BaseButton, Dialog as BaseDialog, Menu as BaseMenu, MenuItem as BaseMenuItem } from "nsh/base";
+import { cn } from "../lib/utils";
+import { Button } from "./Button";
+import { type ColorToken, Icon, type IconName } from "./Icon";
+
+/** 对话框与窗口上下边缘的最小总留白。 */
+const WINDOW_MARGIN = 40;
+
+/** 居中对话框：标题、可选说明、内容与底部操作。Esc、遮罩与右上角关闭都会触发 onClose。 */
+export function Dialog(props: {
+  open: boolean;
+  title: string;
+  description?: string;
+  /** 内容宽度上限，默认 512（原 sm:max-w-lg）。 */
+  width?: number;
+  closeLabel: string;
+  children?: JSX.Element;
+  footer?: JSX.Element;
+  onClose: () => void;
+}) {
+  return (
+    <BaseDialog
+      open={props.open}
+      animation="fade"
+      onOpenChange={({ open }) => !open && props.onClose()}
+      backdropClass="bg-black/50"
+      class="m-auto w-full gap-4 rounded-xl border border-app-border bg-app-bg p-6 shadow-2xl"
+      style={{ maxWidth: props.width ?? 512, maxHeight: windowSize().height - WINDOW_MARGIN }}
+    >
+      <View class="gap-2 pr-6">
+        <Text class="text-base leading-none font-semibold tracking-[-0.3px] text-app-text">{props.title}</Text>
+        {props.description ? <Text class="text-xs leading-[1.6] text-app-text-muted">{props.description}</Text> : null}
+      </View>
+      {props.children}
+      {props.footer ? <View class="flex-row justify-end gap-2">{props.footer}</View> : null}
+      <BaseButton
+        accessibilityLabel={props.closeLabel}
+        onPress={props.onClose}
+        class="absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:outline-2 focus:outline-offset-[3px] focus:outline-app-accent"
+      >
+        <Icon name="x" size={16} color="app-text" />
+      </BaseButton>
+    </BaseDialog>
+  );
+}
+
+interface ConfirmOptions {
+  title: string;
+  description?: string;
+  confirmLabel: string;
+  cancelLabel: string;
+  destructive?: boolean;
+}
+const pending = signal<(ConfirmOptions & { resolve: (confirmed: boolean) => void }) | null>(null);
+
+/** 需要用户明确选择的确认：返回是否确认。危险动作的按钮保留明确文字。 */
+export function confirm(options: ConfirmOptions) {
+  pending()?.resolve(false);
+  return new Promise<boolean>((resolve) => pending.set({ ...options, resolve }));
+}
+
+/** confirm() 的显示位置。整个应用放一个。 */
+export function ConfirmHost() {
+  const answer = (confirmed: boolean) => {
+    pending()?.resolve(confirmed);
+    pending.set(null);
+  };
+  return (
+    <Dialog
+      open={!!pending()}
+      title={pending()?.title ?? ""}
+      description={pending()?.description}
+      closeLabel={pending()?.cancelLabel ?? ""}
+      onClose={() => answer(false)}
+      footer={
+        <>
+          <Button variant="outline" onPress={() => answer(false)}>
+            {pending()?.cancelLabel}
+          </Button>
+          <Button testID="confirm" variant={pending()?.destructive ? "destructive" : "primary"} onPress={() => answer(true)}>
+            {pending()?.confirmLabel}
+          </Button>
+        </>
+      }
+    />
+  );
+}
+
+export interface MenuAction {
+  label: string;
+  icon?: IconName;
+  destructive?: boolean;
+  disabled?: boolean;
+  onSelect: () => void;
+}
+
+/** 下拉菜单：触发器由调用方给出，菜单项为图标加文字。 */
+export function Menu(props: { trigger: JSX.Element; items: MenuAction[]; align?: "start" | "end" }) {
+  const tone = (item: MenuAction): ColorToken => (item.destructive ? "destructive" : "app-text-secondary");
+  return (
+    <BaseMenu
+      trigger={props.trigger}
+      align={props.align ?? "end"}
+      offset={4}
+      margin={12}
+      popupClass="max-w-[360px] min-w-32 rounded-xl border border-app-border bg-app-surface p-[5px] shadow-lg"
+      popupStartingClass="opacity-0"
+      popupEndingClass="opacity-0"
+    >
+      <Each of={props.items} key={(item) => item.label}>
+        {(item) => (
+          <BaseMenuItem
+            disabled={item().disabled}
+            onSelect={item().onSelect}
+            class={cn("min-h-[34px] flex-row items-center gap-2 rounded-[7px] px-2 disabled:opacity-40", item().destructive ? "focus:bg-destructive/9" : "focus:bg-app-hover")}
+          >
+            {item().icon ? <Icon name={item().icon!} size={16} color={tone(item())} /> : null}
+            <Text class={`text-xs leading-[1.5] text-${tone(item())}`}>{item().label}</Text>
+          </BaseMenuItem>
+        )}
+      </Each>
+    </BaseMenu>
+  );
+}
+
+/** 加载占位块。 */
+export function Skeleton(props: { class?: string }) {
+  return <View class={cn("animate-pulse rounded-md bg-app-hover motion-reduce:animate-none", props.class)} />;
+}
+
+/** 内容面板：白色面、细边线、14px 圆角。 */
+export function Panel(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("rounded-(--radius-panel) border border-app-border/60 bg-app-surface p-5", props.class)}>{props.children}</View>;
+}
+
+export { Button };

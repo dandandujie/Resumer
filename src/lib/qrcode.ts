@@ -7,7 +7,7 @@ import type {
   ProjectsContent,
   CertificationsContent,
   GitHubContent,
-} from '@/types/resume';
+} from '../types/resume';
 
 /** Generate a QR code as an SVG string (works in both server and browser) */
 export async function generateQrSvg(url: string, size = 80): Promise<string> {

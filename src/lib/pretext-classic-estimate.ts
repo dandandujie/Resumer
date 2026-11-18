@@ -1,11 +1,11 @@
-import { isSectionEmpty } from '@/components/preview/utils';
+import { isSectionEmpty } from '../components/preview/utils';
 import {
   PX_PER_MM,
   resolveCssFontScale,
   resolveScreenFontStack,
   resolveThemeFontSize,
   resolveTheme,
-} from '@/lib/theme-config';
+} from './theme-config';
 import type {
   CertificationsContent,
   CustomContent,
@@ -19,7 +19,7 @@ import type {
   SummaryContent,
   ThemeConfig,
   WorkExperienceContent,
-} from '@/types/resume';
+} from '../types/resume';
 
 type PretextModule = typeof import('@chenglou/pretext');
 

@@ -1,0 +1,135 @@
+import { type InputRef, Text, View } from "nsh";
+import { Input as BaseInput, Select as BaseSelect, type SelectEntry } from "nsh/base";
+import { cn } from "../lib/utils";
+import { Icon, type IconName } from "./Icon";
+
+const FIELD = "rounded-md border border-app-border bg-app-field px-3 text-xs text-app-text placeholder:text-app-text-muted focus:outline-2 focus:outline-offset-1 focus:outline-app-accent disabled:opacity-50";
+
+/** 单行输入框。 */
+export function Input(props: {
+  value: string;
+  placeholder?: string;
+  label?: string;
+  icon?: IconName;
+  disabled?: boolean;
+  autoFocus?: boolean;
+  /** 出现时选中全部文字（就地重命名：直接键入即替换）。 */
+  selectAll?: boolean;
+  class?: string;
+  testID?: string;
+  onChange: (value: string) => void;
+  onSubmit?: () => void;
+  onBlur?: () => void;
+  onKeyPress?: (key: string) => void;
+}) {
+  return (
+    <View class={cn("justify-center", props.class)}>
+      <BaseInput
+        ref={(input: InputRef) => props.selectAll && input.setSelection(0, props.value.length)}
+        testID={props.testID}
+        value={props.value}
+        placeholder={props.placeholder}
+        accessibilityLabel={props.label ?? props.placeholder}
+        disabled={props.disabled}
+        autoFocus={props.autoFocus}
+        onChange={({ value }) => props.onChange(value)}
+        onSubmit={props.onSubmit}
+        onBlur={props.onBlur}
+        onKeyPress={({ key }) => props.onKeyPress?.(key)}
+        class={cn(FIELD, "h-8 w-full", props.icon ? "pl-8" : "")}
+      />
+      {props.icon ? (
+        <View class="pointer-events-none absolute left-2.5">
+          <Icon name={props.icon} size={14} color="app-text-muted" />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** 多行输入框。 */
+export function Textarea(props: {
+  value: string;
+  placeholder?: string;
+  label?: string;
+  disabled?: boolean;
+  autoFocus?: boolean;
+  class?: string;
+  testID?: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <BaseInput
+      multiline
+      testID={props.testID}
+      value={props.value}
+      placeholder={props.placeholder}
+      accessibilityLabel={props.label ?? props.placeholder}
+      disabled={props.disabled}
+      autoFocus={props.autoFocus}
+      onChange={({ value }) => props.onChange(value)}
+      class={cn(FIELD, "min-h-16 py-2 leading-[1.6]", props.class)}
+    />
+  );
+}
+
+/** 表单项标题。 */
+export function Label(props: { children: string }) {
+  return <Text class="text-xs font-medium text-app-text">{props.children}</Text>;
+}
+
+function Option(props: { item: SelectEntry }) {
+  return (
+    <View class="min-h-[34px] flex-row items-center gap-2 px-2">
+      <Text class="min-w-0 flex-1 truncate text-xs leading-[1.5] text-app-text-secondary group-focus:text-app-text group-selected:text-app-text">
+        {props.item.title}
+      </Text>
+      <View class="opacity-0 group-selected:opacity-100">
+        <Icon name="check" size={14} color="app-text" />
+      </View>
+    </View>
+  );
+}
+
+/** 应用内唯一的下拉选择器：8px 圆角触发器，12px 圆角弹层，34px 选项行高。 */
+export function Select<T extends string>(props: {
+  value: T;
+  options: { value: T; label: string; disabled?: boolean }[];
+  label: string;
+  disabled?: boolean;
+  /** 触发器透明无边框（列表头里的排序等次要选择）。 */
+  quiet?: boolean;
+  class?: string;
+  testID?: string;
+  onChange: (value: T) => void;
+}) {
+  const title = () => props.options.find((option) => option.value === props.value)?.label ?? "";
+  return (
+    <BaseSelect
+      testID={props.testID}
+      items={props.options.map((option) => ({ value: option.value, title: option.label, disabled: option.disabled }))}
+      value={props.value}
+      disabled={props.disabled}
+      accessibilityLabel={props.label}
+      offset={4}
+      margin={12}
+      onChange={({ value }) => value !== null && props.onChange(value as T)}
+      class={props.class}
+      popupClass="max-w-[360px] rounded-xl border border-app-border bg-app-surface p-[5px] shadow-lg"
+      itemClass="group rounded-[7px] focus:bg-app-hover selected:bg-app-accent-soft disabled:opacity-40"
+      renderItem={(item) => <Option item={item} />}
+      trigger={
+        <View
+          class={cn(
+            "min-h-8 min-w-0 flex-row items-center gap-2.5 rounded-(--radius-control) border px-[11px] py-[7px] transition-colors duration-[140ms] hover:border-app-text-muted hover:bg-app-hover focus:outline-2 focus:outline-offset-1 focus:outline-app-accent",
+            props.quiet ? "border-transparent" : "border-app-border bg-app-control",
+            props.disabled ? "opacity-45" : "",
+          )}
+        >
+          <Text class="min-w-0 flex-1 truncate text-xs leading-[1.5] text-app-text-secondary">{title()}</Text>
+          <Icon name="chevronDown" size={16} color="app-text-muted" />
+        </View>
+      }
+    />
+  );
+}

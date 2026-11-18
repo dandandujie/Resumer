@@ -4,7 +4,34 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const ICONS = ['file-text', 'book-open-check', 'library', 'settings', 'lock-keyhole', 'upload', 'plus', 'search', 'arrow-up-right'];
+const ICONS = [
+  'file-text',
+  'book-open-check',
+  'library',
+  'settings',
+  'lock-keyhole',
+  'upload',
+  'plus',
+  'search',
+  'arrow-up-right',
+  'chevron-down',
+  'check',
+  'x',
+  'ellipsis-vertical',
+  'pencil',
+  'copy',
+  'trash-2',
+  'sparkles',
+  'list',
+  'layout-grid',
+  'notebook-pen',
+  'loader-circle',
+  'wand-sparkles',
+  'briefcase-business',
+  'arrow-left',
+  'circle-alert',
+  'send',
+];
 // 与原界面 .app-nav-item svg 的 stroke-width 一致。
 const STROKE_WIDTH = 1.7;
 
@@ -21,3 +48,10 @@ for (const name of ICONS) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="${STROKE_WIDTH}" stroke-linecap="round" stroke-linejoin="round">${shapes}</svg>\n`;
   await writeFile(join(target, `${name}.svg`), svg);
 }
+
+// ui/icons.ts 是图标名到资源的唯一登记处，随图标一起生成。
+const camel = (name) => name.replace(/-(\w)/g, (_, c) => c.toUpperCase());
+await writeFile(
+  join(here, '../ui/icons.ts'),
+  `// 由 tools/icons.mjs 生成，勿手改。\n${ICONS.map((name) => `import ${camel(name)} from "../assets/icons/${name}.svg";`).join('\n')}\n\nexport const icons = { ${ICONS.map(camel).join(', ')} };\n`,
+);

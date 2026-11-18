@@ -18,7 +18,7 @@ const RESTART_EVENT: &str = "app-restart";
 
 #[native_module("resumer/native")]
 fn native(registry: &mut Registry) {
-    registry.module::<Core>();
+    registry.module::<Core>().module::<Settings>();
 }
 
 struct Events {
@@ -148,5 +148,58 @@ impl Core {
         })
         .await
         .unwrap_or_default()
+    }
+}
+
+/// 界面设置文件，位于应用数据目录下。
+const SETTINGS_FILE: &str = "ui-settings.json";
+
+type SettingsMap = serde_json::Map<String, JsonValue>;
+
+/// 内存中的界面设置；首次访问时从文件读入，文件损坏时报错而不是当作空设置覆盖掉。
+fn settings() -> Result<&'static std::sync::Mutex<SettingsMap>, String> {
+    static SETTINGS: OnceLock<Result<std::sync::Mutex<SettingsMap>, String>> = OnceLock::new();
+    SETTINGS
+        .get_or_init(|| {
+            let path = data_dir()?.join(SETTINGS_FILE);
+            let map = match std::fs::read(&path) {
+                Ok(bytes) => serde_json::from_slice(&bytes)
+                    .map_err(|e| format!("界面设置文件损坏（{}）: {e}", path.display()))?,
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => SettingsMap::new(),
+                Err(e) => return Err(format!("读取界面设置失败: {e}")),
+            };
+            Ok(std::sync::Mutex::new(map))
+        })
+        .as_ref()
+        .map_err(Clone::clone)
+}
+
+/// 界面设置的持久存储：字符串键值，保存在应用数据目录。
+#[module]
+pub struct Settings;
+
+#[module]
+impl Settings {
+    /// 当前全部设置项；启动时读取一次。
+    pub fn snapshot() -> Result<JsonValue, String> {
+        let map = settings()?.lock().map_err(|e| e.to_string())?;
+        Ok(JsonValue::Object(map.clone()))
+    }
+
+    /// 写入一项设置；`value` 为 null 时删除该项。
+    pub fn set(key: String, value: Option<String>) -> Result<(), String> {
+        let mut map = settings()?.lock().map_err(|e| e.to_string())?;
+        match value {
+            Some(value) => map.insert(key, JsonValue::String(value)),
+            None => map.remove(&key),
+        };
+        let dir = data_dir()?;
+        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        // 先写临时文件再改名，避免写到一半时崩溃留下损坏的设置。
+        let temp = dir.join(format!("{SETTINGS_FILE}.tmp"));
+        let bytes = serde_json::to_vec_pretty(&*map).map_err(|e| e.to_string())?;
+        std::fs::write(&temp, bytes).map_err(|e| format!("保存界面设置失败: {e}"))?;
+        std::fs::rename(&temp, dir.join(SETTINGS_FILE))
+            .map_err(|e| format!("保存界面设置失败: {e}"))
     }
 }

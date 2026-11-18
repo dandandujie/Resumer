@@ -1,11 +1,11 @@
 {
   "extends": "./.nsh/tsconfig.json",
   "compilerOptions": {
-    // paths 不会与 .nsh/tsconfig.json 合并，这里重复其条目；"@/*" 供复用 ../src 下的纯逻辑模块。
+    // paths 不会与 .nsh/tsconfig.json 合并，这里重复其条目。
     "paths": {
       "nsh": ["./.nsh/types/nsh/index.d.ts"],
       "nsh/*": ["./.nsh/types/nsh/*.d.ts"],
-      "@/*": ["../src/*"],
+      "@/*": ["./*"],
       "*": ["./.nsh/types/*.d.ts"]
     }
   },
