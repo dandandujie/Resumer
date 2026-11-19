@@ -1,6 +1,5 @@
-import { cleanup, keymap, signal, Text, View } from "nsh";
+import { cleanup, keymap, Text, View } from "nsh";
 import * as api from "../../lib/api";
-import { pendingFeature } from "../../lib/pending";
 import { useEditorStore } from "../../stores/editor-store";
 import { logError } from "../../stores/error-log-store";
 import { useJournalStore } from "../../stores/journal-store";
@@ -25,11 +24,6 @@ import { RightPane } from "./RightPane";
 import { Sidebar } from "./Sidebar";
 import { applyHistory, Toolbar } from "./Toolbar";
 import { WorkspaceContext } from "./WorkspaceContext";
-
-/** 入口已在工具栏、对话框本身尚未移植的功能。 */
-const PENDING_MODALS: Record<string, string> = {
-  settings: "设置",
-};
 
 /** 简历编辑器：左栏模块、中间纸张预览、右栏编辑。每次打开一份简历都会新建一个。 */
 export function Editor(props: { id: string }) {
@@ -96,17 +90,6 @@ export function Editor(props: { id: string }) {
     "mod+s": () => void useResumeStore.getState().flushPendingSave().catch(() => undefined),
     "mod+z": () => history("undo"),
     "mod+shift+z": () => history("redo"),
-  });
-
-  // 尚未移植的对话框：打开即告知并关闭，不留下看不见的打开状态。
-  const pendingModal = signal("");
-  useUIStore.subscribe((state) => {
-    const name = state.activeModal ? PENDING_MODALS[state.activeModal] : undefined;
-    if (!name || pendingModal() === name) return;
-    pendingModal.set(name);
-    pendingFeature(name);
-    useUIStore.getState().closeModal();
-    pendingModal.set("");
   });
 
   return (

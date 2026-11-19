@@ -109,6 +109,11 @@ const ICONS = [
   'play',
   'clipboard-list',
   'bookmark-plus',
+  'database',
+  'archive',
+  'sliders-horizontal',
+  'chevrons-up-down',
+  'plug-zap',
 ];
 // 与原界面 .app-nav-item svg 的 stroke-width 一致。
 const STROKE_WIDTH = 1.7;

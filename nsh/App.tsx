@@ -1,4 +1,4 @@
-import { Image, mount, Scroll, Text, View } from "nsh";
+import { effect, Image, mount, Scroll, setColorScheme, Text, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import { titleBar } from "nsh/desktop";
 import { t } from "nsh/i18n";
@@ -6,6 +6,7 @@ import logo from "./assets/logo-icon.svg";
 import { zh } from "./lib/locale";
 import { navigate, type Route, route } from "./lib/router";
 import { CreateResumeDialog } from "./screens/dashboard/CreateResumeDialog";
+import { Settings } from "./screens/settings/Settings";
 import { Dashboard, refreshResumes } from "./screens/dashboard/Dashboard";
 import { GenerateResumeDialog } from "./screens/dashboard/GenerateResumeDialog";
 import { ImportDialog } from "./screens/editor/dialogs/ImportDialog";
@@ -128,6 +129,8 @@ function Shell() {
 }
 
 function App() {
+  // 应用外观跟随设置；简历纸张不受影响。
+  effect(() => setColorScheme(useUIStore().theme));
   const editorId = () => {
     const current = route();
     return current.name === "editor" ? current.id : null;
@@ -139,6 +142,9 @@ function App() {
           // 每份简历一个编辑器实例：换简历时整块重建。
           <Each of={[id()]}>{(current) => <Editor id={current()} />}</Each>
         )}
+      </If>
+      <If when={useUIStore().activeModal === "settings"}>
+        <Settings />
       </If>
       <ConfirmHost />
       <UnsavedGuard />

@@ -13,6 +13,8 @@ export function Input(props: {
   icon?: IconName;
   disabled?: boolean;
   autoFocus?: boolean;
+  /** 隐藏输入的文字（密钥、密码）。 */
+  secret?: boolean;
   /** 出现时选中全部文字（就地重命名：直接键入即替换）。 */
   selectAll?: boolean;
   class?: string;
@@ -32,6 +34,7 @@ export function Input(props: {
         accessibilityLabel={props.label ?? props.placeholder}
         disabled={props.disabled}
         autoFocus={props.autoFocus}
+        masked={props.secret}
         onChange={({ value }) => props.onChange(value)}
         onSubmit={props.onSubmit}
         onBlur={props.onBlur}

@@ -216,3 +216,16 @@ test("编辑器：投递记录可新建并填写，模拟面试对话框可打�
   await app.press("自由对话面试");
   await app.waitFor("开始面试");
 });
+
+test("设置：分区切换、外观与渠道配置", async () => {
+  const app = await start();
+  await app.press("设置 >> nth=0");
+  await app.waitFor("返回应用");
+  await app.waitFor("数据与备份");
+  await app.press("AI 渠道");
+  await app.waitFor("测试连接");
+  await app.press("语音转写");
+  await app.waitFor("识别模型");
+  await app.press("id:settings-done");
+  await app.waitUntil(() => !app.shows("返回应用"));
+});
