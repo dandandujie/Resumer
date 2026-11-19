@@ -122,7 +122,7 @@ export function CreateResumeDialog(props: { open: boolean; onClose: () => void; 
       closeLabel={t("common.cancel")}
       onClose={close}
       footer={
-        <View class="flex-1 flex-row justify-between">
+        <>
           <Button
             variant="ghost"
             onPress={() => {
@@ -140,7 +140,7 @@ export function CreateResumeDialog(props: { open: boolean; onClose: () => void; 
               {creating() ? t("common.loading") : t("common.create")}
             </Button>
           </View>
-        </View>
+        </>
       }
     >
       <View class="gap-4 py-4">
@@ -153,9 +153,7 @@ export function CreateResumeDialog(props: { open: boolean; onClose: () => void; 
             onPress={() => moreLayouts.update((open) => !open)}
             class="flex-row items-center gap-1 self-start focus:outline-2 focus:outline-offset-[3px] focus:outline-app-accent"
           >
-            <View class={moreLayouts() ? "" : "-rotate-90"}>
-              <Icon name="chevronDown" size={14} color="app-text" />
-            </View>
+            <Text class="w-3 text-xs text-app-text">{moreLayouts() ? "▾" : "▸"}</Text>
             <Text class="text-sm text-app-text">{zh() ? "选择其他版式（可选）" : "Choose another layout (optional)"}</Text>
           </BaseButton>
           <If when={moreLayouts()}>

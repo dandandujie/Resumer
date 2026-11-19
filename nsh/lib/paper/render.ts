@@ -79,3 +79,12 @@ export function generateHtml(resume: Resume, forPdf = false): string {
     `${renderPaper(resume, { exportMode: true })}</div></body></html>`
   );
 }
+
+/** 只读预览用的完整页面：纸张居中，窄于纸宽时整体缩小到可见宽度（版本历史等处）。 */
+export function previewHtml(resume: Resume, background: string): string {
+  return generateHtml(resume).replace(
+    '</body>',
+    `<style>body { padding:16px!important; background:${background}!important; } .resume-export { width:794px!important; max-width:none!important; flex-shrink:0; background:#fff; box-shadow:0 4px 6px -1px rgb(0 0 0 / .1); }</style>` +
+      `<script>(function(){var p=document.querySelector('.resume-export');function fit(){p.style.zoom=Math.min(1,Math.max(.1,(window.innerWidth-32)/794));}window.addEventListener('resize',fit);fit();})();</script></body>`,
+  );
+}

@@ -192,7 +192,7 @@ export function ResumeCard(props: ResumeItemProps) {
       role="button"
       accessibilityLabel={props.resume.title}
       onPress={() => !rename.renaming() && navigate({ name: "editor", id: props.resume.id })}
-      class="overflow-hidden rounded-t-[10px] border border-app-border bg-app-bg transition-colors duration-150 hover:border-app-accent/50"
+      class="overflow-hidden rounded-[10px] border border-app-border bg-app-bg transition-colors duration-150 hover:border-app-accent/50"
     >
       <View class="bg-app-surface p-3">
         <ContentPreview resume={props.resume} />

@@ -6,7 +6,7 @@ import * as api from "../api";
 import { deriveResumeWorkspace } from "../resume-workspace-api";
 import { useResumeStore } from "../../stores/resume-store";
 import { useEditorStore } from "../../stores/editor-store";
-import { listen } from "@tauri-apps/api/event";
+import { listen } from "../native";
 
 interface GrammarCheckParams {
   resumeId: string;

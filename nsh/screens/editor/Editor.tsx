@@ -9,6 +9,10 @@ import { useSettingsStore } from "../../stores/settings-store";
 import { useUIStore } from "../../stores/ui-store";
 import type { ResumeSection, SectionContent } from "../../types/resume";
 import { Skeleton } from "../../ui/Overlay";
+import { CoverLetterDialog } from "./dialogs/CoverLetterDialog";
+import { ImportDialog } from "./dialogs/ImportDialog";
+import { TranslateDialog } from "./dialogs/TranslateDialog";
+import { VersionHistoryDialog } from "./dialogs/VersionHistoryDialog";
 import { ExportDialog } from "./ExportDialog";
 import { useFormatTarget } from "./fields/format-target";
 import { PreviewPanel } from "./PreviewPanel";
@@ -19,12 +23,8 @@ import { WorkspaceContext } from "./WorkspaceContext";
 
 /** 入口已在工具栏、对话框本身尚未移植的功能。 */
 const PENDING_MODALS: Record<string, string> = {
-  import: "导入",
-  "version-history": "版本历史",
   "jd-analysis": "JD 匹配",
   "grammar-check": "语法检查",
-  translate: "翻译",
-  "cover-letter": "求职文案",
   journal: "投递记录",
   interview: "模拟面试",
   settings: "设置",
@@ -36,6 +36,7 @@ export function Editor(props: { id: string }) {
   const store = () => useResumeStore();
   const resume = () => (store().currentResume?.id === id ? store().currentResume : null);
   const modal = () => useUIStore().activeModal;
+  const closeModal = () => useUIStore.getState().closeModal();
   let loadRequest = 0;
 
   const load = async () => {
@@ -142,7 +143,11 @@ export function Editor(props: { id: string }) {
           </View>
         </If>
       </If>
-      <ExportDialog open={modal() === "export"} resumeId={id} onClose={() => useUIStore.getState().closeModal()} />
+      <ExportDialog open={modal() === "export"} resumeId={id} onClose={closeModal} />
+      <ImportDialog open={modal() === "import"} targetResumeId={id} onClose={closeModal} />
+      <VersionHistoryDialog open={modal() === "version-history"} resumeId={id} onClose={closeModal} onRestored={load} />
+      <TranslateDialog open={modal() === "translate"} resumeId={id} onClose={closeModal} />
+      <CoverLetterDialog open={modal() === "cover-letter"} resumeId={id} onClose={closeModal} />
     </View>
   );
 }

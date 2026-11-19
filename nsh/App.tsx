@@ -6,7 +6,8 @@ import logo from "./assets/logo-icon.svg";
 import { zh } from "./lib/locale";
 import { navigate, type Route, route } from "./lib/router";
 import { CreateResumeDialog } from "./screens/dashboard/CreateResumeDialog";
-import { Dashboard } from "./screens/dashboard/Dashboard";
+import { Dashboard, refreshResumes } from "./screens/dashboard/Dashboard";
+import { ImportDialog } from "./screens/editor/dialogs/ImportDialog";
 import { Editor } from "./screens/editor/Editor";
 import { useUIStore } from "./stores/ui-store";
 import { Button } from "./ui/Button";
@@ -119,6 +120,7 @@ function Shell() {
         <Page />
       </View>
       <CreateResumeDialog open={modal() === "create-resume"} onClose={closeModal} onImport={() => openModal("import")} />
+      <ImportDialog open={modal() === "import"} onClose={closeModal} onImported={() => void refreshResumes()} />
     </View>
   );
 }

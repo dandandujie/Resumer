@@ -307,7 +307,7 @@ export function StylePane() {
         {control(
           () => "我的模板与排版预设",
           <View class="gap-3">
-            <Button variant={activePreset() === "standard" ? "selected" : "outline"} class="w-full justify-start" onPress={() => updateTheme(THEME_PRESETS.standard)}>
+            <Button variant={activePreset() === "standard" ? "selected" : "outline"} trailingIcon={activePreset() === "standard" ? "check" : undefined} class="w-full justify-between" onPress={() => updateTheme(THEME_PRESETS.standard)}>
               {tt("preset.standard")}
             </Button>
             <Each of={presets().presets} key={(preset) => preset.id}>
@@ -342,7 +342,7 @@ export function StylePane() {
             <If
               when={addingPreset()}
               else={
-                <Button variant="outline" icon="plus" class="w-full border-dashed" disabled={!presets().loaded || presets().saving} onPress={() => addingPreset.set(true)}>
+                <Button variant="outline" icon="plus" class="w-full" disabled={!presets().loaded || presets().saving} onPress={() => addingPreset.set(true)}>
                   保存为我的模板
                 </Button>
               }

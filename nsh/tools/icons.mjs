@@ -87,6 +87,11 @@ const ICONS = [
   'text-align-start',
   'braces',
   'circle-check',
+  'file-clock',
+  'file-pen',
+  'file-plus-corner',
+  'mail',
+  'mic',
 ];
 // 与原界面 .app-nav-item svg 的 stroke-width 一致。
 const STROKE_WIDTH = 1.7;

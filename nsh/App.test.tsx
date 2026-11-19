@@ -117,3 +117,44 @@ test("编辑器：手动保存模式下导出前要求先保存", async () => {
   await app.waitFor("选择导出格式下载简历");
   expect(app.texts()).toContain("PDF");
 });
+
+test("编辑器：版本历史可命名留档、对比并恢复", async () => {
+  const app = await start();
+  await app.type("label:搜索简历...", "编辑器回归");
+  await app.press("编辑器回归");
+  await app.waitFor("简历模块");
+  await app.press("版本历史");
+  await app.waitFor("当前草稿");
+  await app.press("id:version-create");
+  await app.type("id:version-name", "投递前定稿");
+  await app.press("id:version-name-save");
+  await app.waitFor("已保存命名版本");
+  await app.waitFor("与当前内容相同");
+  expect(app.texts()).toContain("投递前定稿");
+  await app.press("完成 >> nth=0");
+  await app.waitUntil(() => !app.shows("当前草稿"));
+});
+
+test("编辑器：翻译、求职文案与导入对话框可打开", async () => {
+  const app = await start();
+  await app.type("label:搜索简历...", "编辑器回归");
+  await app.press("编辑器回归");
+  await app.waitFor("简历模块");
+  await app.press("导入");
+  await app.waitFor("点击选择或拖拽文件到此处");
+  await app.waitFor("替换当前简历（保留历史版本）");
+  await app.press("取消 >> nth=0");
+  await app.waitUntil(() => !app.shows("点击选择或拖拽文件到此处"));
+  await app.press("检查与完善");
+  await app.waitFor("翻译");
+  await app.press("翻译");
+  await app.waitFor("翻译整份简历");
+  await app.press("关闭 >> nth=0");
+  await app.waitUntil(() => !app.shows("翻译整份简历"));
+  await app.press("检查与完善");
+  await app.waitFor("求职文案");
+  await app.press("求职文案");
+  await app.waitFor("Boss 开场白");
+  await app.press("关闭 >> nth=0");
+  await app.waitUntil(() => !app.shows("点击选择或拖拽文件到此处"));
+});

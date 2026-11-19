@@ -92,6 +92,7 @@ export function ExportDialog(props: { open: boolean; resumeId: string; onClose: 
   return (
     <Dialog
       open={props.open}
+      icon="fileDown"
       title={te("title")}
       description={te("description")}
       closeLabel={te("cancel")}
@@ -108,7 +109,7 @@ export function ExportDialog(props: { open: boolean; resumeId: string; onClose: 
       }
     >
       <If when={state() === "idle"}>
-        <View class="grid grid-cols-3 gap-3">
+        <View class="grid grid-cols-3 gap-3 pt-1 pb-4">
           <Each of={FORMATS} key={(item) => item.value}>
             {(item) => (
               <BaseButton

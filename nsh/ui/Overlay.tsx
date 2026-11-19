@@ -15,6 +15,14 @@ export function Dialog(props: {
   /** 内容宽度上限，默认 512（原 sm:max-w-lg）。 */
   width?: number;
   closeLabel: string;
+  /** 标题前的图标。 */
+  icon?: IconName;
+  /** 内容区自带分区与留白（工作区式的大对话框）：外层不加内边距与间距。 */
+  flush?: boolean;
+  /** 确认框：标题与说明用更大的字号，不显示右上角关闭。 */
+  alert?: boolean;
+  /** 固定高度（上限仍受窗口约束）。 */
+  height?: number;
   children?: JSX.Element;
   footer?: JSX.Element;
   onClose: () => void;
@@ -25,22 +33,31 @@ export function Dialog(props: {
       animation="fade"
       onOpenChange={({ open }) => !open && props.onClose()}
       backdropClass="bg-black/50"
-      class="m-auto w-full gap-4 rounded-xl border border-app-border bg-app-bg p-6 shadow-2xl"
-      style={{ maxWidth: props.width ?? 512, maxHeight: windowSize().height - WINDOW_MARGIN }}
+      class={cn("m-auto w-full overflow-hidden rounded-xl border border-app-border bg-app-bg shadow-2xl", props.flush ? "" : "gap-4 p-6")}
+      style={{
+        maxWidth: props.width ?? 512,
+        maxHeight: windowSize().height - WINDOW_MARGIN,
+        height: props.height ? Math.min(props.height, windowSize().height - WINDOW_MARGIN) : undefined,
+      }}
     >
-      <View class="gap-2 pr-6">
-        <Text class="text-base leading-none font-semibold tracking-[-0.3px] text-app-text">{props.title}</Text>
-        {props.description ? <Text class="text-xs leading-[1.6] text-app-text-muted">{props.description}</Text> : null}
+      <View class={cn("gap-2 pr-6", props.flush ? "shrink-0 border-b border-app-border bg-app-surface px-5 py-4 pr-12" : "")}>
+        <View class="flex-row items-center gap-2">
+          {props.icon ? <Icon name={props.icon} size={20} color={props.flush ? "app-text" : "app-accent"} /> : null}
+          <Text class={cn("font-semibold tracking-[-0.3px] text-app-text", props.alert ? "text-lg" : "text-base leading-none")}>{props.title}</Text>
+        </View>
+        {props.description ? <Text class={cn("leading-[1.6] text-app-text-muted", props.alert ? "text-sm" : "text-xs")}>{props.description}</Text> : null}
       </View>
       {props.children}
       {props.footer ? <View class="flex-row justify-end gap-2">{props.footer}</View> : null}
-      <BaseButton
-        accessibilityLabel={props.closeLabel}
-        onPress={props.onClose}
-        class="absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:outline-2 focus:outline-offset-[3px] focus:outline-app-accent"
-      >
-        <Icon name="x" size={16} color="app-text" />
-      </BaseButton>
+      {props.alert ? null : (
+        <BaseButton
+          accessibilityLabel={props.closeLabel}
+          onPress={props.onClose}
+          class="absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:outline-2 focus:outline-offset-[3px] focus:outline-app-accent"
+        >
+          <Icon name="x" size={16} color="app-text" />
+        </BaseButton>
+      )}
     </BaseDialog>
   );
 }
@@ -68,6 +85,7 @@ export function ConfirmHost() {
   };
   return (
     <Dialog
+      alert
       open={!!pending()}
       title={pending()?.title ?? ""}
       description={pending()?.description}

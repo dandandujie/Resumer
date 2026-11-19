@@ -36,6 +36,7 @@ export function UnsavedGuard() {
   };
   return (
     <Dialog
+      alert
       open={!!request()}
       title={t(required() ? "unsaved.requiredTitle" : "unsaved.title")}
       description={t(required() ? "unsaved.requiredBody" : "unsaved.body")}

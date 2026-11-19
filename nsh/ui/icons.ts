@@ -81,5 +81,10 @@ import globe from "../assets/icons/globe.svg";
 import textAlignStart from "../assets/icons/text-align-start.svg";
 import braces from "../assets/icons/braces.svg";
 import circleCheck from "../assets/icons/circle-check.svg";
+import fileClock from "../assets/icons/file-clock.svg";
+import filePen from "../assets/icons/file-pen.svg";
+import filePlusCorner from "../assets/icons/file-plus-corner.svg";
+import mail from "../assets/icons/mail.svg";
+import mic from "../assets/icons/mic.svg";
 
-export const icons = { fileText, bookOpenCheck, library, settings, lockKeyhole, upload, plus, search, arrowUpRight, chevronDown, check, x, ellipsisVertical, pencil, copy, trash2, sparkles, list, layoutGrid, notebookPen, loaderCircle, wandSparkles, briefcaseBusiness, arrowLeft, circleAlert, send, undo2, redo2, download, save, languages, spellCheck, ellipsis, penLine, messagesSquare, fileSearch, history, gripVertical, user, briefcase, graduationCap, wrench, folderKanban, award, layoutList, github, qrCode, arrowUp, arrowDown, eye, eyeOff, zoomIn, zoomOut, triangleAlert, palette, camera, circle, rectangleVertical, chevronLeft, chevronRight, calendarDays, star, codeXml, refreshCw, bold, italic, underline, eraser, chartColumn, target, workflow, messageSquareText, rotateCcw, octagonAlert, chevronUp, clipboardCopy, fileDown, fileCode, globe, textAlignStart, braces, circleCheck };
+export const icons = { fileText, bookOpenCheck, library, settings, lockKeyhole, upload, plus, search, arrowUpRight, chevronDown, check, x, ellipsisVertical, pencil, copy, trash2, sparkles, list, layoutGrid, notebookPen, loaderCircle, wandSparkles, briefcaseBusiness, arrowLeft, circleAlert, send, undo2, redo2, download, save, languages, spellCheck, ellipsis, penLine, messagesSquare, fileSearch, history, gripVertical, user, briefcase, graduationCap, wrench, folderKanban, award, layoutList, github, qrCode, arrowUp, arrowDown, eye, eyeOff, zoomIn, zoomOut, triangleAlert, palette, camera, circle, rectangleVertical, chevronLeft, chevronRight, calendarDays, star, codeXml, refreshCw, bold, italic, underline, eraser, chartColumn, target, workflow, messageSquareText, rotateCcw, octagonAlert, chevronUp, clipboardCopy, fileDown, fileCode, globe, textAlignStart, braces, circleCheck, fileClock, filePen, filePlusCorner, mail, mic };
