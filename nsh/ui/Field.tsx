@@ -1,5 +1,5 @@
 import { type InputRef, Text, View } from "nsh";
-import { Input as BaseInput, Select as BaseSelect, type SelectEntry } from "nsh/base";
+import { DatePicker as BaseDatePicker, Input as BaseInput, Select as BaseSelect, type SelectEntry } from "nsh/base";
 import { cn } from "../lib/utils";
 import { Icon, type IconName } from "./Icon";
 
@@ -128,6 +128,36 @@ export function Select<T extends string>(props: {
         >
           <Text class="min-w-0 flex-1 truncate text-xs leading-[1.5] text-app-text-secondary">{title()}</Text>
           <Icon name="chevronDown" size={16} color="app-text-muted" />
+        </View>
+      }
+    />
+  );
+}
+
+/** 日期（或日期加时间）选择：值为 `YYYY-MM-DD`，带时间时为 `YYYY-MM-DDTHH:mm`；空串表示未填。 */
+export function DateField(props: { value: string; label: string; time?: boolean; class?: string; onChange: (value: string) => void }) {
+  return (
+    <BaseDatePicker
+      value={props.value || null}
+      timePrecision={props.time ? "minute" : undefined}
+      cleanable
+      accessibilityLabel={props.label}
+      offset={4}
+      margin={12}
+      onChange={({ value }) => props.onChange(typeof value === "string" ? value.slice(0, props.time ? 16 : 10) : "")}
+      class={cn("flex-row items-center gap-1", props.class)}
+      popupClass="rounded-xl border border-app-border bg-app-surface p-3 shadow-lg"
+      contentClass="gap-3"
+      headerClass="mb-2 flex-row items-center justify-between text-xs font-medium text-app-text"
+      rowClass="flex-row"
+      itemClass="size-8 items-center justify-center rounded-md text-xs text-app-text hover:bg-app-hover selected:bg-app-text selected:text-app-surface disabled:opacity-40 data-today:font-bold data-outside:text-app-text-muted"
+      timeClass="flex-row items-center justify-between border-t border-app-border pt-2"
+      timeLabel={<Text class="text-xs text-app-text-muted">时间</Text>}
+      timeFieldClass="flex-row rounded-md border border-app-border bg-app-field px-2 py-1 text-xs text-app-text"
+      trigger={
+        <View class={cn(FIELD, "h-8 min-w-0 flex-1 flex-row items-center justify-between gap-2")}>
+          <Text class={`text-xs ${props.value ? "text-app-text" : "text-app-text-muted"}`}>{props.value ? props.value.replace("T", " ") : props.time ? "年/月/日 --:--" : "年/月/日"}</Text>
+          <Icon name="calendarDays" size={14} color="app-text-muted" />
         </View>
       }
     />

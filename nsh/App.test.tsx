@@ -189,3 +189,30 @@ test("编辑器：AI 页签显示对话，未配置时提示去设置", async ()
   await app.waitFor("API Key 未配置");
   expect(app.texts()).toContain("帮我润色工作经历");
 });
+
+test("编辑器：投递记录可新建并填写，模拟面试对话框可打开", async () => {
+  const app = await start();
+  await app.type("label:搜索简历...", "编辑器回归");
+  await app.press("编辑器回归");
+  await app.waitFor("简历模块");
+  await app.press("更多");
+  await app.waitFor("投递记录");
+  await app.press("投递记录");
+  await app.waitFor("选择左侧一条投递，或新建一条。");
+  await app.press("id:journal-add");
+  await app.waitFor("招聘信息");
+  await app.type("id:application-company", "星河科技");
+  await app.waitFor("星河科技");
+  await app.press("面试记录 · 0");
+  await app.waitFor("面试录音与文字稿");
+  await app.press("id:add-round");
+  await app.waitFor("#1");
+  await app.press("取消 >> nth=0");
+  await app.waitUntil(() => !app.shows("面试录音与文字稿"));
+  await app.press("更多");
+  await app.waitFor("模拟面试");
+  await app.press("模拟面试");
+  await app.waitFor("先聊聊你做过的事");
+  await app.press("自由对话面试");
+  await app.waitFor("开始面试");
+});
