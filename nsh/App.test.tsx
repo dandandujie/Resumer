@@ -158,3 +158,21 @@ test("编辑器：翻译、求职文案与导入对话框可打开", async () =>
   await app.press("关闭 >> nth=0");
   await app.waitUntil(() => !app.shows("点击选择或拖拽文件到此处"));
 });
+
+test("编辑器：JD 匹配与语法检查对话框可打开，首页可打开描述生成", async () => {
+  const app = await start();
+  await app.press("用一段描述生成草稿");
+  await app.waitFor("先说说你做过什么，想找什么工作");
+  await app.press("关闭 >> nth=0");
+  await app.type("label:搜索简历...", "编辑器回归");
+  await app.press("编辑器回归");
+  await app.waitFor("简历模块");
+  await app.press("JD 匹配");
+  await app.waitFor("公司与岗位（可选）");
+  await app.press("关闭 >> nth=0");
+  await app.waitUntil(() => !app.shows("公司与岗位（可选）"));
+  await app.press("检查与完善");
+  await app.waitFor("语法检查");
+  await app.press("语法检查");
+  await app.waitFor("开始检查");
+});

@@ -10,7 +10,9 @@ import { useUIStore } from "../../stores/ui-store";
 import type { ResumeSection, SectionContent } from "../../types/resume";
 import { Skeleton } from "../../ui/Overlay";
 import { CoverLetterDialog } from "./dialogs/CoverLetterDialog";
+import { GrammarCheckDialog } from "./dialogs/GrammarCheckDialog";
 import { ImportDialog } from "./dialogs/ImportDialog";
+import { JdAnalysisDialog } from "./dialogs/JdAnalysisDialog";
 import { TranslateDialog } from "./dialogs/TranslateDialog";
 import { VersionHistoryDialog } from "./dialogs/VersionHistoryDialog";
 import { ExportDialog } from "./ExportDialog";
@@ -23,8 +25,6 @@ import { WorkspaceContext } from "./WorkspaceContext";
 
 /** 入口已在工具栏、对话框本身尚未移植的功能。 */
 const PENDING_MODALS: Record<string, string> = {
-  "jd-analysis": "JD 匹配",
-  "grammar-check": "语法检查",
   journal: "投递记录",
   interview: "模拟面试",
   settings: "设置",
@@ -146,6 +146,8 @@ export function Editor(props: { id: string }) {
       <ExportDialog open={modal() === "export"} resumeId={id} onClose={closeModal} />
       <ImportDialog open={modal() === "import"} targetResumeId={id} onClose={closeModal} />
       <VersionHistoryDialog open={modal() === "version-history"} resumeId={id} onClose={closeModal} onRestored={load} />
+      <GrammarCheckDialog open={modal() === "grammar-check"} resumeId={id} onClose={closeModal} />
+      <JdAnalysisDialog open={modal() === "jd-analysis"} resumeId={id} onClose={closeModal} />
       <TranslateDialog open={modal() === "translate"} resumeId={id} onClose={closeModal} />
       <CoverLetterDialog open={modal() === "cover-letter"} resumeId={id} onClose={closeModal} />
     </View>
