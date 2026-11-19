@@ -176,3 +176,16 @@ test("编辑器：JD 匹配与语法检查对话框可打开，首页可打开�
   await app.press("语法检查");
   await app.waitFor("开始检查");
 });
+
+test("编辑器：AI 页签显示对话，未配置时提示去设置", async () => {
+  const app = await start();
+  await app.type("label:搜索简历...", "编辑器回归");
+  await app.press("编辑器回归");
+  await app.waitFor("简历模块");
+  await app.press("一起改简历");
+  await app.waitFor("我们从你最想改的地方开始。说得零碎也没关系，或者贴一段目标岗位描述。改稿会先放在这里给你看，采纳后才进入简历。");
+  await app.type("id:ai-input", "帮我润色工作经历");
+  await app.press("id:ai-send");
+  await app.waitFor("API Key 未配置");
+  expect(app.texts()).toContain("帮我润色工作经历");
+});

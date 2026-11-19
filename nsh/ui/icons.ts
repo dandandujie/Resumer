@@ -90,5 +90,13 @@ import minus from "../assets/icons/minus.svg";
 import shieldCheck from "../assets/icons/shield-check.svg";
 import lightbulb from "../assets/icons/lightbulb.svg";
 import copyPlus from "../assets/icons/copy-plus.svg";
+import bot from "../assets/icons/bot.svg";
+import brain from "../assets/icons/brain.svg";
+import scissors from "../assets/icons/scissors.svg";
+import settings2 from "../assets/icons/settings-2.svg";
+import sendHorizontal from "../assets/icons/send-horizontal.svg";
+import square from "../assets/icons/square.svg";
+import clock from "../assets/icons/clock.svg";
+import messageSquare from "../assets/icons/message-square.svg";
 
-export const icons = { fileText, bookOpenCheck, library, settings, lockKeyhole, upload, plus, search, arrowUpRight, chevronDown, check, x, ellipsisVertical, pencil, copy, trash2, sparkles, list, layoutGrid, notebookPen, loaderCircle, wandSparkles, briefcaseBusiness, arrowLeft, circleAlert, send, undo2, redo2, download, save, languages, spellCheck, ellipsis, penLine, messagesSquare, fileSearch, history, gripVertical, user, briefcase, graduationCap, wrench, folderKanban, award, layoutList, github, qrCode, arrowUp, arrowDown, eye, eyeOff, zoomIn, zoomOut, triangleAlert, palette, camera, circle, rectangleVertical, chevronLeft, chevronRight, calendarDays, star, codeXml, refreshCw, bold, italic, underline, eraser, chartColumn, target, workflow, messageSquareText, rotateCcw, octagonAlert, chevronUp, clipboardCopy, fileDown, fileCode, globe, textAlignStart, braces, circleCheck, fileClock, filePen, filePlusCorner, mail, mic, minus, shieldCheck, lightbulb, copyPlus };
+export const icons = { fileText, bookOpenCheck, library, settings, lockKeyhole, upload, plus, search, arrowUpRight, chevronDown, check, x, ellipsisVertical, pencil, copy, trash2, sparkles, list, layoutGrid, notebookPen, loaderCircle, wandSparkles, briefcaseBusiness, arrowLeft, circleAlert, send, undo2, redo2, download, save, languages, spellCheck, ellipsis, penLine, messagesSquare, fileSearch, history, gripVertical, user, briefcase, graduationCap, wrench, folderKanban, award, layoutList, github, qrCode, arrowUp, arrowDown, eye, eyeOff, zoomIn, zoomOut, triangleAlert, palette, camera, circle, rectangleVertical, chevronLeft, chevronRight, calendarDays, star, codeXml, refreshCw, bold, italic, underline, eraser, chartColumn, target, workflow, messageSquareText, rotateCcw, octagonAlert, chevronUp, clipboardCopy, fileDown, fileCode, globe, textAlignStart, braces, circleCheck, fileClock, filePen, filePlusCorner, mail, mic, minus, shieldCheck, lightbulb, copyPlus, bot, brain, scissors, settings2, sendHorizontal, square, clock, messageSquare };

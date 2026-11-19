@@ -1,6 +1,7 @@
 import { type Point, Scroll, type ScrollRef, signal, Text, View, type ViewRef } from "nsh";
 import { t } from "nsh/i18n";
 import { zh } from "../../lib/locale";
+import { AIChat } from "../ai/AIChat";
 import { useEditorStore } from "../../stores/editor-store";
 import { useResumeStore } from "../../stores/resume-store";
 import type { ResumeSection, SectionContent } from "../../types/resume";
@@ -189,21 +190,7 @@ export function RightPane(props: {
         <StylePane />
       </If>
       <If when={tab() === "ai"}>
-        <AiPending />
-      </If>
-    </View>
-  );
-}
-
-/** AI 助手页签尚未移植：明确告知，并保留从别处带过来的待发指令。 */
-function AiPending() {
-  const pending = () => useEditorStore().pendingAiMessage;
-  return (
-    <View class="flex-1 items-center justify-center gap-2 p-8">
-      <Icon name="circleAlert" size={24} color="app-text-muted" />
-      <Text class="text-center text-[13px] text-app-text-muted">“AI 助手”尚未移植到 nsh 版本。</Text>
-      <If when={pending()}>
-        <Text class="text-center text-xs leading-5 text-app-text-muted">{`待发送的指令已保留：${pending()!.text}`}</Text>
+        <AIChat resumeId={props.resumeId} />
       </If>
     </View>
   );
