@@ -11,6 +11,7 @@ import { CreateResumeDialog } from "./screens/dashboard/CreateResumeDialog";
 import { Settings } from "./screens/settings/Settings";
 import { showDesktopNote, startReminderClock } from "./screens/notes/desktop-note";
 import { Insights } from "./screens/insights/Insights";
+import { Knowledge } from "./screens/knowledge/Knowledge";
 import { DesktopNote } from "./screens/notes/DesktopNote";
 import { WorkNotes } from "./screens/notes/WorkNotes";
 import { ResumeWorkspace } from "./screens/workspace/ResumeWorkspace";
@@ -51,16 +52,6 @@ function NavItem(props: { label: string; icon: IconName; current: boolean; onPre
   );
 }
 
-/** 尚未移植到 nsh 的页面：明确告知，而不是留白或假装可用。 */
-function Pending(props: { name: string }) {
-  return (
-    <View class="flex-1 items-center justify-center gap-2 p-8">
-      <Icon name="circleAlert" size={24} color="app-text-muted" />
-      <Text class="text-[13px] text-app-text-muted">{`“${props.name}”尚未移植到 nsh 版本。`}</Text>
-    </View>
-  );
-}
-
 function Page() {
   const current = () => route();
   return (
@@ -89,7 +80,7 @@ function Page() {
         <Insights />
       </If>
       <If when={current().name === "knowledge"}>
-        <Pending name={pageTitle().label} />
+        <Knowledge />
       </If>
     </>
   );

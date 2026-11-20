@@ -122,6 +122,20 @@ const ICONS = [
   'video',
   'columns-3',
   'network',
+  'hash',
+  'inbox',
+  'folder-open',
+  'layers',
+  'folder',
+  'bookmark',
+  'file-plus',
+  'folder-plus',
+  'arrow-down-a-z',
+  'chevrons-down-up',
+  'panel-left',
+  'panel-right',
+  'book-open',
+  'link-2',
 ];
 // 与原界面 .app-nav-item svg 的 stroke-width 一致。
 const STROKE_WIDTH = 1.7;
