@@ -114,6 +114,8 @@ const ICONS = [
   'sliders-horizontal',
   'chevrons-up-down',
   'plug-zap',
+  'bell',
+  'arrow-right',
 ];
 // 与原界面 .app-nav-item svg 的 stroke-width 一致。
 const STROKE_WIDTH = 1.7;

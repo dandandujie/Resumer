@@ -1,5 +1,5 @@
 import { type JSX, Text, View } from "nsh";
-import { Button as BaseButton, Popover as BasePopover, Slider as BaseSlider, Switch as BaseSwitch } from "nsh/base";
+import { Button as BaseButton, Checkbox as BaseCheckbox, Popover as BasePopover, Slider as BaseSlider, Switch as BaseSwitch } from "nsh/base";
 import { cn } from "../lib/utils";
 import { Icon, type IconName } from "./Icon";
 
@@ -116,5 +116,23 @@ export function Disclosure(props: { title: string; open: boolean; class?: string
         <View class="gap-3 border-t border-app-border p-3">{props.children}</View>
       </If>
     </View>
+  );
+}
+
+/** 复选框：16px 方框加可选的文字；文字不给时必须给 label 作为无障碍名称。 */
+export function Checkbox(props: { checked: boolean; children?: string; label?: string; disabled?: boolean; class?: string; onChange: (checked: boolean) => void }) {
+  return (
+    <BaseCheckbox
+      checked={props.checked}
+      disabled={props.disabled}
+      accessibilityLabel={props.label ?? props.children}
+      onChange={({ checked }) => props.onChange(checked)}
+      class={cn("flex-row items-start gap-2 disabled:opacity-50 focus:outline-2 focus:outline-offset-[3px] focus:outline-app-accent", props.class)}
+    >
+      <View class={`mt-0.5 size-4 shrink-0 items-center justify-center rounded border ${props.checked ? "border-app-text bg-app-text" : "border-app-border bg-app-control"}`}>
+        {props.checked ? <Icon name="check" size={12} color="app-surface" /> : null}
+      </View>
+      {props.children ? <Text class="min-w-0 shrink text-xs leading-5 text-app-text">{props.children}</Text> : null}
+    </BaseCheckbox>
   );
 }

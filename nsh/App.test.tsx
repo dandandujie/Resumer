@@ -229,3 +229,32 @@ test("设置：分区切换、外观与渠道配置", async () => {
   await app.press("id:settings-done");
   await app.waitUntil(() => !app.shows("返回应用"));
 });
+
+test("我的经历：开始一段经历并记下随记", async () => {
+  const app = await start();
+  await app.press("我的经历");
+  await app.waitFor("正在开始一段新的经历？");
+  await app.press("id:experience-create");
+  await app.type("id:experience-company", "鲸跃科技");
+  await app.type("id:experience-position", "产品实习生");
+  await app.press("id:experience-save");
+  await app.waitFor("今天有什么想留下的？");
+  await app.type("id:note-body", "今天把周报的数据口径对齐了");
+  await app.press("id:note-save");
+  await app.waitFor("原话已保存在本机");
+  await app.waitFor("今天把周报的数据口径对齐了");
+  await app.press("id:recall-toggle");
+  await app.waitFor("整理成简历素材");
+});
+
+test("定向改稿：写一句需求即可派生定向稿并进入编辑", async () => {
+  const app = await start();
+  await app.type("label:搜索简历...", "编辑器回归");
+  await app.press("定向改稿 >> nth=0");
+  await app.waitFor("准备一个版本");
+  await app.waitFor("还没有定向稿。写一句需求，就能开始。");
+  await app.type("id:workspace-goal", "投递数据分析实习");
+  await app.press("id:workspace-create");
+  await app.waitFor("简历模块");
+  await app.waitFor("编辑器回归 · 投递数据分析实习");
+});

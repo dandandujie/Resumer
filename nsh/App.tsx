@@ -1,17 +1,25 @@
-import { effect, Image, mount, Scroll, setColorScheme, Text, View } from "nsh";
+import { cleanup, effect, Image, keymap, mount, Scroll, setColorScheme, signal, Text, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
-import { titleBar } from "nsh/desktop";
+import { Application, currentWindow, titleBar, Tray } from "nsh/desktop";
 import { t } from "nsh/i18n";
 import logo from "./assets/logo-icon.svg";
 import { zh } from "./lib/locale";
+import { listen } from "./lib/native";
+import { getNoteReminder } from "./lib/note-reminder-api";
 import { navigate, type Route, route } from "./lib/router";
 import { CreateResumeDialog } from "./screens/dashboard/CreateResumeDialog";
 import { Settings } from "./screens/settings/Settings";
+import { showDesktopNote, startReminderClock } from "./screens/notes/desktop-note";
+import { DesktopNote } from "./screens/notes/DesktopNote";
+import { WorkNotes } from "./screens/notes/WorkNotes";
+import { ResumeWorkspace } from "./screens/workspace/ResumeWorkspace";
 import { Dashboard, refreshResumes } from "./screens/dashboard/Dashboard";
 import { GenerateResumeDialog } from "./screens/dashboard/GenerateResumeDialog";
 import { ImportDialog } from "./screens/editor/dialogs/ImportDialog";
 import { Editor } from "./screens/editor/Editor";
+import { logError } from "./stores/error-log-store";
 import { useUIStore } from "./stores/ui-store";
+import { hasUnsaved, useUnsavedStore } from "./stores/unsaved-store";
 import { Button } from "./ui/Button";
 import { Icon, type IconName } from "./ui/Icon";
 import { ErrorLog } from "./ui/ErrorLog";
@@ -53,17 +61,37 @@ function Pending(props: { name: string }) {
 }
 
 function Page() {
-  const name = () => route().name;
+  const current = () => route();
   return (
-    <If when={name() === "dashboard"} else={<Pending name={current().label} />}>
-      <Scroll class="min-h-0 flex-1">
-        <Dashboard />
-      </Scroll>
-    </If>
+    <>
+      <If when={current().name === "dashboard"}>
+        <Scroll class="min-h-0 flex-1">
+          <Dashboard />
+        </Scroll>
+      </If>
+      <If when={current().name === "workNotes"}>
+        <WorkNotes />
+      </If>
+      <If when={current().name === "resumeWorkspace" ? (current() as { id: string }).id : null}>
+        {(id) => (
+          // 每份基础简历一个改稿空间实例。
+          <Each of={[id()]}>
+            {(workspace) => (
+              <Scroll class="min-h-0 flex-1">
+                <ResumeWorkspace id={workspace()} />
+              </Scroll>
+            )}
+          </Each>
+        )}
+      </If>
+      <If when={current().name === "insights" || current().name === "knowledge"}>
+        <Pending name={pageTitle().label} />
+      </If>
+    </>
   );
 }
 
-const current = (): { label: string; icon: IconName } => {
+const pageTitle = (): { label: string; icon: IconName } => {
   const name = route().name;
   if (name === "resumeWorkspace") return { label: zh() ? "定向改稿" : "Tailoring workspace", icon: "fileText" };
   if (name === "workNotes") return { label: zh() ? "我的经历" : "My experience", icon: "notebookPen" };
@@ -111,8 +139,8 @@ function Shell() {
           style={{ paddingRight: titleBar().right + 28 }}
         >
           <View class="flex-row items-center gap-2">
-            <Icon name={current().icon} size={14} color="app-text-secondary" />
-            <Text class="text-[13px] font-medium text-app-text-secondary">{current().label}</Text>
+            <Icon name={pageTitle().icon} size={14} color="app-text-secondary" />
+            <Text class="text-[13px] font-medium text-app-text-secondary">{pageTitle().label}</Text>
           </View>
           <View class="flex-row items-center gap-1.5">
             <Text class="text-[10px] text-app-text-muted">{t("dashboard.localBadge")}</Text>
@@ -128,6 +156,8 @@ function Shell() {
   );
 }
 
+const RESTART_EVENT = "app-restart";
+
 function App() {
   // 应用外观跟随设置；简历纸张不受影响。
   effect(() => setColorScheme(useUIStore().theme));
@@ -135,6 +165,40 @@ function App() {
     const current = route();
     return current.name === "editor" ? current.id : null;
   };
+  const main = currentWindow();
+  const showMain = () => main.focus();
+  const reminderEnabled = signal(false);
+  const loadReminder = () => getNoteReminder().then((state) => reminderEnabled.set(state.config.enabled), (error) => logError("桌面提醒", String((error as Error)?.message || error)));
+  void loadReminder();
+  void listen("note-reminder-changed", () => void loadReminder());
+  void listen(RESTART_EVENT, () => Application.restart());
+  /** 有未保存的修改时先询问，再执行会丢弃界面状态的动作。 */
+  const guarded = (action: () => void) => (hasUnsaved() ? useUnsavedStore.getState().ask(action) : action());
+  // 开着提醒时关闭主窗口只是收起，应用留在托盘里等下一次提醒；否则关闭即退出。
+  main.set({ closeOnPress: false });
+  main.on("closePress", () => (reminderEnabled() ? main.hide() : guarded(() => Application.quit())));
+  effect(() =>
+    Tray.set(
+      reminderEnabled()
+        ? {
+            tooltip: "Resumer · 随手记",
+            menu: [
+              { label: "打开 Resumer", onSelect: showMain },
+              { label: "随手记一段", onSelect: () => showDesktopNote(true) },
+              { label: "退出 Resumer", onSelect: () => guarded(() => Application.quit()) },
+            ],
+          }
+        : null,
+    ),
+  );
+  const clock = startReminderClock(() => !!main.state()?.visible && !!main.state()?.focused);
+  cleanup(() => clearInterval(clock));
+  keymap.bind({
+    "mod+shift+j": () => {
+      const { activeModal } = useUIStore.getState();
+      if (!activeModal || activeModal === "work-note") showDesktopNote(true);
+    },
+  });
   return (
     <View class="flex-1 bg-app-bg">
       <If when={editorId()} else={<Shell />}>
@@ -146,6 +210,7 @@ function App() {
       <If when={useUIStore().activeModal === "settings"}>
         <Settings />
       </If>
+      <DesktopNote onShowMain={showMain} />
       <ConfirmHost />
       <UnsavedGuard />
       <ErrorLog />

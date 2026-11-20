@@ -3,7 +3,7 @@ import { Button as BaseButton } from "nsh/base";
 import { t } from "nsh/i18n";
 import * as api from "../../../lib/api";
 import { extractUrlsFromResume, isValidQrUrl } from "../../../lib/paper/links";
-import { pendingFeature } from "../../../lib/pending";
+import { ExperienceNotes } from "../../notes/ExperienceNotes";
 import { plainText } from "../../../lib/resume-text";
 import { generateId } from "../../../lib/utils";
 import { useResumeStore } from "../../../stores/resume-store";
@@ -217,9 +217,7 @@ function WorkExperienceSection(props: SectionProps) {
               onChange={(endDate) => update({ endDate: endDate || null, current: false })}
             />
           </FieldRow>
-          <Button variant="outline" size="xs" icon="notebookPen" class="self-start" onPress={() => pendingFeature("从随记补充")}>
-            从随记补充
-          </Button>
+          <ExperienceNotes sectionId={props.section.id} item={item()} />
           <EditableRichText field="description" label={tf("description")} value={item().description} onChange={(description) => update({ description })} aiContext={aiContext(item())} />
           <TagListInput field="technologies" label={tf("technologies")} items={item().technologies || []} onChange={(technologies) => update({ technologies })} />
           <EditableList field="highlights" label={tf("highlights")} items={item().highlights} onChange={(highlights) => update({ highlights })} aiContext={aiContext(item())} />
