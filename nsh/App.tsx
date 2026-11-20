@@ -10,6 +10,7 @@ import { navigate, type Route, route } from "./lib/router";
 import { CreateResumeDialog } from "./screens/dashboard/CreateResumeDialog";
 import { Settings } from "./screens/settings/Settings";
 import { showDesktopNote, startReminderClock } from "./screens/notes/desktop-note";
+import { Insights } from "./screens/insights/Insights";
 import { DesktopNote } from "./screens/notes/DesktopNote";
 import { WorkNotes } from "./screens/notes/WorkNotes";
 import { ResumeWorkspace } from "./screens/workspace/ResumeWorkspace";
@@ -84,7 +85,10 @@ function Page() {
           </Each>
         )}
       </If>
-      <If when={current().name === "insights" || current().name === "knowledge"}>
+      <If when={current().name === "insights"}>
+        <Insights />
+      </If>
+      <If when={current().name === "knowledge"}>
         <Pending name={pageTitle().label} />
       </If>
     </>

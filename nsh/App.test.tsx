@@ -258,3 +258,23 @@ test("定向改稿：写一句需求即可派生定向稿并进入编辑", async
   await app.waitFor("简历模块");
   await app.waitFor("编辑器回归 · 投递数据分析实习");
 });
+
+test("求职动态：列表、筛选、详情与看板", async () => {
+  const app = await start();
+  await app.press("求职动态 >> nth=0");
+  await app.waitFor("星河科技");
+  await app.waitFor("当前状态");
+  await app.type("label:搜索公司、职位或备注...", "不存在的公司");
+  await app.waitFor("当前筛选下没有动态。");
+  await app.press("清除筛选");
+  await app.waitFor("星河科技");
+  await app.press("星河科技 >> nth=0");
+  await app.waitFor("返回投递列表");
+  await app.waitFor("招聘信息");
+  await app.press("id:application-back");
+  await app.waitFor("当前状态");
+  await app.press("看板");
+  await app.waitFor("拖动卡片更新进度 · 横向滚动查看全部阶段");
+  await app.press("图谱");
+  await app.waitFor("拖动节点定位 · 空白处平移 · 右上角缩放");
+});

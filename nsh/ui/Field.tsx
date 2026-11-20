@@ -1,7 +1,7 @@
 import { type InputRef, Text, View } from "nsh";
 import { DatePicker as BaseDatePicker, Input as BaseInput, Select as BaseSelect, type SelectEntry } from "nsh/base";
 import { cn } from "../lib/utils";
-import { Icon, type IconName } from "./Icon";
+import { type ColorToken, Icon, type IconName } from "./Icon";
 
 const FIELD = "rounded-md border border-app-border bg-app-field px-3 text-xs text-app-text placeholder:text-app-text-muted focus:outline-2 focus:outline-offset-1 focus:outline-app-accent disabled:opacity-50";
 
@@ -94,6 +94,8 @@ function Option(props: { item: SelectEntry }) {
   );
 }
 
+const DEFAULT_TONE: ColorToken = "app-text-secondary";
+
 /** 应用内唯一的下拉选择器：8px 圆角触发器，12px 圆角弹层，34px 选项行高。 */
 export function Select<T extends string>(props: {
   value: T;
@@ -102,11 +104,16 @@ export function Select<T extends string>(props: {
   disabled?: boolean;
   /** 触发器透明无边框（列表头里的排序等次要选择）。 */
   quiet?: boolean;
+  /** 当前值的文字颜色（状态类选择用语义色区分）。 */
+  tone?: ColorToken;
+  /** 触发器里文字前的图标。 */
+  icon?: IconName;
   class?: string;
   testID?: string;
   onChange: (value: T) => void;
 }) {
   const title = () => props.options.find((option) => option.value === props.value)?.label ?? "";
+  const tone = (): ColorToken => props.tone ?? DEFAULT_TONE;
   return (
     <BaseSelect
       testID={props.testID}
@@ -129,7 +136,8 @@ export function Select<T extends string>(props: {
             props.disabled ? "opacity-45" : "",
           )}
         >
-          <Text class="min-w-0 flex-1 truncate text-xs leading-[1.5] text-app-text-secondary">{title()}</Text>
+          {props.icon ? <Icon name={props.icon} size={14} color="app-text-muted" /> : null}
+          <Text class={`min-w-0 flex-1 truncate text-xs leading-[1.5] text-${tone()}`}>{title()}</Text>
           <Icon name="chevronDown" size={16} color="app-text-muted" />
         </View>
       }

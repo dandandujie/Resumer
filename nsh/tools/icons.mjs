@@ -116,6 +116,12 @@ const ICONS = [
   'plug-zap',
   'bell',
   'arrow-right',
+  'calendar-clock',
+  'alarm-clock',
+  'map-pin',
+  'video',
+  'columns-3',
+  'network',
 ];
 // 与原界面 .app-nav-item svg 的 stroke-width 一致。
 const STROKE_WIDTH = 1.7;
