@@ -189,6 +189,7 @@ function BatchImport(props: { kind: LibraryKind; existing?: api.LibraryCollectio
       title={existing ? `添加到「${existing.title}」` : kind === "skill" ? "上传 Skill 技能" : "新建资料集 · 批量导入"}
       description={kind === "skill" ? "上传 SKILL.md 或含引用资料的 ZIP 包。独立存放，可随时停用。" : "同一主题的不同格式，一次选中、一起导入。无需反复上传。"}
       closeLabel="取消"
+      footerClass="mt-2"
       onClose={() => !busy() && props.onClose()}
       footer={
         <View class="flex-1 flex-row items-center gap-2">
@@ -219,15 +220,19 @@ function BatchImport(props: { kind: LibraryKind; existing?: api.LibraryCollectio
             </Text>
           </BaseButton>
           <If when={!existing}>
-            <View class="w-1/2 gap-1.5 pr-1.5">
+            <View class="w-1/2 pr-1.5">
               <Text class="text-sm text-app-text">资料集名称</Text>
               <Input testID="library-title" label="资料集名称" value={title()} disabled={!!collectionId()} placeholder={kind === "skill" ? "例如：行为面试教练" : "例如：星河科技面试"} onChange={(value) => title.set(value.slice(0, TITLE_LIMIT))} />
             </View>
             <Disclosure contentClass="mt-3 gap-1.5" title="标签与用途（可选，稍后也能补充）" open={detailsOpen()} onToggle={() => detailsOpen.update((value) => !value)}>
-              <Text class="text-sm text-app-text">标签</Text>
-              <TagInput value={tags()} suggestions={props.categories} disabled={!!collectionId()} onChange={tags.set} />
-              <Text class="text-sm text-app-text">用途</Text>
-              <Textarea label="资料集用途" value={purpose()} disabled={!!collectionId()} placeholder="例如：用于准备前端二面，重点关注项目追问与团队协作" onChange={(value) => purpose.set(value.slice(0, PURPOSE_LIMIT))} />
+              <View>
+                <Text class="text-sm text-app-text">标签</Text>
+                <TagInput value={tags()} suggestions={props.categories} disabled={!!collectionId()} onChange={tags.set} />
+              </View>
+              <View>
+                <Text class="text-sm text-app-text">用途</Text>
+                <Textarea label="资料集用途" value={purpose()} disabled={!!collectionId()} placeholder="例如：用于准备前端二面，重点关注项目追问与团队协作" onChange={(value) => purpose.set(value.slice(0, PURPOSE_LIMIT))} />
+              </View>
             </Disclosure>
           </If>
           <If when={queue().length > 0}>

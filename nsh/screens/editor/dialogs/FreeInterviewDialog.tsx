@@ -172,7 +172,7 @@ export function FreeInterviewDialog(props: { open: boolean; onClose: () => void 
           <View class="gap-3 p-4">
             <If when={applications().length > 0}>
               <View class="gap-1.5">
-                <Label>{ti("application")}</Label>
+                <Label small>{ti("application")}</Label>
                 <Select
                   size="sm"
                   label={ti("application")}
@@ -185,7 +185,7 @@ export function FreeInterviewDialog(props: { open: boolean; onClose: () => void 
             </If>
             <View class="rounded-lg bg-app-surface-muted p-3"><Text class="text-xs leading-6 text-app-text-muted">可以直接开始，面试官会先围绕简历提问。选择投递记录可自动带入公司与岗位。</Text></View>
             <If when={!started()}>
-              <View class="gap-1.5">
+              <View>
                 <Text class="text-xs text-app-text">练习重点（可选）</Text>
                 <Textarea value={setup().focus} placeholder="追问项目取舍、系统设计，或先从基础题开始" onChange={(focus) => patch({ focus })} />
               </View>
@@ -194,18 +194,18 @@ export function FreeInterviewDialog(props: { open: boolean; onClose: () => void 
               <Each of={["company", "role", "round"] as const}>
                 {(key) => (
                   <View class="gap-1.5">
-                    <Label>{ti(key())}</Label>
+                    <Label small>{ti(key())}</Label>
                     <Input value={setup()[key()]} placeholder={ti(`${key()}Placeholder`)} disabled={started()} onChange={(value) => patch({ [key()]: value })} />
                   </View>
                 )}
               </Each>
               <View class="gap-1.5">
-                <Label>{ti("jd")}</Label>
+                <Label small>{ti("jd")}</Label>
                 <Textarea class="min-h-[120px]" value={setup().jd} placeholder={ti("jdPlaceholder")} disabled={started()} onChange={(jd) => patch({ jd })} />
               </View>
             </Disclosure>
             <View class="gap-1.5">
-              <Label>{ti("channel")}</Label>
+              <Label small>{ti("channel")}</Label>
               <If
                 when={configuredChannels().length > 0}
                 else={
@@ -228,7 +228,7 @@ export function FreeInterviewDialog(props: { open: boolean; onClose: () => void 
             </View>
             <If when={configuredChannels().length > 0 && shortlist().length > 0}>
               <View class="gap-1.5">
-                <Label>{ti("model")}</Label>
+                <Label small>{ti("model")}</Label>
                 <Select size="sm" label={ti("model")} value={selectedModel() || activeChannel()?.model || ""} options={shortlist().map((m) => ({ value: m, label: m }))} onChange={selectedModel.set} />
               </View>
             </If>
@@ -271,7 +271,7 @@ export function FreeInterviewDialog(props: { open: boolean; onClose: () => void 
               placeholder={started() ? ti("answerPlaceholder") : ti("startFirst")}
               onChange={({ value }) => input.set(value)}
               onSubmit={send}
-              class="min-h-[44px] max-h-40 flex-1 rounded-lg border border-app-border px-3 py-2 text-sm text-app-text placeholder:text-app-text-muted focus:border-app-text-muted disabled:opacity-50"
+              class="min-h-[58px] max-h-40 flex-1 rounded-lg border border-app-border px-3 py-2 text-sm text-app-text placeholder:text-app-text-muted focus:border-app-text-muted disabled:opacity-50"
             />
             <If when={loading()} else={<Button size="icon-sm" icon="send" label="发送" class="size-10" disabled={!started() || !input().trim()} onPress={send} />}>
               <Button size="icon-sm" variant="outline" icon="square" label={t("ai.stopGenerate")} class="size-10" onPress={stop} />

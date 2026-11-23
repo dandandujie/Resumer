@@ -25,12 +25,14 @@ export function Slider(props: {
   max: number;
   step: number;
   label: string;
+  disabled?: boolean;
   class?: string;
   onChange: (value: number) => void;
   onCommit?: () => void;
 }) {
   return (
     <BaseSlider
+      disabled={props.disabled}
       value={props.value}
       min={props.min}
       max={props.max}
@@ -38,7 +40,7 @@ export function Slider(props: {
       accessibilityLabel={props.label}
       onChange={({ value }) => props.onChange(value as number)}
       onChangeEnd={() => props.onCommit?.()}
-      class={cn("h-5 w-full justify-center", props.class)}
+      class={cn("h-5 w-full justify-center disabled:opacity-50", props.class)}
       trackClass="h-5 justify-center"
       indicatorClass="h-1.5 rounded-full bg-app-border"
       rangeClass="rounded-full bg-app-accent"
@@ -134,7 +136,7 @@ export function Disclosure(props: {
   );
 }
 
-/** 复选框：14px 方框加可选的文字，选中为强调色；文字不给时必须给 label 作为无障碍名称。 */
+/** 复选框：13px 方框加可选的文字，选中为强调色；文字不给时必须给 label 作为无障碍名称。 */
 export function Checkbox(props: { checked: boolean; children?: string; label?: string; disabled?: boolean; class?: string; onChange: (checked: boolean) => void }) {
   return (
     <BaseCheckbox
@@ -143,10 +145,9 @@ export function Checkbox(props: { checked: boolean; children?: string; label?: s
       accessibilityLabel={props.label ?? props.children}
       onChange={({ checked }) => props.onChange(checked)}
       class={cn("flex-row items-start gap-2 disabled:opacity-50 focus:outline-2 focus:outline-offset-[3px] focus:outline-app-accent", props.class)}
+      indicatorClass="mt-[3.5px] size-[13px] shrink-0 items-center justify-center rounded-[3px] border border-app-text-muted bg-app-control checked:border-app-accent checked:bg-app-accent"
+      indicator={props.checked ? <Icon name="check" size={10} color="app-inverse" /> : undefined}
     >
-      <View class={`mt-[3px] size-3.5 shrink-0 items-center justify-center rounded-[3px] border ${props.checked ? "border-app-accent bg-app-accent" : "border-app-text-muted bg-app-control"}`}>
-        {props.checked ? <Icon name="check" size={10} color="app-inverse" /> : null}
-      </View>
       {props.children ? <Text class="min-w-0 shrink text-xs leading-5 text-app-text">{props.children}</Text> : null}
     </BaseCheckbox>
   );

@@ -8,7 +8,7 @@ import { Badge, type BadgeTone, ScoreCircle } from "../../../ui/Badge";
 import { Button } from "../../../ui/Button";
 import { Tabs } from "../../../ui/Controls";
 import { Icon } from "../../../ui/Icon";
-import { confirm, Dialog } from "../../../ui/Overlay";
+import { confirm, Dialog, SECTIONED_DIALOG } from "../../../ui/Overlay";
 
 interface GrammarIssue {
   sectionId: string;
@@ -172,6 +172,7 @@ export function GrammarCheckDialog(props: { open: boolean; resumeId: string; onC
 
   return (
     <Dialog
+      {...SECTIONED_DIALOG}
       open={props.open}
       width={672}
       icon="spellCheck"
@@ -206,16 +207,18 @@ export function GrammarCheckDialog(props: { open: boolean; resumeId: string; onC
         </>
       }
     >
-      <Tabs
-        label={tg("title")}
-        value={tab()}
-        options={[
-          { value: "new", label: tg("newCheck") },
-          { value: "history", label: history().length > 0 ? `${tg("historyTab")} · ${history().length}` : tg("historyTab") },
-        ]}
-        onChange={tab.set}
-      />
-      <Scroll class="min-h-0 shrink">
+      <View class="pt-3">
+        <Tabs
+          label={tg("title")}
+          value={tab()}
+          options={[
+            { value: "new", label: tg("newCheck") },
+            { value: "history", label: history().length > 0 ? `${tg("historyTab")} · ${history().length}` : tg("historyTab") },
+          ]}
+          onChange={tab.set}
+        />
+      </View>
+      <Scroll class="my-4 min-h-0 shrink">
         <If when={error()}>
           <View role="alert" class="flex-row items-center gap-2 rounded-md bg-app-status-danger/10 px-3 py-2">
             <Icon name="triangleAlert" size={16} color="app-status-danger" />

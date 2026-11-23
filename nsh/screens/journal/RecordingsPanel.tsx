@@ -180,7 +180,7 @@ export function RecordingsPanel(props: { application: Application; initialRoundI
             </View>
             <View class="gap-2">
               <Text class="text-xs text-app-text">转写稿 · 可校对，也可直接粘贴已有文字稿</Text>
-              <Textarea label="录音转写稿" class="min-h-[240px] bg-app-surface text-sm leading-7" value={text()} disabled={busy()} placeholder="尚未转写。点击「转成文字」，或粘贴你已有的转写稿。" onChange={(value) => edit(record().id, { transcript: value })} />
+              <Textarea label="录音转写稿" class="min-h-[240px] bg-app-surface leading-7" value={text()} disabled={busy()} placeholder="尚未转写。点击「转成文字」，或粘贴你已有的转写稿。" onChange={(value) => edit(record().id, { transcript: value })} />
             </View>
             <View class="flex-row flex-wrap gap-2">
               <Button size="sm" icon={job() ? "loaderCircle" : "audioLines"} disabled={busy()} onPress={() => void transcribe(record().id)}>

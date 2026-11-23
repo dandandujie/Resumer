@@ -347,7 +347,7 @@ export function Insights() {
                   <Text class="text-xs text-app-text-muted">{td("insightsTotal", { count: filtered().length })}</Text>
                 </View>
                 <If when={view() !== "graph"}>
-                  <Input class="ml-auto w-full max-w-[250px]" icon="search" placeholder={td("insightsSearchPlaceholder")} value={query()} onChange={query.set} />
+                  <Input class="ml-auto h-[34px] w-full max-w-[250px]" icon="search" surface placeholder={td("insightsSearchPlaceholder")} value={query()} onChange={query.set} />
                 </If>
                 <Segments
                   label={tj("viewLabel")}

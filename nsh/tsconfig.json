@@ -10,5 +10,7 @@
     }
   },
   // 通配符不匹配以点开头的目录，验收走查单独列出。
-  "include": ["**/*.ts", "**/*.tsx", ".acceptance/**/*.tsx"]
+  "include": ["**/*.ts", "**/*.tsx", ".acceptance/**/*.tsx"],
+  // web/ 下是装进 WebView 的网页（React + DOM），由仓库根目录的 tsconfig 检查。
+  "exclude": ["web"]
 }

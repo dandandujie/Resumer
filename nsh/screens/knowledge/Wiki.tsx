@@ -18,7 +18,7 @@ import { Icon, type IconName } from "../../ui/Icon";
 import { Dialog, Menu } from "../../ui/Overlay";
 import { Sortable } from "../../ui/Sortable";
 import { toast } from "../../ui/Toast";
-import { proseClasses } from "../ai/Markdown";
+import { headingSpace, proseClasses } from "../ai/Markdown";
 import { KnowledgeProposalCard } from "../ai/ProposalCards";
 import { WorkspaceAssistant } from "../ai/WorkspaceAssistant";
 import { KnowledgeGraph } from "../insights/KnowledgeGraph";
@@ -35,8 +35,8 @@ const SEARCH_DELAY_MS = 220;
 const SEARCH_LIMIT = 40;
 const MENTION_LIMIT = 30;
 const QUICK_LIMIT = 30;
-/** 阅读正文的排版：与 AI 回复同一套，行距更松。 */
-const WIKI_PROSE = proseClasses("leading-[1.85]");
+/** 阅读正文的排版：与 AI 回复同一套，行距更松；正文按标题分段渲染，标题的上边距由段间距给出。 */
+const WIKI_PROSE = proseClasses("leading-[1.85]", false);
 const tk = (key: string, values?: Record<string, unknown>) => t(`knowledge.${key}`, values);
 const errorMessage = (cause: unknown) => String((cause as Error)?.message || cause);
 const fail = (cause: unknown) => void toast.error(errorMessage(cause));
@@ -63,17 +63,19 @@ const SIDE_TABS: { id: "outline" | "backlinks" | "ai"; label: string; icon: Icon
 
 /** 按一至三级标题把正文切成段（与大纲的识别规则一致），每段单独渲染，大纲才能滚到对应位置。 */
 function splitByHeadings(markdown: string) {
-  const sections: { heading: boolean; text: string }[] = [];
+  // level 为这一段开头标题的级别，开头没有标题的段（正文起始处）为 0。
+  const sections: { level: number; text: string }[] = [];
   let fenced = false;
   let current: string[] = [];
-  let heading = false;
-  const flush = () => (current.length || heading) && sections.push({ heading, text: current.join("\n") });
+  let level = 0;
+  const flush = () => (current.length || level) && sections.push({ level, text: current.join("\n") });
   for (const line of markdown.split("\n")) {
+    const heading = /^(#{1,3})\s+.+$/.exec(line);
     if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
-    else if (!fenced && /^#{1,3}\s+.+$/.test(line)) {
+    else if (!fenced && heading) {
       flush();
       current = [];
-      heading = true;
+      level = heading[1].length;
     }
     current.push(line);
   }
@@ -373,7 +375,7 @@ export function Wiki(props: { onAddSource?: () => void; onChange?: () => void })
   const jump = (index: number) => {
     if (editing()) setEditing(false);
     // 第一段没有标题时（正文以普通段落开头），标题段从第二段算起。
-    const offset = sections()[0]?.heading === false ? 1 : 0;
+    const offset = sections()[0]?.level === 0 ? 1 : 0;
     requestAnimationFrame(() => scroll?.scrollTo({ y: sectionTops.get(index + offset) ?? 0, animated: true }));
   };
   const searchTag = (tag: string) => {
@@ -640,7 +642,7 @@ export function Wiki(props: { onAddSource?: () => void; onChange?: () => void })
                     <View testID="wiki-prose">
                       <Each of={sections()}>
                         {(section, index) => (
-                          <View onLayout={({ bounds }) => sectionTops.set(index(), bounds.origin.y)}>
+                          <View style={{ marginTop: index() > 0 ? headingSpace(section().level) : 0 }} onLayout={({ bounds }) => sectionTops.set(index(), bounds.origin.y)}>
                             <TextView
                               markdown={section().text}
                               selectable

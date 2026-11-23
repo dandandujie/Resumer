@@ -21,6 +21,8 @@ export function Input(props: {
   plain?: boolean;
   /** 右端留出一个图标按钮的位置（调用方把按钮叠放在那里）。 */
   trailingSpace?: boolean;
+  /** 底色用面板面色而不是输入框底色（白色面板里的搜索框）。 */
+  surface?: boolean;
   class?: string;
   testID?: string;
   onChange: (value: string) => void;
@@ -43,7 +45,7 @@ export function Input(props: {
         onSubmit={props.onSubmit}
         onBlur={props.onBlur}
         onKeyPress={({ key }) => props.onKeyPress?.(key)}
-        class={cn(FIELD, "h-full w-full", props.icon ? "pl-8" : "", props.plain ? "border-0 px-0" : "", props.trailingSpace ? "pr-10" : "")}
+        class={cn(FIELD, "h-full w-full", props.icon ? "pl-8" : "", props.plain ? "border-0 px-0" : "", props.trailingSpace ? "pr-10" : "", props.surface ? "rounded-(--radius-control) bg-app-surface" : "")}
       />
       {props.icon ? (
         <View class="pointer-events-none absolute left-2.5">
@@ -75,14 +77,14 @@ export function Textarea(props: {
       disabled={props.disabled}
       autoFocus={props.autoFocus}
       onChange={({ value }) => props.onChange(value)}
-      class={cn(FIELD, "min-h-16 py-2 leading-[1.6]", props.class)}
+      class={cn(FIELD, "min-h-16 py-2 leading-5", props.class)}
     />
   );
 }
 
-/** 表单项标题。 */
-export function Label(props: { children: string }) {
-  return <Text class="text-xs font-medium text-app-text">{props.children}</Text>;
+/** 表单项标题：14px、单倍行高；small 为 12px。与控件的间距由调用方的 gap 给出。 */
+export function Label(props: { children: string; small?: boolean }) {
+  return <Text class={cn("font-medium text-app-text", props.small ? "text-xs" : "text-sm leading-none")}>{props.children}</Text>;
 }
 
 function Option(props: { item: SelectEntry }) {

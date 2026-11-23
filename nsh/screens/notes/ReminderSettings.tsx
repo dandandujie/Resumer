@@ -82,7 +82,7 @@ export function ReminderSettings() {
                   disabled={busy() || !config().enabled}
                   accessibilityLabel="本地时间"
                   onChange={({ value }) => draft.set({ ...config(), time: value.slice(0, 5) })}
-                  class="h-9 w-32 flex-row items-center rounded-md border border-app-border bg-app-field px-3"
+                  class="h-9 w-32 flex-row items-center rounded-md border border-app-border bg-app-field px-3 disabled:opacity-50"
                   segmentClass="rounded px-1 text-xs text-app-text tabular-nums focus:bg-app-accent-soft"
                   separatorClass="text-xs text-app-text-muted"
                 />

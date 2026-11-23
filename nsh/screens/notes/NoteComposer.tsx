@@ -129,7 +129,7 @@ export function NoteComposer(props: {
           >
             <View class="flex-row gap-3">
               <If when={!experience}>
-                <View class="min-w-0 flex-1 gap-1">
+                <View class="min-w-0 flex-1">
                   <Text class="text-xs text-app-text">哪段工作 / 实习（可空着）</Text>
                   <View class="flex-row items-center gap-1">
                     <Input class="min-w-0 flex-1" value={draft().context} disabled={busy()} placeholder="例如：鲸跃科技 · 产品实习" onChange={(context) => patch({ context: context.slice(0, CONTEXT_LIMIT) })} />
@@ -139,7 +139,7 @@ export function NoteComposer(props: {
                   </View>
                 </View>
               </If>
-              <View class="min-w-0 flex-1 gap-1">
+              <View class="min-w-0 flex-1">
                 <Text class="text-xs text-app-text">记录日期（也可以补记）</Text>
                 <DateField label="记录日期" value={draft().occurredOn} onChange={(occurredOn) => patch({ occurredOn: occurredOn || localDay(), datePinned: !!occurredOn })} />
               </View>

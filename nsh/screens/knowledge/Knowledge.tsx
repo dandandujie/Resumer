@@ -80,7 +80,7 @@ export function Knowledge() {
           <View>
             <Text class="mb-[5px] text-[10px] font-semibold tracking-[1.2px] text-app-text-muted">KNOWLEDGE</Text>
             <Text class="text-[26px] leading-[1.3] font-[650] tracking-[-0.7px] text-app-text">知识库</Text>
-            <Text class="mt-[5px] text-xs leading-[1.6] text-app-text-muted">按主题整理资料，用标签串联每一次准备。</Text>
+            <Text class="mt-2 text-[13px] leading-[1.6] text-app-text-muted">按主题整理资料，用标签串联每一次准备。</Text>
           </View>
           <View class="flex-row flex-wrap items-center gap-1.5">
             <KnowledgeDraftMenu revision={revision()} onSelect={draft.set} />

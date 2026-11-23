@@ -72,11 +72,11 @@ export function WikiCreateDialog(props: { kind: "note" | "folder"; folder: strin
         </>
       }
     >
-      <View class="gap-2">
+      <View>
         <Text class="text-xs text-app-text">名称</Text>
         <Input testID="wiki-create-name" autoFocus label={note ? "Wiki笔记名称" : "Wiki文件夹名称"} value={name()} disabled={busy()} onChange={(value) => name.set(value.slice(0, NAME_LIMIT))} onSubmit={() => void submit()} />
       </View>
-      <View class="gap-2">
+      <View>
         <Text class="text-xs text-app-text">保存位置</Text>
         <Select label="Wiki保存位置" value={parent()} disabled={busy()} options={[...new Set([...props.folders, parent()])].sort().map((path) => ({ value: path, label: path }))} onChange={parent.set} />
       </View>

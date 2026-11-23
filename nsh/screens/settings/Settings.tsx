@@ -56,8 +56,8 @@ function SectionTitle(props: { icon?: IconName; title: string; description?: str
 function Radio(props: { checked: boolean; title: string; note?: string; onPress: () => void }) {
   return (
     <BaseButton selected={props.checked} accessibilityLabel={props.title} onPress={props.onPress} class="min-w-0 flex-1 flex-row items-center gap-2 focus:outline-2 focus:outline-app-accent">
-      <View class={`size-3.5 items-center justify-center rounded-full border ${props.checked ? "border-app-text" : "border-app-text-muted"}`}>
-        {props.checked ? <View class="size-2 rounded-full bg-app-text" /> : null}
+      <View class={`size-[13px] items-center justify-center rounded-full border bg-app-control ${props.checked ? "border-app-text" : "border-app-text-muted"}`}>
+        {props.checked ? <View class="size-[7px] rounded-full bg-app-text" /> : null}
       </View>
       <Text class="text-sm font-medium text-app-text">{props.title}</Text>
       {props.note ? <Text class="ml-auto text-xs text-app-text-muted">{props.note}</Text> : null}
@@ -165,39 +165,41 @@ function SearchSettings() {
         </If>
         {status(isBasic)}
       </View>
-      <Each of={services}>
-        {(service) => (
-          <View class={`min-w-0 rounded-xl border p-4 ${s().webSearchMode === service().id ? "border-app-accent bg-app-accent-soft/40" : "border-app-border bg-app-bg"}`}>
-            <View class="flex-row items-center justify-between gap-2">
-              {radio(service().id, service().title())}
-              <Button size="sm" variant="outline" disabled={!!testing() || !service().ready()} onPress={() => void test(service().id)}>
-                {testing() === service().id ? ts("webSearch.testing") : ts("webSearch.test")}
-              </Button>
+      <View class="gap-3">
+        <Each of={services}>
+          {(service) => (
+            <View class={`min-w-0 rounded-xl border p-4 ${s().webSearchMode === service().id ? "border-app-accent bg-app-accent-soft/40" : "border-app-border bg-app-bg"}`}>
+              <View class="flex-row items-center justify-between gap-2">
+                {radio(service().id, service().title())}
+                <Button size="sm" variant="outline" disabled={!!testing() || !service().ready()} onPress={() => void test(service().id)}>
+                  {testing() === service().id ? ts("webSearch.testing") : ts("webSearch.test")}
+                </Button>
+              </View>
+              <Text class="mt-1 text-xs leading-5 text-app-text-muted">{ts(`webSearch.${service().hint}`)}</Text>
+              <View class="mt-3 flex-row gap-3">
+                <Each of={service().fields}>
+                  {(field) => (
+                    <View class="min-w-0 flex-1">
+                      <Text class="text-xs text-app-text-muted">{field().label()}</Text>
+                      <Input
+                        secret={field().secret}
+                        label={`${service().title()} ${field().label()}`}
+                        value={field().value()}
+                        placeholder={field().placeholder()}
+                        onChange={(value) => {
+                          clearTest();
+                          field().update(value);
+                        }}
+                      />
+                    </View>
+                  )}
+                </Each>
+              </View>
+              {status((id) => id === service().id)}
             </View>
-            <Text class="mt-1 text-xs leading-5 text-app-text-muted">{ts(`webSearch.${service().hint}`)}</Text>
-            <View class="mt-3 flex-row gap-3">
-              <Each of={service().fields}>
-                {(field) => (
-                  <View class="min-w-0 flex-1 gap-1.5">
-                    <Text class="text-xs text-app-text-muted">{field().label()}</Text>
-                    <Input
-                      secret={field().secret}
-                      label={`${service().title()} ${field().label()}`}
-                      value={field().value()}
-                      placeholder={field().placeholder()}
-                      onChange={(value) => {
-                        clearTest();
-                        field().update(value);
-                      }}
-                    />
-                  </View>
-                )}
-              </Each>
-            </View>
-            {status((id) => id === service().id)}
-          </View>
-        )}
-      </Each>
+          )}
+        </Each>
+      </View>
     </View>
   );
 }
@@ -308,7 +310,7 @@ function GeneralPage() {
         <View class="flex-row items-center gap-2">
           <Text class="text-sm text-app-text">{ts("editorTab.autoSaveInterval")}</Text>
           <Text class="min-w-10 text-sm text-app-text tabular-nums">{`${(s().autoSaveInterval / 1000).toFixed(1)} s`}</Text>
-          <Slider class="w-24" label={ts("editorTab.autoSaveInterval")} value={s().autoSaveInterval} min={AUTO_SAVE_MIN_MS} max={AUTO_SAVE_MAX_MS} step={AUTO_SAVE_STEP_MS} onChange={(value) => useSettingsStore.getState().setAutoSaveInterval(value)} />
+          <Slider class="w-24" label={ts("editorTab.autoSaveInterval")} disabled={!s().autoSave} value={s().autoSaveInterval} min={AUTO_SAVE_MIN_MS} max={AUTO_SAVE_MAX_MS} step={AUTO_SAVE_STEP_MS} onChange={(value) => useSettingsStore.getState().setAutoSaveInterval(value)} />
         </View>
       </View>
       <SearchSettings />
@@ -321,7 +323,7 @@ function SpeechPage() {
   const config = () => useSpeechStore().config;
   const update = useSpeechStore.getState().update;
   const field = (label: string, key: keyof ReturnType<typeof config>, placeholder: string, options: { wide?: boolean; secret?: boolean; name?: string } = {}) => (
-    <View class={`gap-1.5 ${options.wide ? "w-full" : "min-w-0 flex-1 basis-[45%]"}`}>
+    <View class={options.wide ? "w-full" : "min-w-0 flex-1 basis-[45%]"}>
       <Text class="text-sm text-app-text">{label}</Text>
       <Input label={options.name ?? label} secret={options.secret} value={config()[key]} placeholder={placeholder} onChange={(value) => update({ [key]: value })} />
     </View>

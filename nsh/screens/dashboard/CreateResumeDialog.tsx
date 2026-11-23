@@ -7,7 +7,7 @@ import { navigate } from "../../lib/router";
 import { useThemePresetsStore } from "../../stores/theme-presets-store";
 import { Button } from "../../ui/Button";
 import { Disclosure } from "../../ui/Controls";
-import { Input, Label } from "../../ui/Field";
+import { Input } from "../../ui/Field";
 import { Icon } from "../../ui/Icon";
 import { Dialog } from "../../ui/Overlay";
 
@@ -150,7 +150,7 @@ export function CreateResumeDialog(props: { open: boolean; onClose: () => void; 
         </Text>
         <Input testID="create-title" placeholder={t("dashboard.titlePlaceholder")} value={title()} onChange={title.set} onSubmit={() => void create()} />
         <Disclosure size="sm" tone="app-text" title={zh() ? "选择其他版式（可选）" : "Choose another layout (optional)"} open={moreLayouts()} contentClass="mt-3 gap-2" onToggle={() => moreLayouts.update((open) => !open)}>
-          <Label>{t("editor.toolbar.template")}</Label>
+          <Text class="text-sm font-medium text-app-text">{t("editor.toolbar.template")}</Text>
           <View class="grid grid-cols-2 gap-3">
             <Each of={TEMPLATE_OPTIONS} key={(option) => option.id}>
               {(option) => (

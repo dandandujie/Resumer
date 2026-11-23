@@ -7,7 +7,7 @@ import { type ColorToken, Icon, type IconName } from "./Icon";
 /** 对话框与窗口上下边缘的最小总留白。 */
 const WINDOW_MARGIN = 40;
 
-/** 分区留白的对话框（导出、翻译等）：内容区上下各 20，底部操作上 12、下 20。配合内容外层的 py-5 使用。 */
+/** 分区留白的对话框（导出、翻译、生成、JD 等）：标题、内容、底部操作各自带留白，底部操作上 12、下 20；内容区的上下留白（16 或 20）由内容自己给。 */
 export const SECTIONED_DIALOG = { class: "gap-0 pb-5", footerClass: "pt-3" };
 
 /** 居中对话框：标题、可选说明、内容与底部操作。Esc、遮罩与右上角关闭都会触发 onClose。 */

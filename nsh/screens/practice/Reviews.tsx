@@ -97,7 +97,7 @@ export function PracticeReviewBoard() {
       <View accessibilityLabel="面试复习清单" class="gap-4">
         <View>
           <Text class="text-[26px] leading-[1.3] font-[650] tracking-[-0.7px] text-app-text">待复习</Text>
-          <Text class="mt-[5px] text-xs leading-[1.6] text-app-text-muted">把面试中的知识、表达和事实缺口变成下一次准备；每项保留回答依据与简历版本。</Text>
+          <Text class="mt-2 text-[13px] leading-[1.6] text-app-text-muted">把面试中的知识、表达和事实缺口变成下一次准备；每项保留回答依据与简历版本。</Text>
         </View>
         <View class="flex-row flex-wrap items-center gap-2">
           <Each of={Object.keys(STATUS_FILTERS) as (keyof typeof STATUS_FILTERS)[]}>

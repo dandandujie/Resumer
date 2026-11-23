@@ -16,7 +16,7 @@ import { Button } from "../../../ui/Button";
 import { Disclosure, Tabs } from "../../../ui/Controls";
 import { Input, Textarea } from "../../../ui/Field";
 import { type ColorToken, Icon, type IconName } from "../../../ui/Icon";
-import { confirm, Dialog } from "../../../ui/Overlay";
+import { confirm, Dialog, SECTIONED_DIALOG } from "../../../ui/Overlay";
 import { toast } from "../../../ui/Toast";
 import { ApplicationContextPicker } from "./ApplicationContextPicker";
 import { formatCheckDate, ScoreTrend } from "./GrammarCheckDialog";
@@ -313,6 +313,7 @@ export function JdAnalysisDialog(props: { open: boolean; resumeId: string; onClo
 
   return (
     <Dialog
+      {...SECTIONED_DIALOG}
       open={props.open}
       width={672}
       title={tj("title")}
@@ -352,16 +353,18 @@ export function JdAnalysisDialog(props: { open: boolean; resumeId: string; onClo
         </View>
       }
     >
-      <Tabs
-        label={tj("title")}
-        value={tab()}
-        options={[
-          { value: "new", label: tj("newAnalysis") },
-          { value: "history", label: history().length > 0 ? `${tj("historyTab")} · ${history().length}` : tj("historyTab") },
-        ]}
-        onChange={tab.set}
-      />
-      <Scroll class="min-h-0 shrink">
+      <View class="pt-3">
+        <Tabs
+          label={tj("title")}
+          value={tab()}
+          options={[
+            { value: "new", label: tj("newAnalysis") },
+            { value: "history", label: history().length > 0 ? `${tj("historyTab")} · ${history().length}` : tj("historyTab") },
+          ]}
+          onChange={tab.set}
+        />
+      </View>
+      <Scroll class="my-4 min-h-0 shrink">
         <If when={tab() === "new"}>
           <If
             when={result()}
@@ -379,17 +382,17 @@ export function JdAnalysisDialog(props: { open: boolean; resumeId: string; onClo
                 />
                 <Disclosure contentClass="" title="公司与岗位（可选）" open={targetOpen() || !!company() || !!role()} onToggle={() => targetOpen.update((open) => !open)}>
                   <View class="grid grid-cols-2 gap-2">
-                    <View class="gap-1">
+                    <View class="gap-0.5">
                       <Text class="text-xs text-app-text-muted">{tj("company")}</Text>
                       <Input label={tj("company")} value={company()} onChange={company.set} />
                     </View>
-                    <View class="gap-1">
+                    <View class="gap-0.5">
                       <Text class="text-xs text-app-text-muted">{tj("role")}</Text>
                       <Input label={tj("role")} value={role()} onChange={role.set} />
                     </View>
                   </View>
                 </Disclosure>
-                <Textarea testID="jd-text" class="h-[200px] text-sm" placeholder={tj("placeholder")} value={jobDescription()} disabled={analyzing()} onChange={jobDescription.set} />
+                <Textarea testID="jd-text" class="h-[200px]" placeholder={tj("placeholder")} value={jobDescription()} disabled={analyzing()} onChange={jobDescription.set} />
               </View>
             }
           >

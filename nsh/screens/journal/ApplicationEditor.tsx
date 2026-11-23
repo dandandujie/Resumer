@@ -62,7 +62,7 @@ export function launchResumeTool(app: Application, modal: PendingModal, options:
 
 function Field(props: { label: string; class?: string; children: JSX.Element }) {
   return (
-    <View class={`min-w-0 gap-1 ${props.class ?? ""}`}>
+    <View class={`min-w-0 ${props.class ?? ""}`}>
       <Text class="text-[11px] font-medium text-app-text-muted">{props.label}</Text>
       {props.children}
     </View>

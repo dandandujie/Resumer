@@ -263,7 +263,7 @@ export function PracticeDialog(props: { open: boolean; onClose: () => void }) {
         </Button>
       </View>
       <If when={!configured()}>
-        <View class="shrink-0 flex-row flex-wrap items-center gap-2">
+        <View class="min-h-8 shrink-0 flex-row flex-wrap items-center gap-2">
           <Text class="text-xs text-app-text-muted">练习依据可先保存在本机。继续问答需要连接 AI。</Text>
           <TextAction onPress={openAiSettings}>连接 AI</TextAction>
         </View>
@@ -314,21 +314,23 @@ export function PracticeDialog(props: { open: boolean; onClose: () => void }) {
             <View class="gap-3 p-3">
               <If when={sessions().length > 0}>
                 <Disclosure tone="app-text" contentClass="gap-1" title={`继续或回看练习 · ${sessions().length}`} open={open().saved} onToggle={() => toggle("saved")}>
-                  <FieldLabel>已保存的练习</FieldLabel>
-                  <Select
-                    label="已保存的练习"
-                    value={session()?.id || NONE}
-                    disabled={busy()}
-                    options={[
-                      { value: NONE, label: "新建练习" },
-                      ...sessions().map((s) => ({ value: s.id, label: `${s.status === "in_progress" ? "继续" : "回看"} · ${s.target?.label || s.context.role || "综合面试"} · ${new Date(s.createdAt * 1000).toLocaleDateString()}` })),
-                    ]}
-                    onChange={(id) => {
-                      const next = sessions().find((s) => s.id === id);
-                      if (next) selectSession(next);
-                      else newPractice();
-                    }}
-                  />
+                  <View>
+                    <FieldLabel>已保存的练习</FieldLabel>
+                    <Select
+                      label="已保存的练习"
+                      value={session()?.id || NONE}
+                      disabled={busy()}
+                      options={[
+                        { value: NONE, label: "新建练习" },
+                        ...sessions().map((s) => ({ value: s.id, label: `${s.status === "in_progress" ? "继续" : "回看"} · ${s.target?.label || s.context.role || "综合面试"} · ${new Date(s.createdAt * 1000).toLocaleDateString()}` })),
+                      ]}
+                      onChange={(id) => {
+                        const next = sessions().find((s) => s.id === id);
+                        if (next) selectSession(next);
+                        else newPractice();
+                      }}
+                    />
+                  </View>
                 </Disclosure>
               </If>
               <If
@@ -338,39 +340,47 @@ export function PracticeDialog(props: { open: boolean; onClose: () => void }) {
                     <Text class="text-xs leading-6 text-app-text-muted">{headline()}</Text>
                     {context().focus ? <Text class="text-xs leading-6 text-app-text">{`练习重点 · ${context().focus}`}</Text> : null}
                     <Disclosure tone="app-text" titleClass="font-medium" title="调整练习内容与方向" open={open().adjust} onToggle={() => toggle("adjust")}>
-                      <FieldLabel>练习内容</FieldLabel>
-                      <Select
-                        label="练习内容"
-                        value={targetId()}
-                        disabled={busy()}
-                        options={[{ value: NONE, label: "围绕整份简历" }, ...targets().map((target) => ({ value: targetKey(target), label: `${target.label} · ${plainText(target.text).slice(0, TARGET_PREVIEW)}` }))]}
-                        onChange={targetId.set}
-                      />
-                      <FieldLabel>关联投递（可选）</FieldLabel>
-                      <Select
-                        label="关联投递（可选）"
-                        value={applicationId()}
-                        disabled={busy()}
-                        options={[{ value: NONE, label: "不关联" }, ...availableApplications().map((app) => ({ value: app.id, label: `${app.company} · ${app.role}` }))]}
-                        onChange={(id) => {
-                          applicationId.set(id);
-                          const app = availableApplications().find((item) => item.id === id);
-                          if (app) context.update((value) => ({ ...value, company: app.company, role: app.role, jd: app.jd }));
-                        }}
-                      />
-                      <FieldLabel>练习重点（可选）</FieldLabel>
-                      <Textarea value={context().focus} disabled={busy()} placeholder="例如：重点追问项目取舍" onChange={(focus) => context.update((value) => ({ ...value, focus }))} />
+                      <View>
+                        <FieldLabel>练习内容</FieldLabel>
+                        <Select
+                          label="练习内容"
+                          value={targetId()}
+                          disabled={busy()}
+                          options={[{ value: NONE, label: "围绕整份简历" }, ...targets().map((target) => ({ value: targetKey(target), label: `${target.label} · ${plainText(target.text).slice(0, TARGET_PREVIEW)}` }))]}
+                          onChange={targetId.set}
+                        />
+                      </View>
+                      <View>
+                        <FieldLabel>关联投递（可选）</FieldLabel>
+                        <Select
+                          label="关联投递（可选）"
+                          value={applicationId()}
+                          disabled={busy()}
+                          options={[{ value: NONE, label: "不关联" }, ...availableApplications().map((app) => ({ value: app.id, label: `${app.company} · ${app.role}` }))]}
+                          onChange={(id) => {
+                            applicationId.set(id);
+                            const app = availableApplications().find((item) => item.id === id);
+                            if (app) context.update((value) => ({ ...value, company: app.company, role: app.role, jd: app.jd }));
+                          }}
+                        />
+                      </View>
+                      <View>
+                        <FieldLabel>练习重点（可选）</FieldLabel>
+                        <Textarea value={context().focus} disabled={busy()} placeholder="例如：重点追问项目取舍" onChange={(focus) => context.update((value) => ({ ...value, focus }))} />
+                      </View>
                       <Disclosure tone="app-text" contentClass="mt-2 gap-2" title="公司、岗位与 JD（可选）" open={open().target} onToggle={() => toggle("target")}>
                         <Each of={["company", "role", "round"] as const}>
                           {(key) => (
-                            <View class="gap-1">
+                            <View>
                               <FieldLabel>{CONTEXT_LABELS[key()]}</FieldLabel>
                               <Input label={CONTEXT_LABELS[key()]} value={context()[key()]} disabled={busy()} onChange={(value) => context.update((current) => ({ ...current, [key()]: value }))} />
                             </View>
                           )}
                         </Each>
-                        <FieldLabel>JD</FieldLabel>
-                        <Textarea label="JD" value={context().jd} disabled={busy()} onChange={(jd) => context.update((value) => ({ ...value, jd }))} />
+                        <View>
+                          <FieldLabel>JD</FieldLabel>
+                          <Textarea label="JD" value={context().jd} disabled={busy()} onChange={(jd) => context.update((value) => ({ ...value, jd }))} />
+                        </View>
                       </Disclosure>
                     </Disclosure>
                   </>

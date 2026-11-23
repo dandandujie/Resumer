@@ -1,4 +1,4 @@
-import { type JSX, signal, Text, View } from "nsh";
+import { type JSX, Scroll, signal, Text, View } from "nsh";
 import { t } from "nsh/i18n";
 import { generateResume } from "../../lib/ai/client-ai-service";
 import { appLocale } from "../../lib/locale";
@@ -9,7 +9,7 @@ import { Button } from "../../ui/Button";
 import { Disclosure } from "../../ui/Controls";
 import { Input, Select, Textarea } from "../../ui/Field";
 import { Icon } from "../../ui/Icon";
-import { Dialog } from "../../ui/Overlay";
+import { Dialog, SECTIONED_DIALOG } from "../../ui/Overlay";
 import { LANGUAGE_OPTIONS } from "../editor/dialogs/TranslateDialog";
 
 type GenerateState = "form" | "generating" | "success" | "error";
@@ -67,7 +67,7 @@ export function GenerateResumeDialog(props: { open: boolean; onClose: () => void
     result.set(null);
   };
   const field = (label: string, input: JSX.Element) => (
-    <View class="min-w-0 flex-1 gap-1.5">
+    <View class="min-w-0 flex-1">
       <Text class="text-sm font-medium text-app-text-secondary">{label}</Text>
       {input}
     </View>
@@ -82,6 +82,7 @@ export function GenerateResumeDialog(props: { open: boolean; onClose: () => void
 
   return (
     <Dialog
+      {...SECTIONED_DIALOG}
       open={props.open}
       width={672}
       icon="sparkles"
@@ -116,28 +117,30 @@ export function GenerateResumeDialog(props: { open: boolean; onClose: () => void
         </If>
       }
     >
-      <If when={state() === "form"}>
-        <View class="gap-4">
-          <View class="gap-2">
-            <Text class="text-sm font-medium text-app-text">先说说你做过什么，想找什么工作</Text>
-            <Textarea testID="generate-brief" label="用一段话描述经历" class="min-h-[196px] text-sm leading-7" placeholder={BRIEF_PLACEHOLDER} value={brief()} onChange={brief.set} />
-          </View>
-          <Text class="text-xs leading-6 text-app-text-muted">不必先整理成标准简历。AI 会把已有素材编排成草稿，缺少的事实留待你补充。</Text>
-          <Disclosure class="rounded-xl border border-app-border p-3" size="sm" tone="app-text" contentClass="mt-4 gap-4" title="补充明确要求（可选）" open={more()} onToggle={() => more.update((open) => !open)}>
-            <View class="flex-row gap-3">
-              {field(tg("jobTitle"), <Input placeholder={tg("jobTitle")} value={jobTitle()} onChange={jobTitle.set} />)}
-              {field(tg("yearsOfExperience"), <Input placeholder="3" label={tg("yearsOfExperience")} value={years()} onChange={(value) => years.set(value.replace(/\D/g, "").slice(0, 2))} />)}
-              {field(tg("industry"), <Input placeholder={tg("industry")} value={industry()} onChange={industry.set} />)}
+      <Scroll class="my-4 min-h-0 shrink">
+        <If when={state() === "form"}>
+          <View class="gap-4">
+            <View>
+              <Text class="text-sm font-medium text-app-text">先说说你做过什么，想找什么工作</Text>
+              <Textarea testID="generate-brief" label="用一段话描述经历" class="min-h-[214px] leading-7" placeholder={BRIEF_PLACEHOLDER} value={brief()} onChange={brief.set} />
             </View>
-            {field(tg("skills"), <Input placeholder={tg("skillsPlaceholder")} value={skills()} onChange={skills.set} />)}
-            {field(tg("experience"), <Textarea class="min-h-24" placeholder={tg("experiencePlaceholder")} value={experience()} onChange={experience.set} />)}
-          </Disclosure>
-          {field(tg("language"), <Select label={tg("language")} value={language()} options={LANGUAGE_OPTIONS} onChange={language.set} />)}
-        </View>
-      </If>
-      <If when={state() === "generating"}>{status("loaderCircle", "app-accent", tg("generating"))}</If>
-      <If when={state() === "success"}>{status("circleCheck", "app-text-secondary", tg("success"), tg("successDescription"))}</If>
-      <If when={state() === "error"}>{status("triangleAlert", "app-status-danger", error() || tg("error"))}</If>
+            <Text class="text-xs leading-6 text-app-text-muted">不必先整理成标准简历。AI 会把已有素材编排成草稿，缺少的事实留待你补充。</Text>
+            <Disclosure class="rounded-xl border border-app-border p-3" size="sm" tone="app-text" contentClass="mt-4 gap-4" title="补充明确要求（可选）" open={more()} onToggle={() => more.update((open) => !open)}>
+              <View class="flex-row gap-3">
+                {field(tg("jobTitle"), <Input placeholder={tg("jobTitle")} value={jobTitle()} onChange={jobTitle.set} />)}
+                {field(tg("yearsOfExperience"), <Input placeholder="3" label={tg("yearsOfExperience")} value={years()} onChange={(value) => years.set(value.replace(/\D/g, "").slice(0, 2))} />)}
+                {field(tg("industry"), <Input placeholder={tg("industry")} value={industry()} onChange={industry.set} />)}
+              </View>
+              {field(tg("skills"), <Input placeholder={tg("skillsPlaceholder")} value={skills()} onChange={skills.set} />)}
+              {field(tg("experience"), <Textarea class="min-h-24" placeholder={tg("experiencePlaceholder")} value={experience()} onChange={experience.set} />)}
+            </Disclosure>
+            {field(tg("language"), <Select label={tg("language")} value={language()} options={LANGUAGE_OPTIONS} onChange={language.set} />)}
+          </View>
+        </If>
+        <If when={state() === "generating"}>{status("loaderCircle", "app-accent", tg("generating"))}</If>
+        <If when={state() === "success"}>{status("circleCheck", "app-text-secondary", tg("success"), tg("successDescription"))}</If>
+        <If when={state() === "error"}>{status("triangleAlert", "app-status-danger", error() || tg("error"))}</If>
+      </Scroll>
     </Dialog>
   );
 }

@@ -100,7 +100,7 @@ export function TranslateDialog(props: { open: boolean; resumeId: string; onClos
       <View class="py-5">
         <If when={state() === "idle"}>
           <View class="gap-4">
-            <View class="gap-2">
+            <View>
               <Text class="text-sm font-medium text-app-text-secondary">{tt("targetLanguage")}</Text>
               <Select label={tt("targetLanguage")} value={target()} options={LANGUAGE_OPTIONS} onChange={target.set} />
             </View>

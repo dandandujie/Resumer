@@ -115,19 +115,19 @@ export function WorkNotes() {
           <View class="gap-4 rounded-xl border border-app-border bg-app-surface p-5">
             <Text class="text-sm font-medium text-app-text">开始一段工作或实习</Text>
             <View class="grid grid-cols-2 gap-3">
-              <View class="gap-1">
+              <View>
                 <Text class="text-xs text-app-text">公司</Text>
                 <Input testID="experience-company" label="公司" value={form().company} placeholder="你在哪里工作？" onChange={(company) => form.update((value) => ({ ...value, company: company.slice(0, NAME_LIMIT) }))} />
               </View>
-              <View class="gap-1">
+              <View>
                 <Text class="text-xs text-app-text">职位</Text>
                 <Input testID="experience-position" label="职位" value={form().position} placeholder="例如：产品实习生" onChange={(position) => form.update((value) => ({ ...value, position: position.slice(0, NAME_LIMIT) }))} />
               </View>
-              <View class="gap-1">
+              <View>
                 <Text class="text-xs text-app-text">类型</Text>
                 <Select label="类型" value={form().kind} options={(Object.keys(KIND_LABEL) as Kind[]).map((value) => ({ value, label: KIND_LABEL[value] }))} onChange={(kind) => form.update((value) => ({ ...value, kind }))} />
               </View>
-              <View class="gap-1">
+              <View>
                 <Text class="text-xs text-app-text">开始日期</Text>
                 <DateField label="开始日期" value={form().startedOn} onChange={(startedOn) => form.update((value) => ({ ...value, startedOn: startedOn && startedOn <= localDay() ? startedOn : localDay() }))} />
               </View>

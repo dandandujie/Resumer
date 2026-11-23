@@ -109,7 +109,7 @@ export function ResumeWorkspace(props: { id: string }) {
   const sourceNote = (target: ResumeWorkspaceMetadata) =>
     target.sourceMissing ? l(" · 来源已删除，快照保留", " · Source deleted; snapshot retained") : target.sourceChanged ? l(" · 来源已更新，此稿保留创建时内容", " · Source updated; this version retains its original content") : "";
   const field = (name: DraftField, label: string, placeholder?: string) => (
-    <View class="min-w-0 flex-1 gap-1">
+    <View class="min-w-0 flex-1">
       <Text class="text-xs text-app-text">{label}</Text>
       <Input label={label} disabled={creating()} value={draft()[name]} placeholder={placeholder} onChange={(value) => change(name, value)} />
     </View>
@@ -155,7 +155,7 @@ export function ResumeWorkspace(props: { id: string }) {
         <If when={base()}>
           <Panel class="gap-4">
             <PanelTitle title={l("准备一个版本", "Prepare a version")} description={l("先保存独立副本，再手动编辑或邀请 AI 一起改。", "Save an independent copy, then edit it or ask AI for suggestions.")} />
-            <View class="gap-2">
+            <View>
               <Text class="text-xs font-medium text-app-text">{l("这次想怎么改？", "What would you like to change?")}</Text>
               <Textarea
                 testID="workspace-goal"

@@ -11,7 +11,7 @@ import { Button } from "../../../ui/Button";
 import { Disclosure } from "../../../ui/Controls";
 import { Input, Textarea } from "../../../ui/Field";
 import { Icon, type IconName } from "../../../ui/Icon";
-import { Dialog } from "../../../ui/Overlay";
+import { Dialog, SECTIONED_DIALOG } from "../../../ui/Overlay";
 import { toast } from "../../../ui/Toast";
 import { ApplicationContextPicker } from "./ApplicationContextPicker";
 
@@ -87,6 +87,7 @@ export function CoverLetterDialog(props: { open: boolean; resumeId: string; onCl
 
   return (
     <Dialog
+      {...SECTIONED_DIALOG}
       open={props.open}
       width={672}
       icon="penLine"
@@ -117,7 +118,7 @@ export function CoverLetterDialog(props: { open: boolean; resumeId: string; onCl
         </>
       }
     >
-      <Scroll class="min-h-0 shrink">
+      <Scroll class="my-4 min-h-0 shrink">
         <If
           when={result()}
           else={
@@ -149,19 +150,19 @@ export function CoverLetterDialog(props: { open: boolean; resumeId: string; onCl
               />
               <Disclosure contentClass="" title="公司与岗位（可选）" open={targetOpen() || !!company() || !!role()} onToggle={() => targetOpen.update((open) => !open)}>
                 <View class="grid grid-cols-2 gap-2">
-                  <View class="gap-1">
+                  <View class="gap-0.5">
                     <Text class="text-xs text-app-text-muted">{tc("company")}</Text>
                     <Input label={tc("company")} value={company()} onChange={company.set} />
                   </View>
-                  <View class="gap-1">
+                  <View class="gap-0.5">
                     <Text class="text-xs text-app-text-muted">{tc("role")}</Text>
                     <Input label={tc("role")} value={role()} onChange={role.set} />
                   </View>
                 </View>
               </Disclosure>
-              <View class="gap-1.5">
+              <View>
                 <Text class="text-sm font-medium text-app-text-secondary">{tc("jdLabel")}</Text>
-                <Textarea label={tc("jdLabel")} class="min-h-28 text-[13px]" placeholder={tc("jdPlaceholder")} value={jobDescription()} onChange={jobDescription.set} />
+                <Textarea label={tc("jdLabel")} class="min-h-28" placeholder={tc("jdPlaceholder")} value={jobDescription()} onChange={jobDescription.set} />
               </View>
             </View>
           }

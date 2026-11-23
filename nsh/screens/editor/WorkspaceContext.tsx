@@ -8,7 +8,7 @@ import { useSettingsStore } from "../../stores/settings-store";
 import { useUIStore } from "../../stores/ui-store";
 import { Button } from "../../ui/Button";
 import { Disclosure } from "../../ui/Controls";
-import { Input, Label, Textarea } from "../../ui/Field";
+import { Input, Textarea } from "../../ui/Field";
 import { Dialog } from "../../ui/Overlay";
 
 const EMPTY: ResumeWorkspaceContext = { goal: "", company: "", role: "", jobDescription: "" };
@@ -164,15 +164,23 @@ export function WorkspaceContext(props: { resumeId: string; originalDocument?: b
         onClose={() => !busy() && editing.set(false)}
       >
         <View class="gap-3">
-          <Label>目标需求</Label>
-          <Textarea label="目标需求" value={context().goal} disabled={busy()} onChange={(goal) => patch({ goal: goal.slice(0, GOAL_MAX) })} />
+          <View>
+            <Text class="text-xs text-app-text">目标需求</Text>
+            <Textarea label="目标需求" value={context().goal} disabled={busy()} onChange={(goal) => patch({ goal: goal.slice(0, GOAL_MAX) })} />
+          </View>
           <Disclosure title="公司、岗位与参考资料" open={detailsOpen()} onToggle={() => detailsOpen.update((open) => !open)}>
-            <Label>公司</Label>
-            <Input label="公司" value={context().company} disabled={busy()} onChange={(company) => patch({ company: company.slice(0, NAME_MAX) })} />
-            <Label>岗位</Label>
-            <Input label="岗位" value={context().role} disabled={busy()} onChange={(role) => patch({ role: role.slice(0, NAME_MAX) })} />
-            <Label>职位描述 / 参考资料</Label>
-            <Textarea label="职位描述 / 参考资料" value={context().jobDescription} disabled={busy()} onChange={(jobDescription) => patch({ jobDescription: jobDescription.slice(0, REFERENCE_MAX) })} />
+            <View>
+              <Text class="text-xs text-app-text">公司</Text>
+              <Input label="公司" value={context().company} disabled={busy()} onChange={(company) => patch({ company: company.slice(0, NAME_MAX) })} />
+            </View>
+            <View>
+              <Text class="text-xs text-app-text">岗位</Text>
+              <Input label="岗位" value={context().role} disabled={busy()} onChange={(role) => patch({ role: role.slice(0, NAME_MAX) })} />
+            </View>
+            <View>
+              <Text class="text-xs text-app-text">职位描述 / 参考资料</Text>
+              <Textarea label="职位描述 / 参考资料" value={context().jobDescription} disabled={busy()} onChange={(jobDescription) => patch({ jobDescription: jobDescription.slice(0, REFERENCE_MAX) })} />
+            </View>
           </Disclosure>
           <If when={error() || draftNotice()}>
             <Text role="alert" class="text-xs text-destructive">{error() || draftNotice()}</Text>
