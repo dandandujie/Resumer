@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Resumer DOCX</title>
+    <script>
+      // 脚本出错（含模块加载阶段）一律交给界面显示，否则界面只会停在“正在打开”。
+      const report = (cause) => window.nsh.postMessage(JSON.stringify({ type: "error", engine: true, message: String((cause && cause.message) || cause || "编辑页脚本出错") }));
+      window.addEventListener("error", (event) => report(event.error || event.message));
+      window.addEventListener("unhandledrejection", (event) => report(event.reason));
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

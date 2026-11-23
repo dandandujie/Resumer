@@ -1,0 +1,28 @@
+/* 编辑页自己的少量样式；编辑器本体的样式来自 @docx-editor.dev/react。颜色由界面注入的 --app-* 变量给出。 */
+@import "tailwindcss/preflight.css";
+
+html { font-size: 16px; color-scheme: light; }
+html[data-dark] { color-scheme: dark; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--app-bg);
+  color: var(--app-text);
+  font: 13px/1.5 -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+*, ::before, ::after { border-color: var(--app-border); }
+
+.original-document { display: flex; height: 100%; min-height: 0; flex-direction: column; color: #171717; text-align: initial; }
+.original-document .docx-toolbar { flex-shrink: 0; border-bottom: 1px solid var(--app-border); background: white; }
+.page-viewport { min-height: 0; flex: 1; overflow: auto; background: var(--app-hover); }
+
+.page-spacing { display: flex; flex-shrink: 0; flex-wrap: wrap; align-items: center; gap: 8px 16px; border-bottom: 1px solid var(--app-border); background: var(--app-bg); padding: 8px 20px; font-size: 12px; line-height: 16px; color: var(--app-text); }
+.page-spacing > span { color: var(--app-text-muted); }
+.page-spacing label { display: flex; align-items: center; gap: 8px; }
+.page-spacing input { height: 28px; width: 64px; border: 1px solid var(--app-border); border-radius: 4px; padding: 0 8px; }
+.page-button { display: inline-flex; height: 28px; align-items: center; justify-content: center; border: 1px solid var(--app-border); border-radius: 8px; background: var(--app-control); padding: 0 12px; font-size: 12px; font-weight: 500; color: var(--app-text-muted); cursor: pointer; transition: background-color 120ms, border-color 120ms; }
+.page-button:hover:not(:disabled) { background: color-mix(in srgb, var(--app-control) 85%, var(--app-hover)); color: var(--app-text); }
+.page-button:disabled { opacity: .42; cursor: default; }
+.page-button:focus-visible, .page-spacing input:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 1px; }

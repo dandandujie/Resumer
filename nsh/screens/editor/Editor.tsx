@@ -1,4 +1,4 @@
-import { cleanup, keymap, Text, View } from "nsh";
+import { cleanup, keymap, signal, View } from "nsh";
 import * as api from "../../lib/api";
 import { useEditorStore } from "../../stores/editor-store";
 import { logError } from "../../stores/error-log-store";
@@ -19,11 +19,14 @@ import { TranslateDialog } from "./dialogs/TranslateDialog";
 import { VersionHistoryDialog } from "./dialogs/VersionHistoryDialog";
 import { ExportDialog } from "./ExportDialog";
 import { useFormatTarget } from "./fields/format-target";
+import { OriginalDocumentEditor } from "./OriginalDocument";
 import { PreviewPanel } from "./PreviewPanel";
 import { RightPane } from "./RightPane";
 import { Sidebar } from "./Sidebar";
 import { applyHistory, Toolbar } from "./Toolbar";
 import { WorkspaceContext } from "./WorkspaceContext";
+
+const ORIGINAL_TEMPLATE = "original-docx";
 
 /** 简历编辑器：左栏模块、中间纸张预览、右栏编辑。每次打开一份简历都会新建一个。 */
 export function Editor(props: { id: string }) {
@@ -32,6 +35,10 @@ export function Editor(props: { id: string }) {
   const resume = () => (store().currentResume?.id === id ? store().currentResume : null);
   const modal = () => useUIStore().activeModal;
   const closeModal = () => useUIStore.getState().closeModal();
+  /** 原文档简历：保留导入的 DOCX 原样排版，有自己的编辑界面、保存与撤销。 */
+  const original = () => resume()?.template === ORIGINAL_TEMPLATE;
+  /** 恢复历史版本后递增，原文档画布随之重建。 */
+  const documentGeneration = signal(0);
   let loadRequest = 0;
 
   const load = async () => {
@@ -87,9 +94,9 @@ export function Editor(props: { id: string }) {
     else applyHistory(direction);
   };
   keymap.bind({
-    "mod+s": () => void useResumeStore.getState().flushPendingSave().catch(() => undefined),
-    "mod+z": () => history("undo"),
-    "mod+shift+z": () => history("redo"),
+    "mod+s": () => !original() && void useResumeStore.getState().flushPendingSave().catch(() => undefined),
+    "mod+z": () => !original() && history("undo"),
+    "mod+shift+z": () => !original() && history("redo"),
   });
 
   return (
@@ -107,14 +114,11 @@ export function Editor(props: { id: string }) {
         }
       >
         <If
-          when={resume()!.template !== "original-docx"}
+          when={!original()}
           else={
-            <View class="flex-1">
-              <Toolbar />
+            <View class="min-h-0 flex-1">
               <WorkspaceContext resumeId={id} originalDocument />
-              <View class="flex-1 items-center justify-center p-8">
-                <Text class="text-[13px] text-app-text-muted">“原文档编辑”尚未移植到 nsh 版本。</Text>
-              </View>
+              <OriginalDocumentEditor resume={resume()!} generation={documentGeneration()} />
             </View>
           }
         >
@@ -129,7 +133,15 @@ export function Editor(props: { id: string }) {
       </If>
       <ExportDialog open={modal() === "export"} resumeId={id} onClose={closeModal} />
       <ImportDialog open={modal() === "import"} targetResumeId={id} onClose={closeModal} />
-      <VersionHistoryDialog open={modal() === "version-history"} resumeId={id} onClose={closeModal} onRestored={load} />
+      <VersionHistoryDialog
+        open={modal() === "version-history"}
+        resumeId={id}
+        onClose={closeModal}
+        onRestored={async () => {
+          await load();
+          documentGeneration.update((value) => value + 1);
+        }}
+      />
       <GrammarCheckDialog open={modal() === "grammar-check"} resumeId={id} onClose={closeModal} />
       <JdAnalysisDialog open={modal() === "jd-analysis"} resumeId={id} onClose={closeModal} />
       <JournalDialog open={modal() === "journal"} resumeId={id} onClose={closeModal} />

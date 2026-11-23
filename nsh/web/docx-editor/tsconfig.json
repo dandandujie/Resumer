@@ -1,0 +1,15 @@
+{
+  // 这张网页用 React 与 DOM，独立于 nsh 界面的编译设置。
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true
+  },
+  "include": ["./*.ts", "./*.tsx", "../../lib/docx-bridge.ts"]
+}

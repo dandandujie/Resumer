@@ -14,6 +14,7 @@ import { Input, Select } from "../../../ui/Field";
 import { Icon } from "../../../ui/Icon";
 import { Dialog } from "../../../ui/Overlay";
 import { toast } from "../../../ui/Toast";
+import { OriginalDocumentCanvas } from "../OriginalDocument";
 
 const EVENTS = new Set(["save", "manual", "import", "export", "apply", "interview", "ai_accept", "restore"]);
 const FILTERS = ["all", "named", "save", "import", "export", "apply", "interview", "ai_accept", "restore"];
@@ -372,7 +373,9 @@ export function VersionHistoryDialog(props: { open: boolean; resumeId: string; o
               <If when={preview()} else={<View class="flex-1 p-5"><Text class="text-sm text-app-text">{tv("selectVersion")}</Text></View>}>
                 <If
                   when={preview()!.template !== ORIGINAL_TEMPLATE}
-                  else={<View class="flex-1 p-5"><Text class="text-sm leading-6 text-app-text-muted">{tv("originalCompare")}</Text></View>}
+                  else={
+                    <Each of={[selected() ?? "current"]}>{() => <OriginalDocumentCanvas resumeId={props.resumeId} versionId={selected() ?? undefined} readOnly />}</Each>
+                  }
                 >
                   <Each of={[`${selected() ?? "current"}:${preview()!.updatedAt}`]}>
                     {() => <WebView testID="version-preview" class="min-h-0 flex-1" html={previewHtml(preview()!, token("app-surface-muted"))} />}

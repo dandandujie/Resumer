@@ -52,11 +52,21 @@ function ToolbarButton(props: { icon: IconName; label: string; kind?: keyof type
   );
 }
 
+/** 自动保存开关：编辑器与原文档编辑的顶栏共用。 */
+export function AutoSaveToggle() {
+  const settings = () => useSettingsStore();
+  return (
+    <View class="flex-row items-center gap-2 px-2 py-1">
+      <Switch checked={settings().autoSave} label={tt("autoSave")} disabled={!settings()._hydrated} onChange={(enabled) => useSettingsStore.getState().setAutoSave(enabled)} />
+      <Text class="text-xs text-app-text-secondary">{tt("autoSave")}</Text>
+    </View>
+  );
+}
+
 /** 编辑器顶栏：返回、标题重命名、保存状态，以及保存/导入/导出/历史、撤销重做与各项工具入口。 */
 export function Toolbar() {
   const resume = () => useResumeStore();
   const editor = () => useEditorStore();
-  const settings = () => useSettingsStore();
   const editingTitle = signal(false);
   const titleDraft = signal("");
   const title = () => resume().currentResume?.title || "";
@@ -125,10 +135,7 @@ export function Toolbar() {
 
       <View class="min-w-0 flex-row flex-wrap items-center gap-1">
         <View class="mr-1 flex-row flex-wrap items-center gap-0.5 rounded-lg border border-app-border bg-app-control p-0.5">
-          <View class="flex-row items-center gap-2 px-2 py-1">
-            <Switch checked={settings().autoSave} label={tt("autoSave")} disabled={!settings()._hydrated} onChange={(enabled) => useSettingsStore.getState().setAutoSave(enabled)} />
-            <Text class="text-xs text-app-text-secondary">{tt("autoSave")}</Text>
-          </View>
+          <AutoSaveToggle />
           <View class="mx-1 h-4 w-px bg-app-border" />
           <ToolbarButton icon="save" label={tt("save")} primary={resume().isDirty} disabled={!resume().currentResume || resume().isSaving} onPress={() => void saveDraft()} />
           <ToolbarButton icon="upload" label={tt("import")} disabled={resume().isSaving} onPress={open("import")} />
