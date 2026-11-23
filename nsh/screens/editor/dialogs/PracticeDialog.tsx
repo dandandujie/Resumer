@@ -1,4 +1,4 @@
-import { effect, Scroll, signal, Text, View } from "nsh";
+import { effect, Scroll, signal, Text, View, windowSize } from "nsh";
 import * as api from "../../../lib/api";
 import { practiceRewrite, practiceTargets, targetKey } from "../../../lib/interview-practice";
 import { plainText } from "../../../lib/resume-text";
@@ -247,7 +247,7 @@ export function PracticeDialog(props: { open: boolean; onClose: () => void }) {
   };
 
   return (
-    <Dialog open={props.open} width={1024} height={820} title="模拟面试 · 经历练习" description="从一段你熟悉的经历聊起。可以慢慢想、跳过问题，也可以随时停下来。" closeLabel="关闭" onClose={props.onClose}>
+    <Dialog open={props.open} width={1024} height={windowSize().height * 0.9} class="gap-3 p-4" title="模拟面试 · 经历练习" description="从一段你熟悉的经历聊起。可以慢慢想、跳过问题，也可以随时停下来。" closeLabel="关闭" onClose={props.onClose}>
       <View class="shrink-0 flex-row flex-wrap items-center gap-2">
         <Button size="sm" variant={tab() === "practice" ? "selected" : "outline"} onPress={() => tab.set("practice")}>
           练习与复盘
@@ -269,12 +269,14 @@ export function PracticeDialog(props: { open: boolean; onClose: () => void }) {
         </View>
       </If>
       <If when={error()}>
-        <Text role="alert" class="shrink-0 rounded-lg border border-destructive/30 p-2 text-xs text-destructive">
-          {error()}
-        </Text>
+        <View class="shrink-0 rounded-lg border border-destructive/30 p-2">
+          <Text role="alert" class="text-xs text-destructive">
+            {error()}
+          </Text>
+        </View>
       </If>
       <If when={loading()}>
-        <Text class="p-6 text-sm text-app-text-muted">正在读取本机练习…</Text>
+        <View class="p-6"><Text class="text-sm text-app-text-muted">正在读取本机练习…</Text></View>
       </If>
       <If when={!loading() && tab() === "review"}>
         <Scroll class="min-h-0 flex-1">
@@ -301,7 +303,7 @@ export function PracticeDialog(props: { open: boolean; onClose: () => void }) {
               )}
             </Each>
             <If when={visibleReviews().length === 0}>
-              <Text class="p-6 text-sm text-app-text-muted">这里会收集回答中有依据的知识、表达和事实缺口。完成练习并生成复盘后即可查看。</Text>
+              <View class="p-6"><Text class="text-sm text-app-text-muted">这里会收集回答中有依据的知识、表达和事实缺口。完成练习并生成复盘后即可查看。</Text></View>
             </If>
           </View>
         </Scroll>
@@ -311,7 +313,7 @@ export function PracticeDialog(props: { open: boolean; onClose: () => void }) {
           <Scroll class="w-64 shrink-0 rounded-lg border border-app-border">
             <View class="gap-3 p-3">
               <If when={sessions().length > 0}>
-                <Disclosure title={`继续或回看练习 · ${sessions().length}`} open={open().saved} onToggle={() => toggle("saved")}>
+                <Disclosure tone="app-text" contentClass="gap-1" title={`继续或回看练习 · ${sessions().length}`} open={open().saved} onToggle={() => toggle("saved")}>
                   <FieldLabel>已保存的练习</FieldLabel>
                   <Select
                     label="已保存的练习"
@@ -335,7 +337,7 @@ export function PracticeDialog(props: { open: boolean; onClose: () => void }) {
                   <>
                     <Text class="text-xs leading-6 text-app-text-muted">{headline()}</Text>
                     {context().focus ? <Text class="text-xs leading-6 text-app-text">{`练习重点 · ${context().focus}`}</Text> : null}
-                    <Disclosure title="调整练习内容与方向" open={open().adjust} onToggle={() => toggle("adjust")}>
+                    <Disclosure tone="app-text" titleClass="font-medium" title="调整练习内容与方向" open={open().adjust} onToggle={() => toggle("adjust")}>
                       <FieldLabel>练习内容</FieldLabel>
                       <Select
                         label="练习内容"
@@ -358,7 +360,7 @@ export function PracticeDialog(props: { open: boolean; onClose: () => void }) {
                       />
                       <FieldLabel>练习重点（可选）</FieldLabel>
                       <Textarea value={context().focus} disabled={busy()} placeholder="例如：重点追问项目取舍" onChange={(focus) => context.update((value) => ({ ...value, focus }))} />
-                      <Disclosure title="公司、岗位与 JD（可选）" open={open().target} onToggle={() => toggle("target")}>
+                      <Disclosure tone="app-text" contentClass="mt-2 gap-2" title="公司、岗位与 JD（可选）" open={open().target} onToggle={() => toggle("target")}>
                         <Each of={["company", "role", "round"] as const}>
                           {(key) => (
                             <View class="gap-1">
@@ -377,10 +379,10 @@ export function PracticeDialog(props: { open: boolean; onClose: () => void }) {
                 {(current) => (
                   <>
                     <Text class="text-xs leading-5 text-app-text-muted">{`本次依据：${current().resumeSnapshot.title} · ${new Date(current().createdAt * 1000).toLocaleString()}`}</Text>
-                    <Disclosure title="查看保存的版本" open={open().version} onToggle={() => toggle("version")}>
+                    <Disclosure contentClass="" title="查看保存的版本" open={open().version} onToggle={() => toggle("version")}>
                       <Text class="text-[10px] text-app-text-muted">{current().resumeVersionId}</Text>
                     </Disclosure>
-                    {current().target ? <Text class="border-l-2 border-app-border pl-2 text-xs leading-5 text-app-text">{plainText(current().target!.text)}</Text> : null}
+                    {current().target ? <View class="border-l-2 border-app-border pl-2"><Text class="text-xs leading-5 text-app-text">{plainText(current().target!.text)}</Text></View> : null}
                     <View class="gap-1">
                       <Each of={current().points}>{(point) => <Text class="text-xs text-app-text">{`${current().coveredPoints.includes(point()) ? "✓ 已讲清" : "○ 待验证"} · ${point()}`}</Text>}</Each>
                     </View>
@@ -399,7 +401,7 @@ export function PracticeDialog(props: { open: boolean; onClose: () => void }) {
                 )}
               </If>
               <If when={configured()}>
-                <Disclosure title="AI 设置" open={open().ai} onToggle={() => toggle("ai")}>
+                <Disclosure contentClass="mt-2 gap-1" title="AI 设置" open={open().ai} onToggle={() => toggle("ai")}>
                   <Text class="text-xs text-app-text-muted">{useSettingsStore().aiModel}</Text>
                   <TextAction onPress={openAiSettings}>切换模型</TextAction>
                 </Disclosure>
@@ -426,8 +428,8 @@ export function PracticeDialog(props: { open: boolean; onClose: () => void }) {
                       </Text>
                       <Text class="text-xs leading-6 text-app-text">{round().evaluation.suggestion}</Text>
                       <If when={round().evaluation.evidenceQuotes.length > 0}>
-                        <Disclosure title="回答依据" open={evidence() === round().id} onToggle={() => evidence.set(evidence() === round().id ? null : round().id)}>
-                          <Each of={round().evaluation.evidenceQuotes}>{(quote) => <Text class="border-l-2 border-app-border pl-2 text-xs leading-6 text-app-text">{quote()}</Text>}</Each>
+                        <Disclosure titleClass="leading-6" contentClass="gap-1" title="回答依据" open={evidence() === round().id} onToggle={() => evidence.set(evidence() === round().id ? null : round().id)}>
+                          <Each of={round().evaluation.evidenceQuotes}>{(quote) => <View class="border-l-2 border-app-border pl-2"><Text class="text-xs leading-6 text-app-text">{quote()}</Text></View>}</Each>
                         </Disclosure>
                       </If>
                     </View>
@@ -494,7 +496,7 @@ export function PracticeDialog(props: { open: boolean; onClose: () => void }) {
                               <View class="gap-1 self-stretch">
                                 <Text class="text-xs font-medium text-app-text">{`待写入页面：${page().title}`}</Text>
                                 <Text class="text-xs text-app-text-muted">{page().path}</Text>
-                                <Text class="rounded bg-app-field p-3 text-xs leading-6 text-app-text">{page().body}</Text>
+                                <View class="rounded bg-app-field p-3"><Text class="text-xs leading-6 text-app-text">{page().body}</Text></View>
                               </View>
                             )}
                           </Each>

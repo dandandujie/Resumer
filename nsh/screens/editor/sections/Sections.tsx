@@ -1,4 +1,4 @@
-import { cleanup, Image, Picker, signal, Text, View, type ViewRef } from "nsh";
+import { cleanup, Image, type JSX, Picker, signal, Text, View, type ViewRef } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import { t } from "nsh/i18n";
 import * as api from "../../../lib/api";
@@ -21,7 +21,6 @@ import type {
   WorkExperienceItem,
 } from "../../../types/resume";
 import { Button, Segments, TextAction } from "../../../ui/Button";
-import { Disclosure } from "../../../ui/Controls";
 import { Input } from "../../../ui/Field";
 import { Icon } from "../../../ui/Icon";
 import { Sortable } from "../../../ui/Sortable";
@@ -32,6 +31,23 @@ import { EditableList, Grip, TagListInput } from "../fields/Lists";
 import { RichTextInput } from "../fields/RichTextInput";
 import { FieldScopeContext } from "../fields/scope";
 import { ItemsSection, moveItem } from "./ItemsSection";
+
+/** 个人信息里的字段分组：带边线的卡片，标题行右侧的箭头指示展开状态。 */
+function FieldGroup(props: { title: string; open: boolean; children?: JSX.Element; onToggle: () => void }) {
+  return (
+    <View class="rounded-lg border border-app-border bg-app-surface">
+      <BaseButton accessibilityLabel={props.title} onPress={props.onToggle} class="flex-row items-center justify-between px-3 py-2 focus:outline-2 focus:outline-app-accent">
+        <Text class="text-xs font-semibold text-app-text-secondary">{props.title}</Text>
+        <View style={{ transform: [{ rotate: props.open ? "180deg" : "0deg" }] }}>
+          <Icon name="chevronDown" size={14} color="app-text-secondary" />
+        </View>
+      </BaseButton>
+      <If when={props.open}>
+        <View class="gap-3 border-t border-app-border p-3">{props.children}</View>
+      </If>
+    </View>
+  );
+}
 
 /** 头像保存为不超过这个边长的 JPEG。 */
 const AVATAR_MAX_SIZE = 200;
@@ -112,7 +128,7 @@ function PersonalInfoSection(props: SectionProps) {
         </View>
       </View>
 
-      <Disclosure title={tf("groupBasic")} open={open().basic} onToggle={toggle("basic")}>
+      <FieldGroup title={tf("groupBasic")} open={open().basic} onToggle={toggle("basic")}>
         <FieldRow>
           {field("fullName")}
           {field("jobTitle")}
@@ -121,8 +137,8 @@ function PersonalInfoSection(props: SectionProps) {
           {field("yearsOfExperience")}
           {select("educationLevel")}
         </FieldRow>
-      </Disclosure>
-      <Disclosure title={tf("groupContact")} open={open().contact} onToggle={toggle("contact")}>
+      </FieldGroup>
+      <FieldGroup title={tf("groupContact")} open={open().contact} onToggle={toggle("contact")}>
         <FieldRow>
           {field("email")}
           {field("phone")}
@@ -132,8 +148,8 @@ function PersonalInfoSection(props: SectionProps) {
           {field("location")}
         </FieldRow>
         {field("website")}
-      </Disclosure>
-      <Disclosure title={tf("customLinks")} open={open().links} onToggle={toggle("links")}>
+      </FieldGroup>
+      <FieldGroup title={tf("customLinks")} open={open().links} onToggle={toggle("links")}>
         {field("github", tf("githubProfile"))}
         {field("linkedin")}
         <Each of={links()} key="index">
@@ -148,8 +164,8 @@ function PersonalInfoSection(props: SectionProps) {
         <TextAction icon="plus" onPress={() => props.onUpdate({ customLinks: [...links(), { label: "", url: "" }] })}>
           {tf("addLink")}
         </TextAction>
-      </Disclosure>
-      <Disclosure title={tf("groupExtra")} open={open().extra} onToggle={toggle("extra")}>
+      </FieldGroup>
+      <FieldGroup title={tf("groupExtra")} open={open().extra} onToggle={toggle("extra")}>
         <FieldRow>
           {field("age")}
           {select("gender")}
@@ -162,7 +178,7 @@ function PersonalInfoSection(props: SectionProps) {
           {field("hometown")}
           {select("maritalStatus")}
         </FieldRow>
-      </Disclosure>
+      </FieldGroup>
     </View>
   );
 }

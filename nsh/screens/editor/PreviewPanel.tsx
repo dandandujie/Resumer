@@ -150,7 +150,7 @@ export function PreviewPanel() {
     <View class="min-w-0 flex-1 bg-app-surface-muted">
       <View class="shrink-0 flex-row flex-wrap items-center justify-between gap-2 border-b border-app-border bg-app-bg px-4 py-2">
         <View class="min-w-0 shrink">
-          <Text class="text-[11px] font-semibold tracking-[2px] text-app-text-muted uppercase">{t("editor.toolbar.preview")}</Text>
+          <Text class="text-[11px] leading-[19.5px] font-semibold tracking-[2px] text-app-text-muted uppercase">{t("editor.toolbar.preview")}</Text>
           <View class="mt-1 min-h-5 flex-row items-center gap-2">
             <If
               when={metrics()}

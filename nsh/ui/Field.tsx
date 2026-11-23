@@ -5,7 +5,7 @@ import { type ColorToken, Icon, type IconName } from "./Icon";
 
 const FIELD = "rounded-md border border-app-border bg-app-field px-3 text-xs text-app-text placeholder:text-app-text-muted focus:outline-2 focus:outline-offset-1 focus:outline-app-accent disabled:opacity-50";
 
-/** 单行输入框。 */
+/** 单行输入框：默认 36 高，class 里给 h-* 可改。 */
 export function Input(props: {
   value: string;
   placeholder?: string;
@@ -17,6 +17,10 @@ export function Input(props: {
   secret?: boolean;
   /** 出现时选中全部文字（就地重命名：直接键入即替换）。 */
   selectAll?: boolean;
+  /** 不画边线、不留左右内边距：外框由所在的行给出（浮层顶部的搜索行）。 */
+  plain?: boolean;
+  /** 右端留出一个图标按钮的位置（调用方把按钮叠放在那里）。 */
+  trailingSpace?: boolean;
   class?: string;
   testID?: string;
   onChange: (value: string) => void;
@@ -25,7 +29,7 @@ export function Input(props: {
   onKeyPress?: (key: string) => void;
 }) {
   return (
-    <View class={cn("justify-center", props.class)}>
+    <View class={cn("h-9 justify-center", props.class)}>
       <BaseInput
         ref={(input: InputRef) => props.selectAll && input.setSelection(0, props.value.length)}
         testID={props.testID}
@@ -39,7 +43,7 @@ export function Input(props: {
         onSubmit={props.onSubmit}
         onBlur={props.onBlur}
         onKeyPress={({ key }) => props.onKeyPress?.(key)}
-        class={cn(FIELD, "h-8 w-full", props.icon ? "pl-8" : "")}
+        class={cn(FIELD, "h-full w-full", props.icon ? "pl-8" : "", props.plain ? "border-0 px-0" : "", props.trailingSpace ? "pr-10" : "")}
       />
       {props.icon ? (
         <View class="pointer-events-none absolute left-2.5">
@@ -96,14 +100,13 @@ function Option(props: { item: SelectEntry }) {
 
 const DEFAULT_TONE: ColorToken = "app-text-secondary";
 
-/** 应用内唯一的下拉选择器：8px 圆角触发器，12px 圆角弹层，34px 选项行高。 */
+/** 应用内唯一的下拉选择器：8px 圆角、带边线的触发器（36 高，sm 为 32），12px 圆角弹层，34px 选项行高。 */
 export function Select<T extends string>(props: {
   value: T;
   options: { value: T; label: string; disabled?: boolean }[];
   label: string;
   disabled?: boolean;
-  /** 触发器透明无边框（列表头里的排序等次要选择）。 */
-  quiet?: boolean;
+  size?: "default" | "sm";
   /** 当前值的文字颜色（状态类选择用语义色区分）。 */
   tone?: ColorToken;
   /** 触发器里文字前的图标。 */
@@ -125,14 +128,14 @@ export function Select<T extends string>(props: {
       margin={12}
       onChange={({ value }) => value !== null && props.onChange(value as T)}
       class={props.class}
-      popupClass="max-w-[360px] rounded-xl border border-app-border bg-app-surface p-[5px] shadow-lg"
+      popupClass="max-w-[360px] rounded-xl border border-app-border bg-app-surface p-[5px] shadow-[0_8px_28px_#00000014]"
       itemClass="group rounded-[7px] focus:bg-app-hover selected:bg-app-accent-soft disabled:opacity-40"
       renderItem={(item) => <Option item={item} />}
       trigger={
         <View
           class={cn(
-            "min-h-8 min-w-0 flex-row items-center gap-2.5 rounded-(--radius-control) border px-[11px] py-[7px] transition-colors duration-[140ms] hover:border-app-text-muted hover:bg-app-hover focus:outline-2 focus:outline-offset-1 focus:outline-app-accent",
-            props.quiet ? "border-transparent" : "border-app-border bg-app-control",
+            "min-w-0 flex-row items-center gap-2.5 rounded-(--radius-control) border border-app-border bg-app-control px-[11px] transition-colors duration-[140ms] hover:border-app-text-muted hover:bg-app-hover focus:outline-2 focus:outline-offset-1 focus:outline-app-accent",
+            props.size === "sm" ? "h-8" : "h-9",
             props.disabled ? "opacity-45" : "",
           )}
         >
@@ -157,7 +160,7 @@ export function DateField(props: { value: string; label: string; time?: boolean;
       margin={12}
       onChange={({ value }) => props.onChange(typeof value === "string" ? value.slice(0, props.time ? 16 : 10) : "")}
       class={cn("flex-row items-center gap-1", props.class)}
-      popupClass="rounded-xl border border-app-border bg-app-surface p-3 shadow-lg"
+      popupClass="rounded-(--radius-control) border border-app-border bg-popover p-3 shadow-[0_8px_24px_#0000001a]"
       contentClass="gap-3"
       headerClass="mb-2 flex-row items-center justify-between text-xs font-medium text-app-text"
       rowClass="flex-row"
@@ -166,7 +169,7 @@ export function DateField(props: { value: string; label: string; time?: boolean;
       timeLabel={<Text class="text-xs text-app-text-muted">时间</Text>}
       timeFieldClass="flex-row rounded-md border border-app-border bg-app-field px-2 py-1 text-xs text-app-text"
       trigger={
-        <View class={cn(FIELD, "h-8 min-w-0 flex-1 flex-row items-center justify-between gap-2")}>
+        <View class={cn(FIELD, "h-9 min-w-0 flex-1 flex-row items-center justify-between gap-2")}>
           <Text class={`text-xs ${props.value ? "text-app-text" : "text-app-text-muted"}`}>{props.value ? props.value.replace("T", " ") : props.time ? "年/月/日 --:--" : "年/月/日"}</Text>
           <Icon name="calendarDays" size={14} color="app-text-muted" />
         </View>

@@ -18,6 +18,7 @@ import { Icon, type IconName } from "../../ui/Icon";
 import { Dialog, Menu } from "../../ui/Overlay";
 import { Sortable } from "../../ui/Sortable";
 import { toast } from "../../ui/Toast";
+import { proseClasses } from "../ai/Markdown";
 import { KnowledgeProposalCard } from "../ai/ProposalCards";
 import { WorkspaceAssistant } from "../ai/WorkspaceAssistant";
 import { KnowledgeGraph } from "../insights/KnowledgeGraph";
@@ -34,6 +35,8 @@ const SEARCH_DELAY_MS = 220;
 const SEARCH_LIMIT = 40;
 const MENTION_LIMIT = 30;
 const QUICK_LIMIT = 30;
+/** 阅读正文的排版：与 AI 回复同一套，行距更松。 */
+const WIKI_PROSE = proseClasses("leading-[1.85]");
 const tk = (key: string, values?: Record<string, unknown>) => t(`knowledge.${key}`, values);
 const errorMessage = (cause: unknown) => String((cause as Error)?.message || cause);
 const fail = (cause: unknown) => void toast.error(errorMessage(cause));
@@ -642,20 +645,7 @@ export function Wiki(props: { onAddSource?: () => void; onChange?: () => void })
                               markdown={section().text}
                               selectable
                               onLinkPress={({ url }) => followLink(url)}
-                              classes={{
-                                root: "gap-4 text-sm leading-[1.85] text-app-text",
-                                heading: "font-semibold text-app-text",
-                                heading1: "mt-6 text-2xl",
-                                heading2: "mt-6 text-[19px]",
-                                heading3: "mt-5 text-base",
-                                link: "text-app-accent underline",
-                                code: "rounded bg-app-hover px-1 font-mono text-xs",
-                                codeBlock: "rounded-lg border border-app-border bg-app-surface-muted p-3 font-mono text-xs",
-                                blockquote: "border-l-2 border-app-border pl-3.5 text-app-text-muted",
-                                table: "rounded-lg border border-app-border",
-                                tableCell: "border-app-border px-2 py-1 text-xs",
-                                tableHeaderCell: "border-app-border bg-app-surface-muted px-2 py-1 text-xs font-semibold",
-                              }}
+                              classes={WIKI_PROSE}
                             />
                           </View>
                         )}
@@ -919,7 +909,7 @@ export function Wiki(props: { onAddSource?: () => void; onChange?: () => void })
       >
         <Scroll class="min-h-0 shrink">
           <View class="gap-2">
-            <Each of={lintIssues() ?? []}>{(issue) => <Text class="rounded-md bg-app-surface-muted p-2 text-xs leading-6 text-app-text">{issue()}</Text>}</Each>
+            <Each of={lintIssues() ?? []}>{(issue) => <View class="rounded-md bg-app-surface-muted p-2"><Text class="text-xs leading-6 text-app-text">{issue()}</Text></View>}</Each>
           </View>
         </Scroll>
       </Dialog>

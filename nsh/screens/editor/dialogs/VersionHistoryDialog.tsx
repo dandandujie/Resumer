@@ -191,7 +191,7 @@ export function VersionHistoryDialog(props: { open: boolean; resumeId: string; o
 
   return (
     <>
-      <Dialog open={props.open} flush width={1200} height={850} icon="history" title={tv("title")} description={tv("description")} closeLabel={tv("done")} onClose={() => !busy() && props.onClose()}>
+      <Dialog open={props.open} flush width={1200} height={850} headerClass="bg-app-surface py-4" icon="history" title={tv("title")} description={tv("description")} closeLabel={tv("done")} onClose={() => !busy() && props.onClose()}>
         <View class="shrink-0 flex-row flex-wrap items-center gap-2 border-b border-app-border px-4 py-3">
           <Button
             testID="version-create"
@@ -256,7 +256,7 @@ export function VersionHistoryDialog(props: { open: boolean; resumeId: string; o
                   </View>
                 }
               >
-                <If when={visible().length > 0} else={<Text class="p-4 text-xs leading-6 text-app-text-muted">{versions().length ? tv("noResults") : tv("empty")}</Text>}>
+                <If when={visible().length > 0} else={<View class="p-4"><Text class="text-xs leading-6 text-app-text-muted">{versions().length ? tv("noResults") : tv("empty")}</Text></View>}>
                   <View class="gap-1">
                     <Each of={visible()} key={(version) => version.id}>
                       {(version) => (
@@ -334,7 +334,7 @@ export function VersionHistoryDialog(props: { open: boolean; resumeId: string; o
               <Scroll class="min-h-0 flex-1 bg-app-surface-muted">
                 <View testID="version-comparison" class="gap-3 p-4">
                   <If when={changes()} else={<Text class="text-sm leading-6 text-app-text">{tv("originalCompare")}</Text>}>
-                    <If when={changes()!.length > 0} else={<Text class="p-5 text-sm text-app-text">{tv("noChanges")}</Text>}>
+                    <If when={changes()!.length > 0} else={<View class="p-5"><Text class="text-sm text-app-text">{tv("noChanges")}</Text></View>}>
                       <Text class="text-xs text-app-text-muted">{tv("compareHint")}</Text>
                       <Each of={changes()!} key={(change) => change.key}>
                         {(change) => (
@@ -345,7 +345,7 @@ export function VersionHistoryDialog(props: { open: boolean; resumeId: string; o
                             </View>
                             <If
                               when={!["theme", "format"].includes(change().kind)}
-                              else={<Text class="p-3 text-sm text-app-text-muted">{tv(`changeHint.${change().kind}`)}</Text>}
+                              else={<View class="p-3"><Text class="text-sm text-app-text-muted">{tv(`changeHint.${change().kind}`)}</Text></View>}
                             >
                               <View class="flex-row">
                                 <Each of={["before", "after"] as const}>
@@ -369,10 +369,10 @@ export function VersionHistoryDialog(props: { open: boolean; resumeId: string; o
               </Scroll>
             </If>
             <If when={!detailLoading() && !detailError() && !(view() === "compare" && selected())}>
-              <If when={preview()} else={<Text class="flex-1 p-5 text-sm text-app-text">{tv("selectVersion")}</Text>}>
+              <If when={preview()} else={<View class="flex-1 p-5"><Text class="text-sm text-app-text">{tv("selectVersion")}</Text></View>}>
                 <If
                   when={preview()!.template !== ORIGINAL_TEMPLATE}
-                  else={<Text class="flex-1 p-5 text-sm leading-6 text-app-text-muted">{tv("originalCompare")}</Text>}
+                  else={<View class="flex-1 p-5"><Text class="text-sm leading-6 text-app-text-muted">{tv("originalCompare")}</Text></View>}
                 >
                   <Each of={[`${selected() ?? "current"}:${preview()!.updatedAt}`]}>
                     {() => <WebView testID="version-preview" class="min-h-0 flex-1" html={previewHtml(preview()!, token("app-surface-muted"))} />}

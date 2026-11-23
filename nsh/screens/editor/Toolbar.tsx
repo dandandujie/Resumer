@@ -1,4 +1,4 @@
-import { signal, Text, View } from "nsh";
+import { signal, Text, View, windowSize } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import { titleBar } from "nsh/desktop";
 import { t } from "nsh/i18n";
@@ -18,6 +18,8 @@ import { toast } from "../../ui/Toast";
 
 type Modal = Parameters<ReturnType<typeof useUIStore.getState>["openModal"]>[0];
 const tt = (key: string) => t(`editor.toolbar.${key}`);
+/** 窗口宽度达到它时，“更多”菜单不再分组。 */
+const WIDE_WINDOW = 1280;
 
 /** 把撤销/重做栈里取出的快照应用到当前简历。 */
 export function applyHistory(direction: "undo" | "redo") {
@@ -39,9 +41,12 @@ export async function saveDraft() {
   }
 }
 
-function ToolbarButton(props: { icon: IconName; label: string; primary?: boolean; disabled?: boolean; trailingIcon?: IconName; onPress?: () => void }) {
+// 各类工具按钮的左右留白与图标间距（原界面里由按钮尺寸与 has-[>svg] 变体共同决定）。
+const TOOL_SPACING = { action: "gap-2 px-2.5", history: "gap-2 px-2", menu: "gap-1 px-2.5", settings: "gap-3 px-2" };
+
+function ToolbarButton(props: { icon: IconName; label: string; kind?: keyof typeof TOOL_SPACING; primary?: boolean; disabled?: boolean; trailingIcon?: IconName; onPress?: () => void }) {
   return (
-    <Button variant={props.primary ? "primary" : "ghost"} size="sm" icon={props.icon} trailingIcon={props.trailingIcon} disabled={props.disabled} class="gap-1 px-2" onPress={props.onPress}>
+    <Button variant={props.primary ? "primary" : "ghost"} size="sm" icon={props.icon} trailingIcon={props.trailingIcon} disabled={props.disabled} class={TOOL_SPACING[props.kind ?? "action"]} onPress={props.onPress}>
       {props.label}
     </Button>
   );
@@ -131,8 +136,8 @@ export function Toolbar() {
           <ToolbarButton icon="history" label={tt("history")} onPress={() => useUIStore.getState().openModal("version-history")} />
         </View>
 
-        <ToolbarButton icon="undo2" label={tt("undo")} disabled={editor().undoStack.length === 0} onPress={() => applyHistory("undo")} />
-        <ToolbarButton icon="redo2" label={tt("redo")} disabled={editor().redoStack.length === 0} onPress={() => applyHistory("redo")} />
+        <ToolbarButton kind="history" icon="undo2" label={tt("undo")} disabled={editor().undoStack.length === 0} onPress={() => applyHistory("undo")} />
+        <ToolbarButton kind="history" icon="redo2" label={tt("redo")} disabled={editor().redoStack.length === 0} onPress={() => applyHistory("redo")} />
         <View class="mx-1 h-5 w-px bg-app-border" />
         <ToolbarButton icon="fileSearch" label={tt("jdAnalysis")} onPress={open("jd-analysis")} />
         <Menu
@@ -141,17 +146,17 @@ export function Toolbar() {
             { label: tt("translate"), icon: "languages", onSelect: open("translate") },
             { label: tt("coverLetter"), icon: "penLine", onSelect: open("cover-letter") },
           ]}
-          trigger={<ToolbarButton icon="sparkles" label="检查与完善" trailingIcon="chevronDown" />}
+          trigger={<ToolbarButton kind="menu" icon="sparkles" label="检查与完善" trailingIcon="chevronDown" />}
         />
         <Menu
           items={[
             { label: tt("journal"), icon: "bookOpenCheck", onSelect: open("journal") },
             { label: tt("interview"), icon: "messagesSquare", onSelect: open("interview") },
-            { label: tt("duplicate"), icon: "copy", separated: true, onSelect: () => void duplicate() },
+            { label: tt("duplicate"), icon: "copy", separated: windowSize().width < WIDE_WINDOW, onSelect: () => void duplicate() },
           ]}
-          trigger={<ToolbarButton icon="ellipsis" label={tt("more")} />}
+          trigger={<ToolbarButton kind="menu" icon="ellipsis" label={tt("more")} />}
         />
-        <ToolbarButton icon="settings" label={tt("settings")} onPress={() => useUIStore.getState().openModal("settings")} />
+        <ToolbarButton kind="settings" icon="settings" label={tt("settings")} onPress={() => useUIStore.getState().openModal("settings")} />
       </View>
     </View>
   );

@@ -147,7 +147,7 @@ export function CoverLetterDialog(props: { open: boolean; resumeId: string; onCl
                   jobDescription.set(application.jd);
                 }}
               />
-              <Disclosure title="公司与岗位（可选）" open={targetOpen() || !!company() || !!role()} onToggle={() => targetOpen.update((open) => !open)}>
+              <Disclosure contentClass="" title="公司与岗位（可选）" open={targetOpen() || !!company() || !!role()} onToggle={() => targetOpen.update((open) => !open)}>
                 <View class="grid grid-cols-2 gap-2">
                   <View class="gap-1">
                     <Text class="text-xs text-app-text-muted">{tc("company")}</Text>

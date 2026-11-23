@@ -1,4 +1,4 @@
-import { cleanup, Scroll, signal, Text, View } from "nsh";
+import { cleanup, Scroll, signal, Text, View, windowSize } from "nsh";
 import * as api from "../../lib/api";
 import { stripFrontmatter } from "../../lib/knowledge-page";
 import { useSettingsStore } from "../../stores/settings-store";
@@ -26,7 +26,7 @@ function PageChange(props: { page: api.WikiPlannedPage }) {
       <If when={open()}>
         <View class="gap-3 border-t border-app-border p-3">
           <If when={props.page.before}>
-            <Disclosure title="查看修改前内容" open={beforeOpen()} onToggle={() => beforeOpen.update((value) => !value)}>
+            <Disclosure titleClass="text-[11px]" contentClass="mt-2" title="查看修改前内容" open={beforeOpen()} onToggle={() => beforeOpen.update((value) => !value)}>
               <Text class="text-xs leading-6 text-app-text">{stripFrontmatter(props.page.before ?? "")}</Text>
             </Disclosure>
           </If>
@@ -96,6 +96,8 @@ export function KnowledgeDraftDialog(props: { draft: api.KnowledgeDraft; onClose
       open
       flush
       width={896}
+      maxHeight={windowSize().height * 0.9}
+      headerClass="p-5 pr-12"
       title={draft.payload.title || "知识更新建议"}
       description={distill ? "校对提炼内容，再沉淀为可检索知识。完整转写不会默认进入知识索引。" : "原件保持不变；确认后一起更新页面、索引和双链。来源或页面变化时会阻止覆盖。"}
       closeLabel="稍后处理"
@@ -109,9 +111,11 @@ export function KnowledgeDraftDialog(props: { draft: api.KnowledgeDraft; onClose
             </Text>
           </If>
           <If when={coverage?.skipped?.length}>
-            <Text class="rounded-md bg-app-surface-muted p-3 text-xs leading-6 text-app-text">
-              {`${coverage?.skipped?.length} 份素材暂未编译：${(coverage?.skipped ?? []).map((s) => s.filename).join("、")}。请先转写/提炼或完成 OCR。`}
-            </Text>
+            <View class="rounded-md bg-app-surface-muted p-3">
+              <Text class="text-xs leading-6 text-app-text">
+                {`${coverage?.skipped?.length} 份素材暂未编译：${(coverage?.skipped ?? []).map((s) => s.filename).join("、")}。请先转写/提炼或完成 OCR。`}
+              </Text>
+            </View>
           </If>
           <If
             when={distill}
@@ -121,7 +125,7 @@ export function KnowledgeDraftDialog(props: { draft: api.KnowledgeDraft; onClose
                   {(page) => <PageChange page={page()} />}
                 </Each>
                 <If when={!draft.payload.pages?.length}>
-                  <Text class="rounded-md bg-app-surface-muted p-4 text-xs text-app-text">本次没有需要改写的页面。可以查看维护发现和建议补充的问题。</Text>
+                  <View class="rounded-md bg-app-surface-muted p-4"><Text class="text-xs text-app-text">本次没有需要改写的页面。可以查看维护发现和建议补充的问题。</Text></View>
                 </If>
               </View>
             }
@@ -131,8 +135,8 @@ export function KnowledgeDraftDialog(props: { draft: api.KnowledgeDraft; onClose
               <Textarea label="AI提炼内容" class="min-h-[360px] leading-6" value={text()} disabled={busy() || !!saved()} onChange={text.set} />
             </View>
             <If when={draft.payload.evidence?.length}>
-              <Disclosure title={`核对来源证据 · ${draft.payload.evidence?.length}`} open={evidenceOpen()} onToggle={() => evidenceOpen.update((value) => !value)}>
-                <Each of={draft.payload.evidence ?? []}>{(item) => <Text class="border-l-2 border-app-border pl-3 text-xs leading-6 text-app-text-muted">{item().quote}</Text>}</Each>
+              <Disclosure class="rounded-md border border-app-border p-3" tone="app-text" titleClass="font-medium" contentClass="mt-3 gap-2" title={`核对来源证据 · ${draft.payload.evidence?.length}`} open={evidenceOpen()} onToggle={() => evidenceOpen.update((value) => !value)}>
+                <Each of={draft.payload.evidence ?? []}>{(item) => <View class="border-l-2 border-app-border pl-3"><Text class="text-xs leading-6 text-app-text-muted">{item().quote}</Text></View>}</Each>
               </Disclosure>
             </If>
             <If when={configured() && props.onNext}>
@@ -156,7 +160,7 @@ export function KnowledgeDraftDialog(props: { draft: api.KnowledgeDraft; onClose
             )}
           </Each>
           <If when={draft.payload.structural?.issues?.length}>
-            <Disclosure title={`结构检查 · ${draft.payload.structural?.issues?.length}`} open={structuralOpen()} onToggle={() => structuralOpen.update((value) => !value)}>
+            <Disclosure tone="app-text" contentClass="mt-2 gap-1" title={`结构检查 · ${draft.payload.structural?.issues?.length}`} open={structuralOpen()} onToggle={() => structuralOpen.update((value) => !value)}>
               <Each of={draft.payload.structural?.issues ?? []}>{(line) => <Text class="text-xs leading-6 text-app-text-muted">{`• ${line()}`}</Text>}</Each>
             </Disclosure>
           </If>

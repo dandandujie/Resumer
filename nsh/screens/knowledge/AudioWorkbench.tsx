@@ -123,7 +123,7 @@ export function AudioWorkbench(props: { asset: api.LibraryAsset; onClose: () => 
               <Textarea label="资料录音转写稿" class="min-h-[300px] leading-6" value={text()} disabled={busy() || !state()} placeholder="可以转写录音，也可粘贴已有文字稿。人名、数字和专业词请先核对。" onChange={setText} />
             </View>
             <If when={state()?.distillation}>
-              <Disclosure title={state()?.status === "ready" ? "已沉淀的知识" : "上次提炼（转写已变化，需要重新提炼）"} open={distillationOpen()} onToggle={() => distillationOpen.update((value) => !value)}>
+              <Disclosure class="rounded-md bg-app-surface-muted p-3" tone="app-text" titleClass="font-medium" title={state()?.status === "ready" ? "已沉淀的知识" : "上次提炼（转写已变化，需要重新提炼）"} open={distillationOpen()} onToggle={() => distillationOpen.update((value) => !value)}>
                 <Text class="text-xs leading-6 text-app-text">{state()?.distillation ?? ""}</Text>
               </Disclosure>
             </If>

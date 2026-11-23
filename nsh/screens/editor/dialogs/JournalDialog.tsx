@@ -1,4 +1,4 @@
-import { effect, Scroll, signal, Text, View } from "nsh";
+import { effect, Scroll, signal, Text, View, windowSize } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import { t } from "nsh/i18n";
 import { type Application, useJournalStore } from "../../../stores/journal-store";
@@ -54,7 +54,7 @@ export function JournalDialog(props: { open: boolean; resumeId: string; onClose:
   const resumeTitle = () => useResumeStore().currentResume?.title;
 
   return (
-    <Dialog open={props.open} flush width={960} height={760} title={resumeTitle() ? `${tj("title")} · ${resumeTitle()}` : tj("title")} closeLabel={t("common.cancel")} onClose={props.onClose}>
+    <Dialog open={props.open} flush width={960} height={Math.min(760, windowSize().height - 64)} title={tj("title")} titleNote={resumeTitle()} closeLabel={t("common.cancel")} onClose={props.onClose}>
       <View class="min-h-0 flex-1 flex-row">
         <View class="w-60 shrink-0 border-r border-app-border">
           <View class="flex-row gap-1 p-2">
@@ -70,7 +70,7 @@ export function JournalDialog(props: { open: boolean; resumeId: string; onClose:
           </View>
           <Scroll class="min-h-0 flex-1 px-2 pb-2">
             <If when={view() === "apps"}>
-              <If when={apps().length > 0} else={<Text class="px-2 py-6 text-center text-xs text-app-text-muted">{tj("threadEmpty")}</Text>}>
+              <If when={apps().length > 0} else={<View class="px-2 py-6"><Text class="text-center text-xs text-app-text-muted">{tj("threadEmpty")}</Text></View>}>
                 <View class="gap-1">
                   <Each of={apps()} key={(app) => app.id}>
                     {(app) => (
@@ -93,7 +93,7 @@ export function JournalDialog(props: { open: boolean; resumeId: string; onClose:
               </If>
             </If>
             <If when={view() === "mocks"}>
-              <If when={mocks().length > 0} else={<Text class="px-2 py-6 text-center text-xs text-app-text-muted">{tj("mockEmpty")}</Text>}>
+              <If when={mocks().length > 0} else={<View class="px-2 py-6"><Text class="text-center text-xs text-app-text-muted">{tj("mockEmpty")}</Text></View>}>
                 <View class="gap-1.5 pt-1">
                   <Each of={mocks()} key={(mock) => mock.id}>
                     {(mock) => <MockItem mock={mock()} onRemove={() => void journal.removeMock(mock().id)} />}
@@ -113,7 +113,7 @@ export function JournalDialog(props: { open: boolean; resumeId: string; onClose:
         <Scroll class="min-h-0 min-w-0 flex-1">
           <View class="min-h-full p-5">
             <If when={view() === "mocks"}>
-              <Text class="m-auto px-6 text-center text-sm text-app-text-muted">{tj("mocksHint")}</Text>
+              <View class="m-auto px-6"><Text class="text-center text-sm text-app-text-muted">{tj("mocksHint")}</Text></View>
             </If>
             <If when={view() === "apps"}>
               <If

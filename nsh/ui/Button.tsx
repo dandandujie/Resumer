@@ -12,17 +12,18 @@ const VARIANTS: Record<ButtonVariant, { box: string; text: ColorToken }> = {
   outline: { box: "border border-app-border bg-app-control hover:border-app-text-muted/40 hover:bg-app-hover/40 active:bg-app-hover", text: "app-text-secondary" },
   primary: { box: "border border-transparent bg-app-text hover:bg-app-text-secondary active:bg-app-text", text: "app-surface" },
   secondary: { box: "border border-transparent bg-app-selection hover:bg-app-hover active:bg-app-hover", text: "app-text" },
-  ghost: { box: "border border-transparent hover:bg-app-hover active:bg-app-hover", text: "app-text-secondary" },
+  ghost: { box: "hover:bg-app-hover active:bg-app-hover", text: "app-text-secondary" },
   selected: { box: "border border-transparent bg-app-accent-soft active:bg-app-hover", text: "app-text" },
-  destructive: { box: "border border-transparent bg-destructive hover:bg-destructive/90 active:bg-destructive/80", text: "app-inverse" },
+  destructive: { box: "bg-destructive hover:bg-destructive/90 active:bg-destructive/80", text: "app-inverse" },
 };
 
-const SIZES: Record<ButtonSize, { box: string; icon: number }> = {
-  default: { box: "h-9 gap-2 px-4", icon: 16 },
-  sm: { box: "h-8 gap-1.5 px-3", icon: 16 },
-  xs: { box: "h-6 gap-1 px-2", icon: 12 },
-  "icon-sm": { box: "size-8", icon: 16 },
-  "icon-xs": { box: "size-6", icon: 12 },
+// pad 为纯文字时的左右留白，iconPad 为带图标时的（图标自带视觉留白，收窄一档）。
+const SIZES: Record<ButtonSize, { box: string; pad: string; iconPad: string; icon: number }> = {
+  default: { box: "h-9 gap-2", pad: "px-4", iconPad: "px-3", icon: 16 },
+  sm: { box: "h-8 gap-1.5", pad: "px-3", iconPad: "px-2.5", icon: 16 },
+  xs: { box: "h-6 gap-1", pad: "px-2", iconPad: "px-1.5", icon: 12 },
+  "icon-sm": { box: "size-8", pad: "", iconPad: "", icon: 16 },
+  "icon-xs": { box: "size-6", pad: "", iconPad: "", icon: 12 },
 };
 
 export const tooltip = (label: string | undefined) =>
@@ -60,6 +61,7 @@ export function Button(props: {
         "shrink-0 flex-row items-center justify-center rounded-(--radius-control) transition-colors duration-[120ms] focus:outline-2 focus:outline-offset-[3px] focus:outline-app-accent disabled:opacity-[0.42]",
         variant().box,
         size().box,
+        props.icon || props.trailingIcon ? size().iconPad : size().pad,
         props.class,
       )}
     >
@@ -86,10 +88,12 @@ export function Segments<T extends string>(props: {
   label: string;
   value: T;
   options: { value: T; label?: string; icon?: IconName; title?: string }[];
+  /** 占满所在行，各项等宽。 */
+  fill?: boolean;
   onChange: (value: T) => void;
 }): JSX.Element {
   return (
-    <View accessibilityLabel={props.label} class="flex-row items-center gap-0.5 self-start rounded-(--radius-control) bg-app-text/6 p-[3px]">
+    <View accessibilityLabel={props.label} class={cn("flex-row items-center gap-0.5 rounded-(--radius-control) bg-app-text/6 p-[3px]", props.fill ? "min-w-0 flex-1" : "self-start")}>
       <Each of={props.options} key={(option) => option.value}>
         {(option) => (
           <BaseButton
@@ -97,7 +101,10 @@ export function Segments<T extends string>(props: {
             accessibilityLabel={option().label ?? option().title}
             tooltip={tooltip(option().title)}
             onPress={() => props.onChange(option().value)}
-            class="min-h-[25px] flex-row items-center justify-center gap-[5px] rounded-md px-2.5 py-1 transition-colors duration-[120ms] hover:bg-app-control/35 selected:bg-app-control selected:shadow-xs focus:outline-2 focus:outline-app-accent"
+            class={cn(
+              "min-h-[25px] flex-row items-center justify-center gap-[5px] rounded-md px-2.5 py-1 transition-colors duration-[120ms] hover:bg-app-control/35 selected:bg-app-control selected:shadow-xs focus:outline-2 focus:outline-app-accent",
+              props.fill ? "flex-1" : "",
+            )}
           >
             {option().icon ? <Icon name={option().icon!} size={14} color={props.value === option().value ? "app-text" : "app-text-muted"} /> : null}
             {option().label ? (

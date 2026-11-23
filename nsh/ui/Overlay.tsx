@@ -7,10 +7,15 @@ import { type ColorToken, Icon, type IconName } from "./Icon";
 /** 对话框与窗口上下边缘的最小总留白。 */
 const WINDOW_MARGIN = 40;
 
+/** 分区留白的对话框（导出、翻译等）：内容区上下各 20，底部操作上 12、下 20。配合内容外层的 py-5 使用。 */
+export const SECTIONED_DIALOG = { class: "gap-0 pb-5", footerClass: "pt-3" };
+
 /** 居中对话框：标题、可选说明、内容与底部操作。Esc、遮罩与右上角关闭都会触发 onClose。 */
 export function Dialog(props: {
   open: boolean;
   title: string;
+  /** 标题后的补充说明（所属对象的名称），次要色、常规字重。 */
+  titleNote?: string;
   description?: string;
   /** 内容宽度上限，默认 512（原 sm:max-w-lg）。 */
   width?: number;
@@ -23,32 +28,43 @@ export function Dialog(props: {
   alert?: boolean;
   /** 固定高度（上限仍受窗口约束）。 */
   height?: number;
+  /** 高度上限，默认只受窗口约束。 */
+  maxHeight?: number;
+  /** 外层的留白与间距，覆盖默认值。 */
+  class?: string;
+  /** 标题区的留白与底色，覆盖默认值。 */
+  headerClass?: string;
+  footerClass?: string;
   children?: JSX.Element;
   footer?: JSX.Element;
   onClose: () => void;
 }) {
+  const limit = () => Math.min(props.maxHeight ?? Infinity, windowSize().height - WINDOW_MARGIN);
   return (
     <BaseDialog
       open={props.open}
       animation="fade"
       onOpenChange={({ open }) => !open && props.onClose()}
       backdropClass="bg-black/50"
-      class={cn("m-auto w-full overflow-hidden rounded-xl border border-app-border bg-app-bg shadow-2xl", props.flush ? "" : "gap-4 p-6")}
+      class={cn("m-auto w-full overflow-hidden rounded-xl border border-app-border bg-app-bg shadow-[0_16px_64px_#00000026]", props.flush ? "" : "gap-4 p-6", props.class)}
       style={{
         maxWidth: props.width ?? 512,
-        maxHeight: windowSize().height - WINDOW_MARGIN,
-        height: props.height ? Math.min(props.height, windowSize().height - WINDOW_MARGIN) : undefined,
+        maxHeight: limit(),
+        height: props.height ? Math.min(props.height, limit()) : undefined,
       }}
     >
-      <View class={cn("gap-2 pr-6", props.flush ? "shrink-0 border-b border-app-border bg-app-surface px-5 py-4 pr-12" : "")}>
+      <View class={cn("gap-2 pr-6", props.flush ? "shrink-0 border-b border-app-border px-5 py-3 pr-12" : "", props.headerClass)}>
         <View class="flex-row items-center gap-2">
           {props.icon ? <Icon name={props.icon} size={20} color={props.flush ? "app-text" : "app-accent"} /> : null}
-          <Text class={cn("font-semibold tracking-[-0.3px] text-app-text", props.alert ? "text-lg" : "text-base leading-none")}>{props.title}</Text>
+          <Text class={cn("min-w-0 shrink truncate font-semibold tracking-[-0.3px] text-app-text", props.alert ? "text-lg" : "text-base leading-none")}>
+            {props.title}
+            {props.titleNote ? <Text class="font-normal text-app-text-muted">{`  · ${props.titleNote}`}</Text> : null}
+          </Text>
         </View>
         {props.description ? <Text class={cn("leading-[1.6] text-app-text-muted", props.alert ? "text-sm" : "text-xs")}>{props.description}</Text> : null}
       </View>
       {props.children}
-      {props.footer ? <View class="flex-row justify-end gap-2">{props.footer}</View> : null}
+      {props.footer ? <View class={cn("flex-row justify-end gap-2", props.footerClass)}>{props.footer}</View> : null}
       {props.alert ? null : (
         <BaseButton
           accessibilityLabel={props.closeLabel}
@@ -126,11 +142,11 @@ export function Menu(props: { trigger: JSX.Element; items: MenuAction[]; align?:
       align={props.align ?? "end"}
       offset={4}
       margin={12}
-      popupClass={cn("max-w-[360px] min-w-32 rounded-xl border border-app-border bg-app-surface p-[5px] shadow-lg", props.class)}
+      popupClass={cn("max-w-[360px] min-w-32 rounded-xl border border-app-border bg-app-surface p-[5px] shadow-[0_8px_28px_#00000014]", props.class)}
       popupStartingClass="opacity-0"
       popupEndingClass="opacity-0"
     >
-      {props.hint ? <Text class="px-2 py-1.5 text-[11px] text-app-text-muted">{props.hint}</Text> : null}
+      {props.hint ? <View class="px-2 py-1.5"><Text class="text-[11px] text-app-text-muted">{props.hint}</Text></View> : null}
       <Each of={props.items} key={(item) => item.label}>
         {(item) => (
           <>

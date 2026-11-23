@@ -22,7 +22,6 @@ import {
 } from "../../stores/journal-store";
 import type { Resume } from "../../types/resume";
 import { Button, Segments } from "../../ui/Button";
-import { Disclosure } from "../../ui/Controls";
 import { Input, Select } from "../../ui/Field";
 import { type ColorToken, Icon } from "../../ui/Icon";
 import { confirm, Menu } from "../../ui/Overlay";
@@ -191,7 +190,7 @@ function ApplicationRow(props: { app: Application; resumeTitle?: string; resumeD
         </View>
       </BaseButton>
       <Select
-        quiet
+        size="sm"
         class="w-[105px] shrink-0"
         tone={statusTone(app().status)}
         label={`${app().company} ${tj("fieldStatus")}`}
@@ -306,7 +305,7 @@ export function Insights() {
       else={
         <Scroll class="min-h-0 flex-1">
           <View testID="insights" class="mx-auto w-full max-w-[1120px] gap-6 px-8 pt-[30px] pb-9">
-            <View class="flex-row flex-wrap items-center justify-between gap-3.5">
+            <View class="flex-row flex-wrap items-end justify-between gap-3.5">
               <View>
                 <Text class="text-[26px] leading-[1.3] font-[650] tracking-[-0.7px] text-app-text">{td("journalTitle")}</Text>
                 <View accessibilityLabel={td("funnelTitle")} class="mt-3 flex-row flex-wrap gap-[18px]">
@@ -399,7 +398,7 @@ export function Insights() {
                 </Scroll>
               </If>
               <If when={view() === "list"}>
-                <If when={useJournalStore().loaded} else={<Text class="p-7 text-center text-[13px] text-app-text-muted">{t("common.loading")}</Text>}>
+                <If when={useJournalStore().loaded} else={<View class="p-7"><Text class="text-center text-[13px] text-app-text-muted">{t("common.loading")}</Text></View>}>
                   <If
                     when={applications().length > 0}
                     else={
@@ -452,9 +451,18 @@ export function Insights() {
             </View>
             <View class="gap-4">
               <Agenda items={agenda()} onOpen={(id, roundId) => open(id, roundId ?? null)} />
-              <Disclosure title={`${td("funnelTitle")} · ${td("funnelOfferRate")} ${applications().length ? `${Math.round((aggregate().offerCount / applications().length) * 100)}%` : "—"}`} open={funnelOpen()} onToggle={() => funnelOpen.update((value) => !value)}>
-                <Funnel aggregate={aggregate()} />
-              </Disclosure>
+              <View class="border-t border-app-border">
+                <BaseButton accessibilityLabel={td("funnelTitle")} onPress={() => funnelOpen.update((value) => !value)} class="flex-row items-center gap-4 py-3.5 focus:outline-2 focus:outline-app-accent">
+                  <Text class="text-xs font-medium text-app-text-secondary">{td("funnelTitle")}</Text>
+                  <Text class="mr-auto text-xs text-app-text-muted">{`${td("funnelOfferRate")} ${applications().length ? `${Math.round((aggregate().offerCount / applications().length) * 100)}%` : "—"}`}</Text>
+                  <Text class="text-xs text-app-text-muted">{funnelOpen() ? "−" : "+"}</Text>
+                </BaseButton>
+                <If when={funnelOpen()}>
+                  <View class="pt-2.5 pb-5">
+                    <Funnel aggregate={aggregate()} />
+                  </View>
+                </If>
+              </View>
             </View>
           </View>
         </Scroll>

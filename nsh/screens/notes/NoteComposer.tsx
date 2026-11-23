@@ -122,6 +122,7 @@ export function NoteComposer(props: {
           </View>
           <Disclosure
             class="mt-3"
+            contentClass="mt-3 gap-3"
             title={`记录选项${experienceContext ? ` · ${experienceContext}` : draft().context ? ` · ${draft().context}` : ""}${dated() ? ` · ${draft().occurredOn}` : ""} · ${configured() && auto() ? "AI 顺手整理" : "仅本机记录"}`}
             open={optionsOpen()}
             onToggle={() => optionsOpen.update((value) => !value)}

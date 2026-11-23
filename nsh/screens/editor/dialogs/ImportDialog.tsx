@@ -5,7 +5,7 @@ import * as api from "../../../lib/api";
 import { normalizeResumeDates } from "../../../lib/resume-date";
 import { navigate } from "../../../lib/router";
 import { useResumeStore } from "../../../stores/resume-store";
-import { Button, Segments } from "../../../ui/Button";
+import { Button } from "../../../ui/Button";
 import { Icon } from "../../../ui/Icon";
 import { Dialog } from "../../../ui/Overlay";
 
@@ -118,15 +118,19 @@ export function ImportDialog(props: { open: boolean; targetResumeId?: string; on
     >
       <View class="gap-4 py-3">
         <If when={props.targetResumeId}>
-          <Segments
-            label={ti("title")}
-            value={mode()}
-            options={[
-              { value: "new", label: ti("newResume") },
-              { value: "replace", label: ti("replaceCurrent") },
-            ]}
-            onChange={mode.set}
-          />
+          <View accessibilityLabel={ti("title")} class="grid grid-cols-2 gap-2 rounded-lg bg-app-surface-muted p-1">
+            <Each of={["new", "replace"] as const}>
+              {(value) => (
+                <BaseButton
+                  selected={mode() === value()}
+                  onPress={() => mode.set(value())}
+                  class="items-center rounded-md px-3 py-2 selected:bg-app-surface selected:shadow-sm focus:outline-2 focus:outline-app-accent"
+                >
+                  <Text class={`text-sm ${mode() === value() ? "font-medium text-app-text" : "text-app-text-muted"}`}>{ti(value() === "new" ? "newResume" : "replaceCurrent")}</Text>
+                </BaseButton>
+              )}
+            </Each>
+          </View>
         </If>
         <BaseButton
           testID="import-choose"

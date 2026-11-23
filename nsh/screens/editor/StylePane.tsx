@@ -24,7 +24,7 @@ import { type CustomThemePreset, useThemePresetsStore } from "../../stores/theme
 import type { ResolvedTheme, ThemeConfig } from "../../types/resume";
 import { Button } from "../../ui/Button";
 import { ColorButton } from "../../ui/ColorPanel";
-import { Slider } from "../../ui/Controls";
+import { Disclosure, Slider } from "../../ui/Controls";
 import { Input, Select } from "../../ui/Field";
 import { confirm } from "../../ui/Overlay";
 import { toast } from "../../ui/Toast";
@@ -143,7 +143,7 @@ function TemplateLayoutControls(props: { theme: ResolvedTheme; updateTheme: Upda
             <BaseButton
               selected={resume().template === template()}
               onPress={() => mutate(() => useResumeStore.getState().setTemplate(template()))}
-              class="min-w-0 flex-1 gap-1 rounded-(--radius-control) border border-app-border bg-app-control p-2 transition-colors hover:bg-app-hover/40 selected:border-transparent selected:bg-app-accent-soft"
+              class="min-w-0 flex-1 gap-3 rounded-(--radius-control) border border-app-border bg-app-control p-2 transition-colors hover:bg-app-hover/40 selected:border-transparent selected:bg-app-accent-soft"
             >
               <TemplateMiniature template={template()} theme={theme()} />
               <Text class="text-center text-xs font-medium text-app-text-secondary">{template() === "classic" ? "单栏 · 清晰直读" : "双栏 · 侧栏摘要"}</Text>
@@ -154,7 +154,7 @@ function TemplateLayoutControls(props: { theme: ResolvedTheme; updateTheme: Upda
       <Choices value={part()} options={PARTS} onChange={(templatePart) => useEditorStore.setState({ templatePart })} />
       <View class="gap-3 rounded-lg border border-app-border bg-app-field p-3">
         <If when={part() === "all"}>
-          <Hint>先选舒适的密度，也可以在预览中点选姓名、标题或正文继续调整。</Hint>
+          <Text class="text-xs text-app-text-muted">先选舒适的密度，也可以在预览中点选姓名、标题或正文继续调整。</Text>
           <View class="grid grid-cols-3 gap-1">
             <Each of={DENSITIES} key={(density) => density.name}>
               {(density) => (
@@ -198,7 +198,7 @@ function TemplateLayoutControls(props: { theme: ResolvedTheme; updateTheme: Upda
           <Slider label="快速正文字号" min={10} max={20} step={0.5} value={theme().fontSize} onChange={(fontSize) => props.updateTheme({ fontSize }, { continuous: true })} onCommit={props.endDrag} />
         </If>
         <If when={part() === "sections"}>
-          <Hint>用上下箭头调整阅读顺序。双栏可选择模块所在栏；同类型模块共用栏目设置。</Hint>
+          <Text class="text-xs text-app-text-muted">用上下箭头调整阅读顺序。双栏可选择模块所在栏；同类型模块共用栏目设置。</Text>
           <Each of={sections().filter((s) => s.type !== "personal_info")} key={(section) => section.id}>
             {(section) => (
               <View class="flex-row items-center gap-1">
@@ -307,9 +307,12 @@ export function StylePane() {
         {control(
           () => "我的模板与排版预设",
           <View class="gap-3">
-            <Button variant={activePreset() === "standard" ? "selected" : "outline"} trailingIcon={activePreset() === "standard" ? "check" : undefined} class="w-full justify-between" onPress={() => updateTheme(THEME_PRESETS.standard)}>
-              {tt("preset.standard")}
-            </Button>
+            <View class="justify-center">
+              <Button variant={activePreset() === "standard" ? "selected" : "outline"} class="w-full justify-start" onPress={() => updateTheme(THEME_PRESETS.standard)}>
+                {tt("preset.standard")}
+              </Button>
+              {activePreset() === "standard" ? <Text class="pointer-events-none absolute right-4 text-xs text-app-accent">✓</Text> : null}
+            </View>
             <Each of={presets().presets} key={(preset) => preset.id}>
               {(preset) => (
                 <View class="flex-row items-center gap-2">
@@ -366,118 +369,112 @@ export function StylePane() {
             </If>
           </View>,
         )}
-        <BaseButton onPress={() => fineOpen.update((open) => !open)} accessibilityLabel="精细调整（字体、页边距与更多）" class="flex-row items-center gap-1.5">
-          <Text class="text-xs text-app-text-muted">{fineOpen() ? "▾" : "▸"}</Text>
-          <Text class="text-sm font-semibold text-app-text">精细调整（字体、页边距与更多）</Text>
-        </BaseButton>
-        <If when={fineOpen()}>
-          <View class="gap-5">
-            {control(
-              () => `${tt("fontFamily")} · ${tt(`cjkFont.${theme().fontScheme}`)} + ${tt(`latinFont.${theme().latinFont}`)}`,
-              <View class="gap-2">
-                {labelled(
-                  tt("cjkFont.label"),
-                  <Select
-                    label={tt("cjkFont.label")}
-                    value={theme().fontScheme}
-                    options={(Object.keys(CJK_FONTS) as FontSchemeId[]).map((id) => ({ value: id, label: tt(`cjkFont.${id}`) }))}
-                    // 换中文字体时把西文字体换成它的默认搭配；用户随后仍可单独改
-                    onChange={(fontScheme) => updateTheme({ fontScheme, latinFont: DEFAULT_LATIN_FOR[fontScheme] })}
-                  />,
-                )}
-                {labelled(
-                  tt("latinFont.label"),
-                  <Select
-                    label={tt("latinFont.label")}
-                    value={theme().latinFont}
-                    options={(Object.keys(LATIN_FONTS) as LatinFontId[]).map((id) => ({ value: id, label: tt(`latinFont.${id}`) }))}
-                    onChange={(latinFont) => updateTheme({ latinFont })}
-                  />,
-                )}
-                <Text class="text-[11px] leading-snug text-app-text-muted">{tt("fontHint")}</Text>
-              </View>,
-            )}
-            {control(
-              () => `${tt("fontSizeLabel")} · ${fontSizeLabel()}`,
-              <View class="gap-3">
-                <View class="grid grid-cols-2 gap-1.5">
-                  <Each of={FONT_SIZE_STEPS} key={(step) => step.key}>
-                    {(step) => (
-                      <Button variant={theme().fontSize === step().px ? "selected" : "outline"} size="sm" onPress={() => updateTheme({ fontSize: step().px })}>
-                        {tt(`fontSizeStep.${step().key}`)}
-                      </Button>
-                    )}
-                  </Each>
-                </View>
-                <Slider label={tt("fontSizeLabel")} min={MIN_THEME_FONT_SIZE} max={MAX_THEME_FONT_SIZE} step={0.5} value={theme().fontSize} onChange={(fontSize) => updateTheme({ fontSize }, { continuous: true })} onCommit={endDrag} />
-              </View>,
-            )}
-            {control(
-              () => `${tt("lineSpacing")} · ${theme().lineSpacing.toFixed(2)}`,
-              <Slider label={tt("lineSpacing")} min={1} max={2} step={0.05} value={theme().lineSpacing} onChange={(lineSpacing) => updateTheme({ lineSpacing }, { continuous: true })} onCommit={endDrag} />,
-            )}
-            {control(
-              () => `${tt("sectionSpacing")} · ${theme().sectionSpacing}px`,
-              <Slider label={tt("sectionSpacing")} min={0} max={24} step={1} value={theme().sectionSpacing} onChange={(sectionSpacing) => updateTheme({ sectionSpacing }, { continuous: true })} onCommit={endDrag} />,
-            )}
-            {control(
-              () => `${tt("pageMargin")} (mm)`,
-              <View class="flex-row gap-1">
-                <Each of={MARGIN_SIDES}>
-                  {(side) => (
-                    <View class="min-w-0 flex-1 items-center gap-1">
-                      <Text class="text-[10px] text-app-text-muted">{tt(`margin.${side()}`)}</Text>
-                      <Input label={tt(`margin.${side()}`)} value={String(theme().margin[side()])} onChange={(value) => setMargin(side(), Number(value))} />
-                    </View>
+        <Disclosure size="sm" tone="app-text" titleClass="font-semibold" title="精细调整（字体、页边距与更多）" open={fineOpen()} contentClass="mt-4 gap-5" onToggle={() => fineOpen.update((open) => !open)}>
+          {control(
+            () => `${tt("fontFamily")} · ${tt(`cjkFont.${theme().fontScheme}`)} + ${tt(`latinFont.${theme().latinFont}`)}`,
+            <View class="gap-2">
+              {labelled(
+                tt("cjkFont.label"),
+                <Select
+                  label={tt("cjkFont.label")}
+                  value={theme().fontScheme}
+                  options={(Object.keys(CJK_FONTS) as FontSchemeId[]).map((id) => ({ value: id, label: tt(`cjkFont.${id}`) }))}
+                  // 换中文字体时把西文字体换成它的默认搭配；用户随后仍可单独改
+                  onChange={(fontScheme) => updateTheme({ fontScheme, latinFont: DEFAULT_LATIN_FOR[fontScheme] })}
+                />,
+              )}
+              {labelled(
+                tt("latinFont.label"),
+                <Select
+                  label={tt("latinFont.label")}
+                  value={theme().latinFont}
+                  options={(Object.keys(LATIN_FONTS) as LatinFontId[]).map((id) => ({ value: id, label: tt(`latinFont.${id}`) }))}
+                  onChange={(latinFont) => updateTheme({ latinFont })}
+                />,
+              )}
+              <Text class="text-[11px] leading-snug text-app-text-muted">{tt("fontHint")}</Text>
+            </View>,
+          )}
+          {control(
+            () => `${tt("fontSizeLabel")} · ${fontSizeLabel()}`,
+            <View class="gap-3">
+              <View class="grid grid-cols-2 gap-1.5">
+                <Each of={FONT_SIZE_STEPS} key={(step) => step.key}>
+                  {(step) => (
+                    <Button variant={theme().fontSize === step().px ? "selected" : "outline"} size="sm" onPress={() => updateTheme({ fontSize: step().px })}>
+                      {tt(`fontSizeStep.${step().key}`)}
+                    </Button>
                   )}
                 </Each>
-              </View>,
-            )}
-            {control(
-              () => tt("headingStyle"),
-              <Select
-                label={tt("headingStyle")}
-                value={theme().headingStyle}
-                options={[
-                  { value: "underline", label: tt("headingUnderline") },
-                  { value: "plain", label: tt("headingPlain") },
-                  { value: "filled", label: tt("headingFilled") },
-                ]}
-                onChange={(headingStyle) => updateTheme({ headingStyle })}
-              />,
-            )}
-            {control(
-              () => tt("dateStyle"),
-              <Select
-                label={tt("dateStyle")}
-                value={theme().dateStyle}
-                options={[
-                  { value: "dot", label: "2022.07" },
-                  { value: "dash", label: "2022-07" },
-                  { value: "cn", label: "2022年7月" },
-                ]}
-                onChange={(dateStyle) => updateTheme({ dateStyle })}
-              />,
-            )}
-            {control(
-              () => tt("colors"),
-              <View class="grid grid-cols-2 gap-2">
-                {labelled(
-                  tt("titleColor"),
-                  // 标题色与分隔线色对用户是同一个概念，一起改；不再出现蓝标题配黑线。
-                  <ColorButton label={tt("titleColor")} value={theme().primaryColor} onChange={(color) => updateTheme({ primaryColor: color, accentColor: color }, { continuous: true })} onCommit={endDrag} />,
+              </View>
+              <Slider label={tt("fontSizeLabel")} min={MIN_THEME_FONT_SIZE} max={MAX_THEME_FONT_SIZE} step={0.5} value={theme().fontSize} onChange={(fontSize) => updateTheme({ fontSize }, { continuous: true })} onCommit={endDrag} />
+            </View>,
+          )}
+          {control(
+            () => `${tt("lineSpacing")} · ${theme().lineSpacing.toFixed(2)}`,
+            <Slider label={tt("lineSpacing")} min={1} max={2} step={0.05} value={theme().lineSpacing} onChange={(lineSpacing) => updateTheme({ lineSpacing }, { continuous: true })} onCommit={endDrag} />,
+          )}
+          {control(
+            () => `${tt("sectionSpacing")} · ${theme().sectionSpacing}px`,
+            <Slider label={tt("sectionSpacing")} min={0} max={24} step={1} value={theme().sectionSpacing} onChange={(sectionSpacing) => updateTheme({ sectionSpacing }, { continuous: true })} onCommit={endDrag} />,
+          )}
+          {control(
+            () => `${tt("pageMargin")} (mm)`,
+            <View class="flex-row gap-1">
+              <Each of={MARGIN_SIDES}>
+                {(side) => (
+                  <View class="min-w-0 flex-1 items-center gap-1">
+                    <Text class="text-[10px] text-app-text-muted">{tt(`margin.${side()}`)}</Text>
+                    <Input label={tt(`margin.${side()}`)} value={String(theme().margin[side()])} onChange={(value) => setMargin(side(), Number(value))} />
+                  </View>
                 )}
-                {labelled(
-                  tt("bodyColor"),
-                  <ColorButton label={tt("bodyColor")} value={theme().bodyColor} onChange={(bodyColor) => updateTheme({ bodyColor }, { continuous: true })} onCommit={endDrag} />,
-                )}
-              </View>,
-            )}
-            <Button variant="ghost" size="sm" icon="rotateCcw" class="self-start" onPress={() => updateTheme(DEFAULT_THEME)}>
-              {tt("reset")}
-            </Button>
-          </View>
-        </If>
+              </Each>
+            </View>,
+          )}
+          {control(
+            () => tt("headingStyle"),
+            <Select
+              label={tt("headingStyle")}
+              value={theme().headingStyle}
+              options={[
+                { value: "underline", label: tt("headingUnderline") },
+                { value: "plain", label: tt("headingPlain") },
+                { value: "filled", label: tt("headingFilled") },
+              ]}
+              onChange={(headingStyle) => updateTheme({ headingStyle })}
+            />,
+          )}
+          {control(
+            () => tt("dateStyle"),
+            <Select
+              label={tt("dateStyle")}
+              value={theme().dateStyle}
+              options={[
+                { value: "dot", label: "2022.07" },
+                { value: "dash", label: "2022-07" },
+                { value: "cn", label: "2022年7月" },
+              ]}
+              onChange={(dateStyle) => updateTheme({ dateStyle })}
+            />,
+          )}
+          {control(
+            () => tt("colors"),
+            <View class="grid grid-cols-2 gap-2">
+              {labelled(
+                tt("titleColor"),
+                // 标题色与分隔线色对用户是同一个概念，一起改；不再出现蓝标题配黑线。
+                <ColorButton label={tt("titleColor")} value={theme().primaryColor} onChange={(color) => updateTheme({ primaryColor: color, accentColor: color }, { continuous: true })} onCommit={endDrag} />,
+              )}
+              {labelled(
+                tt("bodyColor"),
+                <ColorButton label={tt("bodyColor")} value={theme().bodyColor} onChange={(bodyColor) => updateTheme({ bodyColor }, { continuous: true })} onCommit={endDrag} />,
+              )}
+            </View>,
+          )}
+          <Button variant="ghost" size="sm" icon="rotateCcw" class="self-start" onPress={() => updateTheme(DEFAULT_THEME)}>
+            {tt("reset")}
+          </Button>
+        </Disclosure>
       </View>
     </Scroll>
   );

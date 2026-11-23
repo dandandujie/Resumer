@@ -76,7 +76,7 @@ export function EditableDate(props: {
         <View class="min-w-0 flex-1">
           <If
             when={!props.current}
-            else={<Text class="px-3 py-2 text-sm text-app-text-muted">{t("editor.fields.current")}</Text>}
+            else={<View class="px-3 py-2"><Text class="text-sm text-app-text-muted">{t("editor.fields.current")}</Text></View>}
           >
             <RichTextInput value={props.value} onChange={props.onChange} placeholder="YYYY.MM" label={props.label} field={props.field} />
           </If>

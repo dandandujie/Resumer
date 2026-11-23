@@ -35,7 +35,7 @@ export function KnowledgeDraftMenu(props: { revision: number; onSelect: (draft: 
         </Button>
       }
     >
-      <Text class="px-2 py-1 text-[11px] text-app-text-muted">保存在本机的提炼与 Wiki 更新建议</Text>
+      <View class="px-2 py-1"><Text class="text-[11px] text-app-text-muted">保存在本机的提炼与 Wiki 更新建议</Text></View>
       <Scroll class="max-h-72">
         <Each of={rows()} key={(row) => row.id}>
           {(row) => (
@@ -55,12 +55,14 @@ export function KnowledgeDraftMenu(props: { revision: number; onSelect: (draft: 
           )}
         </Each>
         <If when={rows().length === 0}>
-          <Text class="p-5 text-center text-xs text-app-text-muted">没有待处理建议</Text>
+          <View class="p-5"><Text class="text-center text-xs text-app-text-muted">没有待处理建议</Text></View>
         </If>
         <If when={error()}>
-          <Text role="alert" class="p-2 text-xs text-destructive">
-            {error()}
-          </Text>
+          <View class="p-2">
+            <Text role="alert" class="text-xs text-destructive">
+              {error()}
+            </Text>
+          </View>
         </If>
       </Scroll>
     </Popover>

@@ -123,7 +123,7 @@ export function GenerateResumeDialog(props: { open: boolean; onClose: () => void
             <Textarea testID="generate-brief" label="用一段话描述经历" class="min-h-[196px] text-sm leading-7" placeholder={BRIEF_PLACEHOLDER} value={brief()} onChange={brief.set} />
           </View>
           <Text class="text-xs leading-6 text-app-text-muted">不必先整理成标准简历。AI 会把已有素材编排成草稿，缺少的事实留待你补充。</Text>
-          <Disclosure title="补充明确要求（可选）" open={more()} onToggle={() => more.update((open) => !open)}>
+          <Disclosure class="rounded-xl border border-app-border p-3" size="sm" tone="app-text" contentClass="mt-4 gap-4" title="补充明确要求（可选）" open={more()} onToggle={() => more.update((open) => !open)}>
             <View class="flex-row gap-3">
               {field(tg("jobTitle"), <Input placeholder={tg("jobTitle")} value={jobTitle()} onChange={jobTitle.set} />)}
               {field(tg("yearsOfExperience"), <Input placeholder="3" label={tg("yearsOfExperience")} value={years()} onChange={(value) => years.set(value.replace(/\D/g, "").slice(0, 2))} />)}

@@ -219,11 +219,11 @@ function BatchImport(props: { kind: LibraryKind; existing?: api.LibraryCollectio
             </Text>
           </BaseButton>
           <If when={!existing}>
-            <View class="gap-1.5">
+            <View class="w-1/2 gap-1.5 pr-1.5">
               <Text class="text-sm text-app-text">资料集名称</Text>
               <Input testID="library-title" label="资料集名称" value={title()} disabled={!!collectionId()} placeholder={kind === "skill" ? "例如：行为面试教练" : "例如：星河科技面试"} onChange={(value) => title.set(value.slice(0, TITLE_LIMIT))} />
             </View>
-            <Disclosure title="标签与用途（可选，稍后也能补充）" open={detailsOpen()} onToggle={() => detailsOpen.update((value) => !value)}>
+            <Disclosure contentClass="mt-3 gap-1.5" title="标签与用途（可选，稍后也能补充）" open={detailsOpen()} onToggle={() => detailsOpen.update((value) => !value)}>
               <Text class="text-sm text-app-text">标签</Text>
               <TagInput value={tags()} suggestions={props.categories} disabled={!!collectionId()} onChange={tags.set} />
               <Text class="text-sm text-app-text">用途</Text>
@@ -469,7 +469,7 @@ export function Library(props: {
             </View>
             <Scroll class="min-h-0 flex-1">
               <View class="gap-1 p-2">
-                <If when={!loading()} else={<Text class="p-5 text-sm text-app-text">正在读取资料集…</Text>}>
+                <If when={!loading()} else={<View class="p-5"><Text class="text-sm text-app-text">正在读取资料集…</Text></View>}>
                   <Each of={visible()} key={(item) => item.id}>
                     {(item) => (
                       <BaseButton
@@ -491,9 +491,11 @@ export function Library(props: {
                     )}
                   </Each>
                   <If when={visible().length === 0}>
-                    <Text class="m-2 rounded-[10px] border border-dashed border-app-border p-6 text-sm leading-relaxed text-app-text-muted">
-                      {filtering() ? "没有匹配的资料集" : skill() ? "上传 SKILL.md 或 ZIP 技能包。技能和普通资料独立存放，可随时启停。" : "例如新建「星河科技面试」，一次加入面经 PDF、岗位 DOCX 和题目表格。"}
-                    </Text>
+                    <View class="m-2 rounded-[10px] border border-dashed border-app-border p-6">
+                      <Text class="text-sm leading-relaxed text-app-text-muted">
+                        {filtering() ? "没有匹配的资料集" : skill() ? "上传 SKILL.md 或 ZIP 技能包。技能和普通资料独立存放，可随时启停。" : "例如新建「星河科技面试」，一次加入面经 PDF、岗位 DOCX 和题目表格。"}
+                      </Text>
+                    </View>
                   </If>
                 </If>
               </View>
@@ -548,7 +550,7 @@ export function Library(props: {
                       </View>
                     </View>
                     <If when={collection().purpose}>
-                      <Text class="mt-4 rounded-lg bg-app-surface p-3 text-xs leading-6 text-app-text-secondary">{collection().purpose}</Text>
+                      <View class="mt-4 rounded-lg bg-app-surface p-3"><Text class="text-xs leading-6 text-app-text-secondary">{collection().purpose}</Text></View>
                     </If>
                     <Text class="mt-3 text-[11px] text-app-text-muted">{`${files().length} 个文件    ${collection().readyCount} 个可检索    ${collection().kind === "skill" ? "Skill 技能" : "资料文档"}`}</Text>
                     <If when={skill()}>
@@ -600,7 +602,7 @@ export function Library(props: {
                         )}
                       </Each>
                       <If when={files().length === 0}>
-                        <Text class="p-8 text-center text-sm text-app-text-muted">还没有文件，点击“批量添加资料”一次加入多份文件。</Text>
+                        <View class="p-8"><Text class="text-center text-sm text-app-text-muted">还没有文件，点击“批量添加资料”一次加入多份文件。</Text></View>
                       </If>
                     </View>
                   </>
@@ -693,7 +695,7 @@ export function Library(props: {
         }
       >
         <Scroll class="min-h-0 flex-1 rounded-[10px] border border-app-border bg-app-surface-muted">
-          <Text class="p-4 text-sm leading-relaxed text-app-text">{reader()?.content ?? ""}</Text>
+          <View class="p-4"><Text class="text-sm leading-relaxed text-app-text">{reader()?.content ?? ""}</Text></View>
         </Scroll>
       </Dialog>
     </>

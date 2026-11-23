@@ -205,10 +205,10 @@ export function Dashboard() {
           </View>
         </If>
         <View class="flex-row flex-wrap items-center justify-between gap-2.5">
-          <Input class="w-full max-w-[260px]" icon="search" placeholder={t("dashboard.searchPlaceholder")} value={query()} onChange={query.set} />
+          <Input class="h-8 w-full max-w-[260px]" icon="search" placeholder={t("dashboard.searchPlaceholder")} value={query()} onChange={query.set} />
           <View class="flex-row items-center gap-1.5">
             <Select
-              quiet
+              size="sm"
               label={zh() ? "排序" : "Sort"}
               value={sort()}
               options={SORTS.map((s) => ({ value: s.value, label: t(s.label) }))}

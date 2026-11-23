@@ -170,7 +170,7 @@ export function RightPane(props: {
     if (next !== "style") useEditorStore.getState().setRightPaneTab(next);
   };
   return (
-    <View class="w-[38%] max-w-[520px] min-w-[340px] shrink-0 border-l border-app-border bg-app-surface">
+    <View class="w-[38%] max-w-[520px] min-w-[340px] shrink-0 gap-2 border-l border-app-border bg-app-surface">
       <View class="shrink-0 border-b border-app-border bg-app-sidebar px-3 py-2">
         <Tabs
           label={zh() ? "编辑栏页签" : "Editor tabs"}

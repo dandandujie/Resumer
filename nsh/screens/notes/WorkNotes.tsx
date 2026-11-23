@@ -77,7 +77,7 @@ export function WorkNotes() {
 
   return (
     <Scroll class="min-h-0 flex-1">
-      <View testID="work-notes" class="mx-auto w-full max-w-4xl gap-6 px-8 pt-[30px] pb-9">
+      <View testID="work-notes" class="mx-auto w-full max-w-[1120px] gap-12 px-8 pt-[30px] pb-9">
         <View class="flex-row flex-wrap items-start justify-between gap-3">
           <View class="min-w-0 flex-1">
             <If when={experience()}>
@@ -182,7 +182,7 @@ export function WorkNotes() {
                 </View>
               </If>
               <If when={legacy().length > 0}>
-                <Disclosure title={`之前留下的片段 · 待归组（本页 ${legacy().length} 条）`} open={legacyOpen()} onToggle={() => legacyOpen.update((value) => !value)}>
+                <Disclosure class="rounded-xl border border-app-border p-4" title={`之前留下的片段 · 待归组（本页 ${legacy().length} 条）`} open={legacyOpen()} onToggle={() => legacyOpen.update((value) => !value)}>
                   <Text class="text-xs text-app-text-muted">旧原话完整保留。请确认属于哪段经历，再手动归组。</Text>
                   <Scroll class="max-h-64">
                     <View class="gap-2">

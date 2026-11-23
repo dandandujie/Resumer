@@ -108,6 +108,7 @@ test(
     await fill(app, "id:version-name", "投递前定稿");
     await app.press("id:version-name-save");
     await app.waitFor("已保存命名版本");
+    await app.press("id:version-current");
     await shot(app, "version-history", 1200);
     await app.press("完成 >> nth=0");
     await app.waitUntil(() => !app.shows("当前草稿"));
@@ -308,6 +309,8 @@ test(
     await app.press("label:大纲与反向链接");
     await app.waitFor("当前笔记大纲");
     await shot(app, "wiki-outline");
+    await app.press("label:大纲与反向链接");
+    await app.waitUntil(() => !app.shows("当前笔记大纲"));
     await app.press("id:wiki-graph");
     await app.waitFor("拖动节点定位 · 空白处平移 · 右上角缩放");
     await shot(app, "wiki-graph", 2500);
@@ -331,6 +334,8 @@ test(
     await app.waitUntil(() => !app.shows("返回应用"));
     await shot(app, "dark-dashboard");
     await openResume(app);
+    await app.press("工作经历 >> nth=0");
+    await app.waitFor("添加条目");
     await shot(app, "dark-editor", 800);
     await app.press("id:editor-back");
     await app.waitFor("WORKSPACE");
@@ -340,6 +345,8 @@ test(
     await app.press("知识库 >> nth=0");
     await app.press("求职 Wiki");
     await app.waitFor("文件目录");
+    await app.press("字节跳动面经 >> nth=0");
+    await app.waitUntil(() => app.texts().some((text) => text.startsWith("阅读模式")));
     await shot(app, "dark-wiki", 1000);
     await app.press("我的简历 >> nth=0");
     await app.waitFor(RESUME);
@@ -364,6 +371,8 @@ test(
     await app.waitFor("WORKSPACE");
     await shot(app, "narrow-dashboard");
     await openResume(app);
+    await app.press("工作经历 >> nth=0");
+    await app.waitFor("添加条目");
     await shot(app, "narrow-editor", 800);
     await app.press("id:editor-back");
     await app.waitFor("WORKSPACE");

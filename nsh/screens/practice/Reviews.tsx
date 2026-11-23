@@ -34,7 +34,7 @@ export function PracticeReviewRow(props: { item: PracticeReview; onSaved: () => 
         <Text class="text-xs leading-6 text-app-text-muted">{item().status === "mastered" ? "已掌握" : "待复习"}</Text>
       </View>
       <Text class="text-xs leading-6 text-app-text">{`来源：${item().target?.label || "综合面试"} · 版本 ${item().resumeVersionId}`}</Text>
-      <Text class="border-l-2 border-app-border pl-2 text-xs leading-6 text-app-text-muted">{`回答依据：${item().finding.quote}`}</Text>
+      <View class="border-l-2 border-app-border pl-2"><Text class="text-xs leading-6 text-app-text-muted">{`回答依据：${item().finding.quote}`}</Text></View>
       <Text class="text-xs leading-6 text-app-text">{`准备动作：${item().finding.nextAction}`}</Text>
       <Text class="text-xs text-app-text">我的复习笔记</Text>
       <Textarea label="我的复习笔记" value={note()} disabled={saving()} onChange={note.set} />
@@ -107,7 +107,7 @@ export function PracticeReviewBoard() {
               </Button>
             )}
           </Each>
-          <Select class="w-32" label="复习来源类型" value={kind()} options={[{ value: ALL_KINDS, label: "全部类型" }, ...Object.entries(FINDING_KIND).map(([value, label]) => ({ value, label }))]} onChange={kind.set} />
+          <Select label="复习来源类型" value={kind()} options={[{ value: ALL_KINDS, label: "全部类型" }, ...Object.entries(FINDING_KIND).map(([value, label]) => ({ value, label }))]} onChange={kind.set} />
         </View>
         <If when={loading()}>
           <Text class="text-xs text-app-text-muted">正在读取本机复习记录…</Text>
@@ -125,7 +125,7 @@ export function PracticeReviewBoard() {
             {(item) => <PracticeReviewRow item={item()} onSaved={refresh} onPractice={() => void practice(item())} />}
           </Each>
           <If when={visible().length === 0}>
-            <Text class="rounded-lg border border-dashed border-app-border p-6 text-sm text-app-text-muted">完成一次经历练习并生成复盘后，有回答依据的待补内容会出现在这里。</Text>
+            <View class="rounded-lg border border-dashed border-app-border p-6"><Text class="text-sm text-app-text-muted">完成一次经历练习并生成复盘后，有回答依据的待补内容会出现在这里。</Text></View>
           </If>
         </If>
       </View>

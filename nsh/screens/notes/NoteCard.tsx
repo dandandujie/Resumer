@@ -95,13 +95,13 @@ export function NoteCard(props: { note: WorkNote; selected: boolean; selectionVi
           <If when={props.showReply}>
             <View class="border-l-2 border-app-border pl-3">{reply()}</View>
           </If>
-          <Disclosure class="mt-2" title={props.showReply ? "整理线索" : "看看当时的整理"} open={detailsOpen()} onToggle={() => detailsOpen.update((value) => !value)}>
+          <Disclosure class="mt-2" titleClass="leading-6" contentClass="mt-2 gap-2" title={props.showReply ? "整理线索" : "看看当时的整理"} open={detailsOpen()} onToggle={() => detailsOpen.update((value) => !value)}>
             {props.showReply ? null : <View>{reply()}</View>}
             <Each of={note.analysis?.facts ?? []}>
               {(fact) => (
                 <View>
                   <Text class="text-xs leading-6 text-app-text-muted">{fact().text}</Text>
-                  <Text class="border-l border-app-border pl-2 text-[11px] leading-6 text-app-text-muted">{`原话：${fact().quote}`}</Text>
+                  <View class="border-l border-app-border pl-2"><Text class="text-[11px] leading-6 text-app-text-muted">{`原话：${fact().quote}`}</Text></View>
                 </View>
               )}
             </Each>

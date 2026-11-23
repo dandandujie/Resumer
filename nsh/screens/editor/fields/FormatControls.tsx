@@ -51,7 +51,7 @@ function Dropdown(props: {
     <Popover
       open={open() && !props.disabled}
       onOpenChange={setOpen}
-      class={cn("max-h-[420px]", props.menuClass)}
+      class={cn("max-h-[420px] rounded-xl bg-app-surface shadow-[0_12px_32px_-12px_rgba(28,26,23,0.35)]", props.menuClass)}
       trigger={
         <BaseButton
           disabled={props.disabled}
@@ -287,7 +287,7 @@ export function FormatControls(props: { target: FormatTarget | null }) {
                 )}
               </Each>
             </View>
-            <Text class="px-1 text-xs text-app-text-secondary">{tf("customColor")}</Text>
+            <View class="px-1"><Text class="text-xs text-app-text-secondary">{tf("customColor")}</Text></View>
             <ColorPanel
               label={tf("customColor")}
               value={style().color?.length === 7 ? style().color! : CUSTOM_COLOR_FALLBACK}

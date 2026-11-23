@@ -211,7 +211,7 @@ export function NoteRecall(props: {
               <Text class="text-[10px] text-app-text-muted">{experienceId ? "会从这段经历中找原话，回答附有来源。" : "会从当前范围中找原话，回答附有来源。"}</Text>
             </View>
           </View>
-          <Disclosure title={`按原话筛选${query() ? ` · ${query()}` : ""}${context() ? ` · ${context()}` : ""}`} open={open().filters} onToggle={() => toggle("filters")}>
+          <Disclosure contentClass="mt-3 gap-2" title={`按原话筛选${query() ? ` · ${query()}` : ""}${context() ? ` · ${context()}` : ""}`} open={open().filters} onToggle={() => toggle("filters")}>
             <View class="flex-row gap-2">
               <Input class="min-w-0 flex-1" icon="search" label="搜索随记原话" value={query()} placeholder="搜索原话，例如：报表、上线、客户" onChange={query.set} />
               <If when={!experienceId}>
@@ -229,85 +229,90 @@ export function NoteRecall(props: {
       </If>
       <If when={draft()}>
         {(current) => (
-          <View testID="note-draft" class="rounded-lg border border-app-border bg-app-surface">
-            <View role="button" accessibilityLabel="一起回想" onPress={() => reviewOpen.update((value) => !value)} class="p-4">
-              <Text class="text-sm font-medium text-app-text">{`${reviewOpen() ? "一起回想" : "上次的整理"} · ${current().sources.length} 条原话${current().stale ? " · 来源已变化" : ""}`}</Text>
-            </View>
-            <If when={reviewOpen()}>
-              <View class="gap-3 px-4 pb-4">
-                <Text class="text-[11px] text-app-text-muted">{`来源经历：${[...new Set(current().sources.map((n) => n.context || "未归类"))].join("、")}`}</Text>
-                <Text class="text-[11px] text-app-text-muted">{current().question}</Text>
-                <Text class="text-sm leading-7 text-app-text">{current().reply}</Text>
-                <Disclosure title={`查看本次回顾的原话 · ${current().sources.length} 条`} open={open().sources} onToggle={() => toggle("sources")}>
-                  <Scroll class="max-h-72">
-                    <View class="gap-3">
-                      <Each of={current().sources} key={(note) => note.id}>
-                        {(note) => (
-                          <View class="border-l-2 border-app-border pl-3">
-                            <Text class="text-[11px] leading-6 text-app-text-muted">{`${note().context || "未归类"} · ${note().occurredOn}`}</Text>
-                            <Text class="text-[11px] leading-6 text-app-text-muted">{note().body}</Text>
-                          </View>
-                        )}
-                      </Each>
-                    </View>
-                  </Scroll>
-                </Disclosure>
-                <If when={current().stale}>
-                  <Text role="alert" class="text-xs text-destructive">
-                    来源已修改，请重新整理。旧提案不能直接采纳。
-                  </Text>
-                </If>
-                <If when={current().bullets.length > 0}>
-                  <Disclosure title={`可用的简历素材 · ${current().bullets.length} 条`} open={open().materials} onToggle={() => toggle("materials")}>
-                    <Each of={current().bullets}>
-                      {(bullet, index) => (
-                        <View class="gap-2 border-t border-app-border pt-3">
-                          <Checkbox checked={bullets()[index()]?.selected ?? false} disabled={applied()} onChange={(value) => editBullet(index(), { selected: value })}>
-                            {bullet().kind === "routine" ? "日常职责 · 补入经历描述" : "特别事件 · 补入亮点"}
-                          </Checkbox>
-                          <Textarea label={`素材 ${index() + 1}`} value={bullets()[index()]?.text || ""} disabled={applied()} onChange={(text) => editBullet(index(), { text })} />
-                          <Disclosure title={`对照原话 · ${bullet().sources.length} 处引用`} open={open().quote === index()} onToggle={() => open.update((value) => ({ ...value, quote: value.quote === index() ? -1 : index() }))}>
-                            <Each of={bullet().sources}>
-                              {(source, position) => (
-                                <View class="border-l-2 border-app-border pl-3">
-                                  <Text class="text-[11px] leading-6 text-app-text-muted">{`${sourceOf(source().id)?.context || "未归类"} · ${sourceOf(source().id)?.occurredOn ?? ""}`}</Text>
-                                  <Text class="text-[11px] leading-6 text-app-text-muted">{source().quote}</Text>
-                                  <Disclosure
-                                    title="完整原话"
-                                    open={open().full === `${index()}:${position()}`}
-                                    onToggle={() => open.update((value) => ({ ...value, full: value.full === `${index()}:${position()}` ? "" : `${index()}:${position()}` }))}
-                                  >
-                                    <Text class="text-[11px] leading-6 text-app-text-muted">{sourceOf(source().id)?.body ?? ""}</Text>
-                                  </Disclosure>
-                                </View>
-                              )}
-                            </Each>
-                          </Disclosure>
+          <View testID="note-draft">
+            <Disclosure
+              class="rounded-lg border border-app-border bg-app-surface p-4"
+              size="sm"
+              tone="app-text"
+              titleClass="font-medium"
+              title={`${reviewOpen() ? "一起回想" : "上次的整理"} · ${current().sources.length} 条原话${current().stale ? " · 来源已变化" : ""}`}
+              open={reviewOpen()}
+              onToggle={() => reviewOpen.update((value) => !value)}
+            >
+              <Text class="text-[11px] text-app-text-muted">{`来源经历：${[...new Set(current().sources.map((n) => n.context || "未归类"))].join("、")}`}</Text>
+              <Text class="text-[11px] text-app-text-muted">{current().question}</Text>
+              <Text class="text-sm leading-7 text-app-text">{current().reply}</Text>
+              <Disclosure titleClass="text-[11px] leading-6" contentClass="mt-2" title={`查看本次回顾的原话 · ${current().sources.length} 条`} open={open().sources} onToggle={() => toggle("sources")}>
+                <Scroll class="max-h-72">
+                  <View class="gap-3">
+                    <Each of={current().sources} key={(note) => note.id}>
+                      {(note) => (
+                        <View class="border-l-2 border-app-border pl-3">
+                          <Text class="text-[11px] leading-6 text-app-text-muted">{`${note().context || "未归类"} · ${note().occurredOn}`}</Text>
+                          <Text class="text-[11px] leading-6 text-app-text-muted">{note().body}</Text>
                         </View>
                       )}
                     </Each>
-                    <Text class="text-[11px] text-app-text-muted">引用能帮你回忆依据；措辞、个人贡献和数字仍请核对。可以改字，也可以只留在这里。</Text>
-                    <If when={applying && props.targetLabel}>
-                      <Checkbox class="rounded-md bg-app-surface-muted p-3" checked={confirmedTarget()} disabled={applied()} onChange={confirmedTarget.set}>
-                        {`我已核对：选中的片段确实属于「${props.targetLabel}」这段经历。`}
-                      </Checkbox>
-                    </If>
-                    <If when={applying} else={<Text class="text-xs text-app-text-muted">要用到简历里，打开工作经历的“从随记补充”，在那里审阅并采纳。</Text>}>
-                      <Button
-                        testID="note-apply"
-                        variant="primary"
-                        size="sm"
-                        class="self-start"
-                        disabled={busy() || applied() || current().stale || (!!props.targetLabel && !confirmedTarget()) || !bullets().some((b) => b.selected && b.text.trim())}
-                        onPress={() => void apply()}
-                      >
-                        {applied() ? "已补入草稿，可在编辑器撤销" : "将选中素材补入这段经历"}
-                      </Button>
-                    </If>
-                  </Disclosure>
-                </If>
-              </View>
-            </If>
+                  </View>
+                </Scroll>
+              </Disclosure>
+              <If when={current().stale}>
+                <Text role="alert" class="text-xs text-destructive">
+                  来源已修改，请重新整理。旧提案不能直接采纳。
+                </Text>
+              </If>
+              <If when={current().bullets.length > 0}>
+                <Disclosure tone="app-text" titleClass="font-medium" title={`可用的简历素材 · ${current().bullets.length} 条`} open={open().materials} onToggle={() => toggle("materials")}>
+                  <Each of={current().bullets}>
+                    {(bullet, index) => (
+                      <View class="gap-2 border-t border-app-border pt-3">
+                        <Checkbox checked={bullets()[index()]?.selected ?? false} disabled={applied()} onChange={(value) => editBullet(index(), { selected: value })}>
+                          {bullet().kind === "routine" ? "日常职责 · 补入经历描述" : "特别事件 · 补入亮点"}
+                        </Checkbox>
+                        <Textarea label={`素材 ${index() + 1}`} value={bullets()[index()]?.text || ""} disabled={applied()} onChange={(text) => editBullet(index(), { text })} />
+                        <Disclosure titleClass="text-[11px] leading-6" contentClass="mt-2 gap-2" title={`对照原话 · ${bullet().sources.length} 处引用`} open={open().quote === index()} onToggle={() => open.update((value) => ({ ...value, quote: value.quote === index() ? -1 : index() }))}>
+                          <Each of={bullet().sources}>
+                            {(source, position) => (
+                              <View class="border-l-2 border-app-border pl-3">
+                                <Text class="text-[11px] leading-6 text-app-text-muted">{`${sourceOf(source().id)?.context || "未归类"} · ${sourceOf(source().id)?.occurredOn ?? ""}`}</Text>
+                                <Text class="text-[11px] leading-6 text-app-text-muted">{source().quote}</Text>
+                                <Disclosure
+                                  titleClass="text-[11px] leading-6"
+                                  contentClass=""
+                                  title="完整原话"
+                                  open={open().full === `${index()}:${position()}`}
+                                  onToggle={() => open.update((value) => ({ ...value, full: value.full === `${index()}:${position()}` ? "" : `${index()}:${position()}` }))}
+                                >
+                                  <Text class="text-[11px] leading-6 text-app-text-muted">{sourceOf(source().id)?.body ?? ""}</Text>
+                                </Disclosure>
+                              </View>
+                            )}
+                          </Each>
+                        </Disclosure>
+                      </View>
+                    )}
+                  </Each>
+                  <Text class="text-[11px] text-app-text-muted">引用能帮你回忆依据；措辞、个人贡献和数字仍请核对。可以改字，也可以只留在这里。</Text>
+                  <If when={applying && props.targetLabel}>
+                    <Checkbox class="rounded-md bg-app-surface-muted p-3" checked={confirmedTarget()} disabled={applied()} onChange={confirmedTarget.set}>
+                      {`我已核对：选中的片段确实属于「${props.targetLabel}」这段经历。`}
+                    </Checkbox>
+                  </If>
+                  <If when={applying} else={<Text class="text-xs text-app-text-muted">要用到简历里，打开工作经历的“从随记补充”，在那里审阅并采纳。</Text>}>
+                    <Button
+                      testID="note-apply"
+                      variant="primary"
+                      size="sm"
+                      class="self-start"
+                      disabled={busy() || applied() || current().stale || (!!props.targetLabel && !confirmedTarget()) || !bullets().some((b) => b.selected && b.text.trim())}
+                      onPress={() => void apply()}
+                    >
+                      {applied() ? "已补入草稿，可在编辑器撤销" : "将选中素材补入这段经历"}
+                    </Button>
+                  </If>
+                </Disclosure>
+              </If>
+            </Disclosure>
           </View>
         )}
       </If>

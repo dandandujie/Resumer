@@ -91,7 +91,7 @@ export function WikiExplorer(props: {
         </Each>
       </View>
       <View class="h-10 shrink-0 flex-row items-center gap-0.5 border-b border-app-border px-2">
-        <Text class="mr-auto pl-1 text-[11px] font-medium text-app-text-muted">{current().heading}</Text>
+        <View class="mr-auto pl-1"><Text class="text-[11px] font-medium text-app-text-muted">{current().heading}</Text></View>
         <Button testID="wiki-new" variant="ghost" size="icon-xs" icon="filePlus" label="新建笔记" onPress={props.onNew} />
         <Button variant="ghost" size="icon-xs" icon="folderPlus" label="新建文件夹" onPress={props.onNewFolder} />
         <If when={props.mode === "files"}>
@@ -108,7 +108,7 @@ export function WikiExplorer(props: {
       <If when={props.mode === "search"}>
         <View class="shrink-0 border-b border-app-border p-2">
           <Input testID="wiki-search" autoFocus label="搜索Wiki笔记" placeholder="搜索全文，或 #标签…" value={props.query} onChange={props.setQuery} />
-          <Text class="mt-1.5 px-1 text-[10px] text-app-text-muted">{props.searching ? "正在搜索全文…" : `${pageRows().length} 篇匹配`}</Text>
+          <View class="mt-1.5 px-1"><Text class="text-[10px] text-app-text-muted">{props.searching ? "正在搜索全文…" : `${pageRows().length} 篇匹配`}</Text></View>
         </View>
       </If>
       <Scroll class="min-h-0 flex-1">
@@ -132,9 +132,11 @@ export function WikiExplorer(props: {
                   )}
                 </Each>
                 <If when={pageRows().length === 0}>
-                  <Text class="p-5 text-xs leading-6 text-app-text-muted">
-                    {props.searching ? "正在搜索全文…" : props.mode === "bookmarks" ? "收藏常用笔记，之后从这里直接打开。" : "没有匹配笔记。可以缩短关键词，或用 #标签 搜索。"}
-                  </Text>
+                  <View class="p-5">
+                    <Text class="text-xs leading-6 text-app-text-muted">
+                      {props.searching ? "正在搜索全文…" : props.mode === "bookmarks" ? "收藏常用笔记，之后从这里直接打开。" : "没有匹配笔记。可以缩短关键词，或用 #标签 搜索。"}
+                    </Text>
+                  </View>
                 </If>
               </>
             }

@@ -144,7 +144,7 @@ export function RecordingsPanel(props: { application: Application; initialRoundI
       </View>
       <Text class="text-xs leading-5 text-app-text-muted">录音 → 可校对文字稿 → 本次面试复盘 → 个人知识库。公司与岗位沿用当前记录；明确轮次时自动关联，其余可稍后选择。</Text>
       <If when={records().length === 0}>
-        <Text class="rounded-lg border border-dashed border-app-border p-4 text-xs leading-6 text-app-text-muted">已有面试录音？直接导入即可，暂时不必配置转写服务。也可以先添加面试轮次，用文字记录。</Text>
+        <View class="rounded-lg border border-dashed border-app-border p-4"><Text class="text-xs leading-6 text-app-text-muted">已有面试录音？直接导入即可，暂时不必配置转写服务。也可以先添加面试轮次，用文字记录。</Text></View>
       </If>
       <If when={records().length > 0}>
         <View class="flex-row flex-wrap gap-2">
@@ -169,6 +169,7 @@ export function RecordingsPanel(props: { application: Application; initialRoundI
             <View class="flex-row flex-wrap items-center gap-2">
               <Text class="text-xs text-app-text">关联轮次</Text>
               <Select
+                size="sm"
                 class="w-44"
                 label="关联轮次"
                 value={roundId() || NO_ROUND}

@@ -6,6 +6,7 @@ import { zh } from "../../lib/locale";
 import { navigate } from "../../lib/router";
 import { useThemePresetsStore } from "../../stores/theme-presets-store";
 import { Button } from "../../ui/Button";
+import { Disclosure } from "../../ui/Controls";
 import { Input, Label } from "../../ui/Field";
 import { Icon } from "../../ui/Icon";
 import { Dialog } from "../../ui/Overlay";
@@ -148,40 +149,29 @@ export function CreateResumeDialog(props: { open: boolean; onClose: () => void; 
           {zh() ? "可以直接创建：使用标准排版，名称和内容稍后补充。" : "Create right away with the standard layout; add the name and content later."}
         </Text>
         <Input testID="create-title" placeholder={t("dashboard.titlePlaceholder")} value={title()} onChange={title.set} onSubmit={() => void create()} />
-        <View>
-          <BaseButton
-            onPress={() => moreLayouts.update((open) => !open)}
-            class="flex-row items-center gap-1 self-start focus:outline-2 focus:outline-offset-[3px] focus:outline-app-accent"
-          >
-            <Text class="w-3 text-xs text-app-text">{moreLayouts() ? "▾" : "▸"}</Text>
-            <Text class="text-sm text-app-text">{zh() ? "选择其他版式（可选）" : "Choose another layout (optional)"}</Text>
-          </BaseButton>
-          <If when={moreLayouts()}>
-            <View class="mt-3 gap-2">
-              <Label>{t("editor.toolbar.template")}</Label>
-              <View class="grid grid-cols-2 gap-3">
-                <Each of={TEMPLATE_OPTIONS} key={(option) => option.id}>
-                  {(option) => (
-                    <BaseButton
-                      selected={template() === option().id}
-                      onPress={() => template.set(option().id)}
-                      class="rounded-lg border-2 border-app-border p-2 hover:border-app-accent selected:border-app-accent selected:bg-app-accent-soft focus:outline-2 focus:outline-offset-[3px] focus:outline-app-accent"
-                    >
-                      <TemplateThumbnail template={option().id} />
-                      <View class="mt-2 flex-row items-center justify-between">
-                        <Text class="text-sm font-semibold text-app-text">{option().name}</Text>
-                        <If when={template() === option().id}>
-                          <Icon name="check" size={14} color="app-accent" />
-                        </If>
-                      </View>
-                      <Text class="mt-0.5 text-[11px] text-app-text-muted">{zh() ? option().descZh : option().descEn}</Text>
-                    </BaseButton>
-                  )}
-                </Each>
-              </View>
-            </View>
-          </If>
-        </View>
+        <Disclosure size="sm" tone="app-text" title={zh() ? "选择其他版式（可选）" : "Choose another layout (optional)"} open={moreLayouts()} contentClass="mt-3 gap-2" onToggle={() => moreLayouts.update((open) => !open)}>
+          <Label>{t("editor.toolbar.template")}</Label>
+          <View class="grid grid-cols-2 gap-3">
+            <Each of={TEMPLATE_OPTIONS} key={(option) => option.id}>
+              {(option) => (
+                <BaseButton
+                  selected={template() === option().id}
+                  onPress={() => template.set(option().id)}
+                  class="rounded-lg border-2 border-app-border p-2 hover:border-app-accent selected:border-app-accent selected:bg-app-accent-soft focus:outline-2 focus:outline-offset-[3px] focus:outline-app-accent"
+                >
+                  <TemplateThumbnail template={option().id} />
+                  <View class="mt-2 flex-row items-center justify-between">
+                    <Text class="text-sm font-semibold text-app-text">{option().name}</Text>
+                    <If when={template() === option().id}>
+                      <Icon name="check" size={14} color="app-accent" />
+                    </If>
+                  </View>
+                  <Text class="mt-0.5 text-[11px] text-app-text-muted">{zh() ? option().descZh : option().descEn}</Text>
+                </BaseButton>
+              )}
+            </Each>
+          </View>
+        </Disclosure>
         <If when={presets().length > 0}>
           <View accessibilityLabel={zh() ? "我的模板" : "My templates"} class="gap-2">
             <Text class="text-sm font-semibold text-app-text">{zh() ? "我的模板" : "My templates"}</Text>

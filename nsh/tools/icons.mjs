@@ -137,6 +137,11 @@ const ICONS = [
   'book-open',
   'link-2',
 ];
+// 不取自 lucide 的图形：名字到 24×24 画布里的 SVG 内容。
+const CUSTOM = {
+  // 折叠行前的实心小三角（原生 details 的标记），贴左，朝右。
+  'disclosure-marker': '<path d="M2 3l15 9-15 9z" fill="#000" stroke="none"/>',
+};
 // 与原界面 .app-nav-item svg 的 stroke-width 一致。
 const STROKE_WIDTH = 1.7;
 
@@ -145,18 +150,21 @@ const source = join(here, '../../node_modules/lucide-react/dist/esm/icons');
 const target = join(here, '../assets/icons');
 await mkdir(target, { recursive: true });
 
+const svg = (shapes) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="${STROKE_WIDTH}" stroke-linecap="round" stroke-linejoin="round">${shapes}</svg>\n`;
 for (const name of ICONS) {
   const { __iconNode } = await import(pathToFileURL(join(source, `${name}.js`)).href);
   const shapes = __iconNode
     .map(([tag, { key: _key, ...attrs }]) => `<${tag} ${Object.entries(attrs).map(([k, v]) => `${k}="${v}"`).join(' ')}/>`)
     .join('');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="${STROKE_WIDTH}" stroke-linecap="round" stroke-linejoin="round">${shapes}</svg>\n`;
-  await writeFile(join(target, `${name}.svg`), svg);
+  await writeFile(join(target, `${name}.svg`), svg(shapes));
 }
+for (const [name, shapes] of Object.entries(CUSTOM)) await writeFile(join(target, `${name}.svg`), svg(shapes));
 
 // ui/icons.ts 是图标名到资源的唯一登记处，随图标一起生成。
+const NAMES = [...ICONS, ...Object.keys(CUSTOM)];
 const camel = (name) => name.replace(/-(\w)/g, (_, c) => c.toUpperCase());
 await writeFile(
   join(here, '../ui/icons.ts'),
-  `// 由 tools/icons.mjs 生成，勿手改。\n${ICONS.map((name) => `import ${camel(name)} from "../assets/icons/${name}.svg";`).join('\n')}\n\nexport const icons = { ${ICONS.map(camel).join(', ')} };\n`,
+  `// 由 tools/icons.mjs 生成，勿手改。\n${NAMES.map((name) => `import ${camel(name)} from "../assets/icons/${name}.svg";`).join('\n')}\n\nexport const icons = { ${NAMES.map(camel).join(', ')} };\n`,
 );

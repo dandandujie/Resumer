@@ -155,13 +155,13 @@ export function AIChat(props: { resumeId: string }) {
 
   return (
     <View testID="ai-chat" class="min-h-0 flex-1">
-      <View class="shrink-0 flex-row items-center justify-end gap-1 border-b border-app-border px-4 py-2">
+      <View class="shrink-0 flex-row items-center justify-end gap-1 border-b border-app-border px-4 py-3">
         <Popover
           open={historyOpen()}
           onOpenChange={historyOpen.set}
           align="end"
           class="w-72 p-0"
-          trigger={<Button variant="ghost" size="icon-sm" icon="clock" label={zhHistory()} />}
+          trigger={<Button variant="ghost" size="icon-sm" icon="clock" label={zhHistory()} class="size-7" />}
         >
           <Scroll class="max-h-80">
             <Each of={sessions()} key={(session) => session.id}>
@@ -179,11 +179,11 @@ export function AIChat(props: { resumeId: string }) {
               )}
             </Each>
             <If when={sessions().length === 0}>
-              <Text class="px-4 py-6 text-center text-xs text-app-text-muted">{ta("defaultGreeting")}</Text>
+              <View class="px-4 py-6"><Text class="text-center text-xs text-app-text-muted">{ta("defaultGreeting")}</Text></View>
             </If>
           </Scroll>
         </Popover>
-        <Button variant="ghost" size="icon-sm" icon="plus" label={ta("newChat")} onPress={() => void createSession()} />
+        <Button variant="ghost" size="icon-sm" icon="plus" label={ta("newChat")} class="size-7" onPress={() => void createSession()} />
       </View>
       <Scroll
         ref={scroll}

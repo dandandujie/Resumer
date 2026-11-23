@@ -11,7 +11,7 @@ import { useResumeStore } from "../../stores/resume-store";
 import type { Resume } from "../../types/resume";
 import { Button } from "../../ui/Button";
 import { Icon, type IconName } from "../../ui/Icon";
-import { Dialog } from "../../ui/Overlay";
+import { Dialog, SECTIONED_DIALOG } from "../../ui/Overlay";
 
 type ExportFormat = "pdf" | "md" | "docx" | "html" | "txt" | "json";
 type ExportState = "idle" | "exporting" | "success" | "error";
@@ -91,6 +91,7 @@ export function ExportDialog(props: { open: boolean; resumeId: string; onClose: 
 
   return (
     <Dialog
+      {...SECTIONED_DIALOG}
       open={props.open}
       icon="fileDown"
       title={te("title")}
@@ -108,26 +109,28 @@ export function ExportDialog(props: { open: boolean; resumeId: string; onClose: 
         </If>
       }
     >
-      <If when={state() === "idle"}>
-        <View class="grid grid-cols-3 gap-3 pt-1 pb-4">
-          <Each of={FORMATS} key={(item) => item.value}>
-            {(item) => (
-              <BaseButton
-                selected={format() === item().value}
-                onPress={() => format.set(item().value)}
-                class="items-center gap-2 rounded-lg border-2 border-app-border bg-app-surface p-4 transition-colors duration-150 hover:border-app-accent hover:bg-app-accent-soft/50 selected:border-app-accent selected:bg-app-accent-soft"
-              >
-                <Icon name={item().icon} size={24} color={format() === item().value ? "app-accent" : "app-text-muted"} />
-                <Text class={`text-sm font-medium ${format() === item().value ? "text-app-accent" : "text-app-text-secondary"}`}>{te(item().label)}</Text>
-                <Text class="text-center text-xs text-app-text-muted">{te(`${item().label}Description`)}</Text>
-              </BaseButton>
-            )}
-          </Each>
-        </View>
-      </If>
-      <If when={state() === "exporting"}>{status("loaderCircle", "app-accent", () => te("exporting"))}</If>
-      <If when={state() === "success"}>{status("circleCheck", "app-text-secondary", () => te("success"))}</If>
-      <If when={state() === "error"}>{status("circleAlert", "app-status-danger", () => errorMessage() || te("error"))}</If>
+      <View class="py-5">
+        <If when={state() === "idle"}>
+          <View class="grid grid-cols-3 gap-3">
+            <Each of={FORMATS} key={(item) => item.value}>
+              {(item) => (
+                <BaseButton
+                  selected={format() === item().value}
+                  onPress={() => format.set(item().value)}
+                  class="items-center gap-2 rounded-lg border-2 border-app-border bg-app-surface p-4 transition-colors duration-150 hover:border-app-accent hover:bg-app-accent-soft/50 selected:border-app-accent selected:bg-app-accent-soft"
+                >
+                  <Icon name={item().icon} size={24} color={format() === item().value ? "app-accent" : "app-text-muted"} />
+                  <Text class={`text-sm font-medium ${format() === item().value ? "text-app-accent" : "text-app-text-secondary"}`}>{te(item().label)}</Text>
+                  <Text class="text-center text-xs text-app-text-muted">{te(`${item().label}Description`)}</Text>
+                </BaseButton>
+              )}
+            </Each>
+          </View>
+        </If>
+        <If when={state() === "exporting"}>{status("loaderCircle", "app-accent", () => te("exporting"))}</If>
+        <If when={state() === "success"}>{status("circleCheck", "app-text-secondary", () => te("success"))}</If>
+        <If when={state() === "error"}>{status("circleAlert", "app-status-danger", () => errorMessage() || te("error"))}</If>
+      </View>
     </Dialog>
   );
 }

@@ -100,7 +100,7 @@ function Shell() {
   const modal = () => useUIStore().activeModal;
   const { openModal, closeModal } = useUIStore.getState();
   return (
-    <View class="flex-1 flex-row overflow-hidden bg-app-sidebar text-[13px] text-app-text">
+    <View class="flex-1 flex-row overflow-hidden bg-app-sidebar">
       <View desktop={{ windowDrag: true }} accessibilityLabel={zh() ? "主导航" : "Main navigation"} class="w-[208px] shrink-0 border-r border-app-border px-4 pt-10 pb-4">
         <BaseButton onPress={() => navigate({ name: "dashboard" })} class="flex-row items-center gap-[9px] px-2.5 pt-[9px] pb-[22px]">
           <Image src={logo} style={{ width: 23, height: 23, borderRadius: 6 }} />
@@ -195,7 +195,8 @@ function App() {
     },
   });
   return (
-    <View class="flex-1 bg-app-bg">
+    // 全应用的文字基准：13px、1.5 倍行高（浏览器里由 body 继承而来），浮层与小窗一并继承。
+    <View class="flex-1 bg-app-bg text-[13px] leading-[1.5] text-app-text">
       <If when={editorId()} else={<Shell />}>
         {(id) => (
           // 每份简历一个编辑器实例：换简历时整块重建。

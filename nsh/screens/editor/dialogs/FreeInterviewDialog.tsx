@@ -1,4 +1,4 @@
-import { cleanup, effect, Scroll, type ScrollRef, signal, Text, View } from "nsh";
+import { cleanup, effect, Scroll, type ScrollRef, signal, Text, View, windowSize } from "nsh";
 import { Input as BaseInput } from "nsh/base";
 import { t } from "nsh/i18n";
 import { appendDelta, type StreamEvent, textOf } from "../../../lib/ai/chat";
@@ -154,7 +154,7 @@ export function FreeInterviewDialog(props: { open: boolean; onClose: () => void 
   };
 
   return (
-    <Dialog open={props.open} flush width={900} height={720} title={ti("title")} closeLabel={t("common.cancel")} onClose={props.onClose}>
+    <Dialog open={props.open} flush width={900} height={windowSize().height * 0.8} title={ti("title")} closeLabel={t("common.cancel")} onClose={props.onClose}>
       <If when={!started()}>
         <View class="shrink-0 border-b border-app-border p-3">
           <WorkspaceAssistant
@@ -174,6 +174,7 @@ export function FreeInterviewDialog(props: { open: boolean; onClose: () => void 
               <View class="gap-1.5">
                 <Label>{ti("application")}</Label>
                 <Select
+                  size="sm"
                   label={ti("application")}
                   value={applicationId()}
                   disabled={started()}
@@ -182,14 +183,14 @@ export function FreeInterviewDialog(props: { open: boolean; onClose: () => void 
                 />
               </View>
             </If>
-            <Text class="rounded-lg bg-app-surface-muted p-3 text-xs leading-6 text-app-text-muted">可以直接开始，面试官会先围绕简历提问。选择投递记录可自动带入公司与岗位。</Text>
+            <View class="rounded-lg bg-app-surface-muted p-3"><Text class="text-xs leading-6 text-app-text-muted">可以直接开始，面试官会先围绕简历提问。选择投递记录可自动带入公司与岗位。</Text></View>
             <If when={!started()}>
               <View class="gap-1.5">
                 <Text class="text-xs text-app-text">练习重点（可选）</Text>
                 <Textarea value={setup().focus} placeholder="追问项目取舍、系统设计，或先从基础题开始" onChange={(focus) => patch({ focus })} />
               </View>
             </If>
-            <Disclosure title="补充面试方向（可选）" open={directionOpen() || !!setup().company || !!setup().role || !!setup().jd} onToggle={() => directionOpen.update((value) => !value)}>
+            <Disclosure tone="app-text" titleClass="font-medium" contentClass="mt-5 gap-3" title="补充面试方向（可选）" open={directionOpen() || !!setup().company || !!setup().role || !!setup().jd} onToggle={() => directionOpen.update((value) => !value)}>
               <Each of={["company", "role", "round"] as const}>
                 {(key) => (
                   <View class="gap-1.5">
@@ -214,6 +215,7 @@ export function FreeInterviewDialog(props: { open: boolean; onClose: () => void 
                 }
               >
                 <Select
+                  size="sm"
                   label={ti("channel")}
                   value={settings().activeChannelId ?? ""}
                   options={configuredChannels().map((c) => ({ value: c.id, label: c.name }))}
@@ -227,7 +229,7 @@ export function FreeInterviewDialog(props: { open: boolean; onClose: () => void 
             <If when={configuredChannels().length > 0 && shortlist().length > 0}>
               <View class="gap-1.5">
                 <Label>{ti("model")}</Label>
-                <Select label={ti("model")} value={selectedModel() || activeChannel()?.model || ""} options={shortlist().map((m) => ({ value: m, label: m }))} onChange={selectedModel.set} />
+                <Select size="sm" label={ti("model")} value={selectedModel() || activeChannel()?.model || ""} options={shortlist().map((m) => ({ value: m, label: m }))} onChange={selectedModel.set} />
               </View>
             </If>
             <View class="mt-1 gap-2">
@@ -243,15 +245,22 @@ export function FreeInterviewDialog(props: { open: boolean; onClose: () => void 
           </View>
         </Scroll>
         <View class="min-w-0 flex-1">
-          <Scroll ref={scroll} class="min-h-0 flex-1">
-            <If when={started()} else={<Text class="px-6 py-16 text-center text-[13px] text-app-text-muted">{ti("emptyHint")}</Text>}>
+          <If
+            when={started()}
+            else={
+              <View class="min-h-0 flex-1 items-center justify-center px-10 py-4">
+                <Text class="text-center text-[13px] text-app-text-muted">{ti("emptyHint")}</Text>
+              </View>
+            }
+          >
+            <Scroll ref={scroll} class="min-h-0 flex-1">
               <View class="gap-4 p-4">
                 <Each of={messages()} key={(message) => message.id}>
                   {(message, index) => <AIMessage message={message()} streaming={loading() && message().role === "assistant" && index() === messages().length - 1} />}
                 </Each>
               </View>
-            </If>
-          </Scroll>
+            </Scroll>
+          </If>
           <View class="shrink-0 flex-row items-end gap-2 border-t border-app-border p-3">
             <BaseInput
               multiline

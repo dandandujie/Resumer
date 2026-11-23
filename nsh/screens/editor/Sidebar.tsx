@@ -124,7 +124,7 @@ export function Sidebar(props: {
         <If when={available().length > 0}>
           <View class="my-3 h-px bg-app-border" />
           <View class="px-2 pb-4">
-            <Text class="mb-2 px-2 text-xs text-app-text-muted">{ts("addSection")}</Text>
+            <View class="mb-2 px-2"><Text class="text-xs text-app-text-muted">{ts("addSection")}</Text></View>
             <Each of={available()}>
               {(type) => (
                 <BaseButton onPress={() => add(type())} class="flex-row items-center gap-2 rounded-md px-2 py-1.5 transition-colors duration-150 hover:bg-app-hover">

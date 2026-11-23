@@ -135,7 +135,6 @@ export function DesktopNote(props: { onShowMain: () => void }) {
                           <>
                             <If when={experiences().length > 1}>
                               <Select
-                                quiet
                                 label="记录到哪段经历"
                                 value={current().id}
                                 options={experiences().map((item) => ({ value: item.id, label: `${item.company} · ${item.position}` }))}

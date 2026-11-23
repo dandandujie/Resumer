@@ -139,16 +139,18 @@ export function ResumeWorkspace(props: { id: string }) {
         </Panel>
       </If>
       <If when={!loading() && !loadError()}>
-        <Panel class="flex-row items-center justify-between gap-3">
-          <PanelTitle
-            title={base()?.title || current()?.baseTitle || ""}
-            description={base() ? l("基础简历 · 持续积累完整经历", "Base resume · your full experience") : l("基础简历已删除，已有定向稿与来源快照仍保留。", "Base deleted. Existing versions and their source snapshots are retained.")}
-          />
-          <If when={base()}>
-            <Button variant="outline" size="sm" trailingIcon="arrowUpRight" onPress={() => navigate({ name: "editor", id: base()!.id })}>
-              {l("编辑基础简历", "Edit base")}
-            </Button>
-          </If>
+        <Panel>
+          <View class="mb-3 flex-row items-center justify-between gap-3">
+            <PanelTitle
+              title={base()?.title || current()?.baseTitle || ""}
+              description={base() ? l("基础简历 · 持续积累完整经历", "Base resume · your full experience") : l("基础简历已删除，已有定向稿与来源快照仍保留。", "Base deleted. Existing versions and their source snapshots are retained.")}
+            />
+            <If when={base()}>
+              <Button variant="outline" size="sm" trailingIcon="arrowUpRight" onPress={() => navigate({ name: "editor", id: base()!.id })}>
+                {l("编辑基础简历", "Edit base")}
+              </Button>
+            </If>
+          </View>
         </Panel>
         <If when={base()}>
           <Panel class="gap-4">
@@ -207,8 +209,8 @@ export function ResumeWorkspace(props: { id: string }) {
           >
             <Each of={targets()} key={(target) => target.resumeId}>
               {(target) => (
-                <Panel class="gap-3">
-                  <View class="flex-row items-start justify-between gap-3">
+                <Panel>
+                  <View class="mb-3 flex-row items-center justify-between gap-3">
                     <View class="min-w-0 flex-1">
                       <Text class="text-sm font-semibold tracking-[-0.15px] text-app-text">{resumes().find((item) => item.id === target().resumeId)?.title || l("定向稿", "Version")}</Text>
                       <Text class="mt-1 text-xs text-app-text-muted">{target().context?.goal ?? ""}</Text>

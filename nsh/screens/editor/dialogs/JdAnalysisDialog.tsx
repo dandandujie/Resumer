@@ -101,7 +101,7 @@ function ResultView(props: { result: JdAnalysisResult; jobDescription?: string }
       <View accessibilityLabel="岗位匹配依据" class="gap-3">
         <Heading>逐项核对原文</Heading>
         <Text class="text-xs text-app-text-muted">分数仅供参考；请结合岗位要求、简历证据与待补信息判断。</Text>
-        <If when={result().checks?.length} else={<Text class="rounded-lg border border-app-border p-3 text-xs text-app-text-muted">这份历史分析没有逐项原文依据，可重新分析后核对。</Text>}>
+        <If when={result().checks?.length} else={<View class="rounded-lg border border-app-border p-3"><Text class="text-xs text-app-text-muted">这份历史分析没有逐项原文依据，可重新分析后核对。</Text></View>}>
           <Each of={result().checks ?? []}>
             {(check) => (
               <View class="gap-2 rounded-lg border border-app-border p-3">
@@ -377,7 +377,7 @@ export function JdAnalysisDialog(props: { open: boolean; resumeId: string; onClo
                     jobDescription.set(application.jd);
                   }}
                 />
-                <Disclosure title="公司与岗位（可选）" open={targetOpen() || !!company() || !!role()} onToggle={() => targetOpen.update((open) => !open)}>
+                <Disclosure contentClass="" title="公司与岗位（可选）" open={targetOpen() || !!company() || !!role()} onToggle={() => targetOpen.update((open) => !open)}>
                   <View class="grid grid-cols-2 gap-2">
                     <View class="gap-1">
                       <Text class="text-xs text-app-text-muted">{tj("company")}</Text>

@@ -211,9 +211,11 @@ export function WorkspaceAssistant(props: {
           />
         </View>
         <If when={error()}>
-          <Text role="alert" class="px-3 pb-3 text-xs text-destructive">
-            {error()}
-          </Text>
+          <View class="px-3 pb-3">
+            <Text role="alert" class="text-xs text-destructive">
+              {error()}
+            </Text>
+          </View>
         </If>
         <If when={!open() && proposal()}>
           <Button variant="ghost" size="xs" class="mx-3 mb-3 self-start" onPress={() => open.set(true)}>
@@ -234,7 +236,7 @@ export function WorkspaceAssistant(props: {
               </View>
             </If>
             <If when={earlier().length > 0}>
-              <Disclosure title={`此前讨论 · ${earlier().length}`} open={earlierOpen()} onToggle={() => earlierOpen.update((value) => !value)}>
+              <Disclosure contentClass="mt-2 gap-2" title={`此前讨论 · ${earlier().length}`} open={earlierOpen()} onToggle={() => earlierOpen.update((value) => !value)}>
                 <Each of={earlier()}>
                   {(turn) => (
                     <View class="rounded-md bg-app-surface-muted p-2">

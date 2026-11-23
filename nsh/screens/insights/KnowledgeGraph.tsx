@@ -81,7 +81,7 @@ export function KnowledgeGraph(props: { nodes: GraphNodeDatum[]; edges: GraphLin
   const zoom = (factor: number) => view.update((value) => ({ ...value, scale: Math.max(MIN_SCALE, Math.min(MAX_SCALE, value.scale * factor)) }));
 
   return (
-    <View testID="knowledge-graph" class="min-h-[520px] flex-1 overflow-hidden rounded-2xl border border-app-border bg-app-surface-muted">
+    <View testID="knowledge-graph" class="min-h-[520px] flex-1 overflow-hidden rounded-2xl border border-app-border">
       <Canvas
         {...pan}
         class="min-h-[520px] flex-1"

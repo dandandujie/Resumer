@@ -74,7 +74,7 @@ export function Knowledge() {
   };
 
   return (
-    <View testID="knowledge" class="min-h-0 flex-1 px-8 pt-[30px] pb-6">
+    <View testID="knowledge" class="min-h-0 flex-1 px-6 pt-3.5 pb-[22px]">
       <If when={view() === "library"}>
         <View class="mb-4 shrink-0 flex-row flex-wrap items-end justify-between gap-3.5">
           <View>

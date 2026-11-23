@@ -106,10 +106,10 @@ export function MockItem(props: { mock: MockInterview; onRemove: () => void }) {
         <View class="gap-2 border-t border-app-border px-3 py-2">
           <If when={props.mock.feedback}>
             <Text class="text-xs text-app-text-muted">{tj("mockFeedback")}</Text>
-            <Text class="rounded-md bg-app-surface-muted/40 p-2.5 text-xs leading-relaxed text-app-text">{props.mock.feedback}</Text>
+            <View class="rounded-md bg-app-surface-muted/40 p-2.5"><Text class="text-xs leading-relaxed text-app-text">{props.mock.feedback}</Text></View>
           </If>
           <If when={props.mock.transcript}>
-            <Disclosure title={tj("mockTranscript")} open={transcriptOpen()} onToggle={() => transcriptOpen.update((value) => !value)}>
+            <Disclosure class="rounded-md border border-app-border px-3 py-1.5" tone="app-text" titleClass="font-medium" contentClass="mt-1.5 pb-1.5" title={tj("mockTranscript")} open={transcriptOpen()} onToggle={() => transcriptOpen.update((value) => !value)}>
               <Text class="text-[11px] leading-relaxed text-app-text-muted">{props.mock.transcript}</Text>
             </Disclosure>
           </If>
@@ -127,10 +127,10 @@ function RoundEditor(props: { index: number; round: InterviewRound; highlighted:
       <View class="mb-2 flex-row items-center gap-2">
         <Text class="shrink-0 text-[11px] font-semibold text-app-text-muted">{`#${props.index + 1}`}</Text>
         <Input class="min-w-0 flex-1" value={round().round} placeholder={tj("fieldRoundPlaceholder")} onChange={(value) => props.onChange({ round: value })} />
-        <Select class="w-24" label={tj("fieldRoundPlaceholder")} value={round().format ?? "video"} options={INTERVIEW_FORMATS.map((f) => ({ value: f, label: tj(FORMAT_KEY[f]) }))} onChange={(format: InterviewFormat) => props.onChange({ format })} />
+        <Select size="sm" class="w-24" label={tj("fieldRoundPlaceholder")} value={round().format ?? "video"} options={INTERVIEW_FORMATS.map((f) => ({ value: f, label: tj(FORMAT_KEY[f]) }))} onChange={(format: InterviewFormat) => props.onChange({ format })} />
         <Button variant="ghost" size="icon-xs" icon="trash2" label={t("common.delete")} onPress={props.onRemove} />
       </View>
-      <Disclosure title="时间、地点与面试官（按需补充）" open={moreOpen()} onToggle={() => moreOpen.update((value) => !value)}>
+      <Disclosure class="py-1" contentClass="mt-3" title="时间、地点与面试官（按需补充）" open={moreOpen()} onToggle={() => moreOpen.update((value) => !value)}>
         <View class="grid grid-cols-2 gap-3">
           <Field label={tj("fieldScheduledAt")}>
             <DateField time label={tj("fieldScheduledAt")} value={round().scheduledAt || ""} onChange={(scheduledAt) => props.onChange({ scheduledAt })} />
@@ -176,17 +176,21 @@ function ApplicationPractices(props: { applicationId: string; onOpen: (session: 
           <Each of={items()} key={(session) => session.id}>
             {(session) => (
               <Disclosure
+                class="rounded-lg border border-app-border p-3"
+                tone="app-text"
+                titleClass="leading-6"
+                contentClass="mt-2 gap-2"
                 title={`${session().target?.label || "综合练习"} · ${session().status === "done" ? "已结束" : "可继续"} · ${new Date(session().createdAt * 1000).toLocaleDateString()}`}
                 open={opened() === session().id}
                 onToggle={() => opened.set(opened() === session().id ? null : session().id)}
               >
                 <Text class="text-xs leading-6 text-app-text-muted">{`依据版本：${session().resumeVersionId}`}</Text>
-                {session().target ? <Text class="border-l-2 border-app-border pl-2 text-xs leading-6 text-app-text">{plainText(session().target!.text)}</Text> : null}
+                {session().target ? <View class="border-l-2 border-app-border pl-2"><Text class="text-xs leading-6 text-app-text">{plainText(session().target!.text)}</Text></View> : null}
                 {session().summary ? <Text class="text-xs leading-6 text-app-text">{session().summary!.summary}</Text> : null}
                 <Button size="sm" variant="outline" class="self-start" onPress={() => props.onOpen(session())}>
                   打开练习 / 复盘
                 </Button>
-                <Disclosure title="完整问答（原简历删除后仍保留）" open={transcript() === session().id} onToggle={() => transcript.set(transcript() === session().id ? null : session().id)}>
+                <Disclosure titleClass="leading-6" contentClass="gap-2" title="完整问答（原简历删除后仍保留）" open={transcript() === session().id} onToggle={() => transcript.set(transcript() === session().id ? null : session().id)}>
                   <Each of={session().rounds} key={(round) => round.id}>
                     {(round) => (
                       <View class="border-t border-app-border pt-2">
@@ -290,10 +294,10 @@ export function ApplicationEditor(props: {
   return (
     <View testID="application-editor" class="w-full max-w-[820px] gap-4">
       <If when={reflection()?.status === "running"}>
-        <Text class="rounded-md bg-app-surface-muted p-2 text-xs text-app-text">{tj("reflecting")}</Text>
+        <View class="rounded-md bg-app-surface-muted p-2"><Text class="text-xs text-app-text">{tj("reflecting")}</Text></View>
       </If>
       <If when={reflection()?.status === "error"}>
-        <Text role="alert" class="rounded-md bg-app-status-danger/10 p-2 text-xs text-app-status-danger">{reflection()?.error ?? ""}</Text>
+        <View class="rounded-md bg-app-status-danger/10 p-2"><Text role="alert" class="text-xs text-app-status-danger">{reflection()?.error ?? ""}</Text></View>
       </If>
       <If when={reflection()?.status === "done" ? reflection()?.result : undefined}>
         {(result) => (
@@ -318,9 +322,10 @@ export function ApplicationEditor(props: {
         {(proposal) => <KnowledgeProposalCard path={proposal().path} content={proposal().content} reason={proposal().reason} onResolved={() => journal.resolveKnowledgeProposal(proposal().id)} />}
       </Each>
 
-      <View class="flex-row items-center gap-2.5">
-        <View class="min-w-0 flex-1">
+      <View class="flex-row items-center gap-2.5 bg-app-surface py-2.5">
+        <View class="min-w-0 flex-1 flex-row">
           <Segments
+            fill
             label={tj("detailsOverview")}
             value={tab()}
             options={[
@@ -413,7 +418,7 @@ export function ApplicationEditor(props: {
                 </View>
               )}
             </If>
-            <Disclosure title={zh() ? "针对这个岗位准备" : "Prepare for this role"} open={prepareOpen()} onToggle={() => prepareOpen.update((value) => !value)}>
+            <Disclosure class="py-[9px]" tone="app-text-secondary" title={zh() ? "针对这个岗位准备" : "Prepare for this role"} open={prepareOpen()} onToggle={() => prepareOpen.update((value) => !value)}>
               <View class="flex-row flex-wrap items-center gap-2">
                 <ToolButton icon="fileSearch" label={tj("actionJdAnalysis")} disabled={!hasResume() || !app().jd.trim()} hint={needs() ?? (!app().jd.trim() ? tj("actionNeedsJd") : undefined)} onPress={() => launch("jd-analysis")} />
                 <ToolButton icon="penLine" label={tj("actionCoverLetter")} disabled={!hasResume()} hint={needs()} onPress={() => launch("cover-letter")} />
@@ -429,7 +434,7 @@ export function ApplicationEditor(props: {
             </Disclosure>
           </View>
 
-          <Disclosure title="更多投递信息 · 简历、渠道、跟进与联系人（选填）" open={optionalOpen()} onToggle={() => optionalOpen.update((value) => !value)}>
+          <Disclosure class="rounded-xl border border-app-border p-3" tone="app-text" titleClass="font-medium" title="更多投递信息 · 简历、渠道、跟进与联系人（选填）" open={optionalOpen()} onToggle={() => optionalOpen.update((value) => !value)}>
             <View class="grid grid-cols-2 gap-3">
               <If when={props.resumes}>
                 <Field label={tj("fieldResume")}>
@@ -481,7 +486,7 @@ export function ApplicationEditor(props: {
                 {tj("addRound")}
               </Button>
             </View>
-            <If when={app().interviews.length > 0} else={<Text class="rounded-md border border-dashed border-app-border px-3 py-3 text-center text-xs text-app-text-muted">{tj("noRounds")}</Text>}>
+            <If when={app().interviews.length > 0} else={<View class="rounded-md border border-dashed border-app-border px-3 py-3"><Text class="text-center text-xs text-app-text-muted">{tj("noRounds")}</Text></View>}>
               <View class="gap-2">
                 <Each of={app().interviews} key={(round) => round.id}>
                   {(round, index) => (
@@ -516,6 +521,7 @@ export function ApplicationEditor(props: {
           <View class="flex-row items-center justify-between">
             <Heading>{tj("fieldOutcome")}</Heading>
             <Select
+              size="sm"
               class="w-36"
               label={tj("fieldOutcome")}
               value={app().outcome?.result ?? NONE}

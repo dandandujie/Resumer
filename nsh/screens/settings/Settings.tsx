@@ -31,7 +31,7 @@ const LOCALES: { value: AppLocale; label: string }[] = [
 const APPEARANCES: { value: Appearance; label: string; side: string; block: string; paper: string }[] = [
   { value: "light", label: "浅色", side: "#e4e4e8", block: "#f0f0f2", paper: "#ffffff" },
   { value: "dark", label: "深色", side: "#26262d", block: "#33333c", paper: "#101014" },
-  { value: "system", label: "跟随系统", side: "#e4e4e8", block: "#33333c", paper: "#ffffff" },
+  { value: "system", label: "跟随系统", side: "#e4e4e8", block: "#f0f0f2", paper: "#ffffff" },
 ];
 const AUTO_SAVE_MIN_MS = 300;
 const AUTO_SAVE_MAX_MS = 5000;
@@ -56,7 +56,7 @@ function SectionTitle(props: { icon?: IconName; title: string; description?: str
 function Radio(props: { checked: boolean; title: string; note?: string; onPress: () => void }) {
   return (
     <BaseButton selected={props.checked} accessibilityLabel={props.title} onPress={props.onPress} class="min-w-0 flex-1 flex-row items-center gap-2 focus:outline-2 focus:outline-app-accent">
-      <View class={`size-3.5 items-center justify-center rounded-full border ${props.checked ? "border-app-text" : "border-app-border"}`}>
+      <View class={`size-3.5 items-center justify-center rounded-full border ${props.checked ? "border-app-text" : "border-app-text-muted"}`}>
         {props.checked ? <View class="size-2 rounded-full bg-app-text" /> : null}
       </View>
       <Text class="text-sm font-medium text-app-text">{props.title}</Text>
@@ -281,10 +281,9 @@ function GeneralPage() {
               >
                 {/* 缩略图画的是浅/深色界面的示意，颜色固定，不随当前外观变化。 */}
                 <View class="h-[62px] flex-row overflow-hidden rounded-[5px] border border-black/7" style={{ backgroundColor: item().paper }}>
+                  {item().value === "system" ? <View class="absolute inset-y-0 right-0 w-1/2 bg-[#141418]" /> : null}
                   <View class="w-[26%]" style={{ backgroundColor: item().side }} />
-                  <View class="flex-1" style={{ backgroundColor: item().value === "system" ? "#141418" : item().paper }}>
-                    <View class="mx-2.5 my-[11px] h-[17px] rounded-[3px]" style={{ backgroundColor: item().block }} />
-                  </View>
+                  <View class="mx-2.5 my-[11px] h-[17px] flex-1 rounded-[3px]" style={{ backgroundColor: item().block }} />
                 </View>
                 <View class="flex-row items-center justify-between">
                   <Text class="text-xs text-app-text">{item().label}</Text>
@@ -298,18 +297,18 @@ function GeneralPage() {
         </View>
       </View>
       <View accessibilityLabel={ts("general")} class="flex-row flex-wrap items-center gap-x-6 gap-y-4 rounded-xl border border-app-border p-4">
-        <View class="flex-row items-center gap-3">
+        <View class="flex-row items-center gap-4">
           <Text class="text-sm text-app-text">{ts("language")}</Text>
-          <Select quiet class="w-28" label={ts("language")} value={appLocale()} options={LOCALES} onChange={changeLocale} />
+          <Select icon="globe" label={ts("language")} value={appLocale()} options={LOCALES} onChange={changeLocale} />
         </View>
         <View class="flex-row items-center gap-2">
           <Text class="text-sm text-app-text">{ts("editorTab.autoSave")}</Text>
           <Switch label={ts("editorTab.autoSave")} checked={s().autoSave} onChange={(value) => useSettingsStore.getState().setAutoSave(value)} />
         </View>
-        <View class={`flex-row items-center gap-2 ${s().autoSave ? "" : "opacity-50"}`}>
+        <View class="flex-row items-center gap-2">
           <Text class="text-sm text-app-text">{ts("editorTab.autoSaveInterval")}</Text>
           <Text class="min-w-10 text-sm text-app-text tabular-nums">{`${(s().autoSaveInterval / 1000).toFixed(1)} s`}</Text>
-          <Slider class="w-24" label={ts("editorTab.autoSaveInterval")} value={s().autoSaveInterval} min={AUTO_SAVE_MIN_MS} max={AUTO_SAVE_MAX_MS} step={AUTO_SAVE_STEP_MS} onChange={(value) => s().autoSave && useSettingsStore.getState().setAutoSaveInterval(value)} />
+          <Slider class="w-24" label={ts("editorTab.autoSaveInterval")} value={s().autoSaveInterval} min={AUTO_SAVE_MIN_MS} max={AUTO_SAVE_MAX_MS} step={AUTO_SAVE_STEP_MS} onChange={(value) => useSettingsStore.getState().setAutoSaveInterval(value)} />
         </View>
       </View>
       <SearchSettings />
@@ -463,16 +462,16 @@ function AiPage() {
           <View class="gap-0.5 p-2">
             <Each of={s().channels} key={(channel) => channel.id}>
               {(channel) => (
-                <View class={`flex-row items-center gap-1 rounded-md px-2 py-1 ${channel().id === s().activeChannelId ? "bg-app-accent-soft" : "hover:bg-app-hover"}`}>
+                <View class={`flex-row items-center gap-1.5 rounded-md px-2 py-1.5 ${channel().id === s().activeChannelId ? "bg-app-accent/10" : "hover:bg-app-surface-muted"}`}>
                   <If
                     when={renaming() !== channel().id}
-                    else={<Input autoFocus selectAll class="min-w-0 flex-1" label={ts("ai.channelRename")} value={renameDraft()} onChange={renameDraft.set} onSubmit={commitRename} onBlur={commitRename} onKeyPress={(key) => key === "Escape" && renaming.set(null)} />}
+                    else={<Input autoFocus selectAll class="h-7 min-w-0 flex-1" label={ts("ai.channelRename")} value={renameDraft()} onChange={renameDraft.set} onSubmit={commitRename} onBlur={commitRename} onKeyPress={(key) => key === "Escape" && renaming.set(null)} />}
                   >
-                    <BaseButton onPress={() => set.selectChannel(channel().id)} class="min-w-0 flex-1 py-1 focus:outline-2 focus:outline-app-accent">
+                    <BaseButton onPress={() => set.selectChannel(channel().id)} class="min-w-0 flex-1 focus:outline-2 focus:outline-app-accent">
                       <Text class={`text-[13px] leading-5 ${channel().id === s().activeChannelId ? "font-medium text-app-accent" : "text-app-text"}`}>{channel().name}</Text>
                     </BaseButton>
-                    <Button variant="ghost" size="icon-xs" icon="penLine" label={ts("ai.channelRename")} onPress={() => startRename(channel().id, channel().name)} />
-                    <Button variant="ghost" size="icon-xs" icon="x" label={ts("ai.channelDelete")} onPress={() => set.deleteChannel(channel().id)} />
+                    <Button variant="ghost" size="icon-xs" icon="penLine" label={ts("ai.channelRename")} class="size-7" onPress={() => startRename(channel().id, channel().name)} />
+                    <Button variant="ghost" size="icon-xs" icon="x" label={ts("ai.channelDelete")} class="size-7" onPress={() => set.deleteChannel(channel().id)} />
                   </If>
                 </View>
               )}
@@ -486,7 +485,7 @@ function AiPage() {
         </View>
       </View>
       <Scroll class="min-h-0 min-w-0 flex-1">
-        <If when={active()} else={<Text class="p-10 text-center text-sm text-app-text-muted">{ts("ai.channelNone")}</Text>}>
+        <If when={active()} else={<View class="p-10"><Text class="text-center text-sm text-app-text-muted">{ts("ai.channelNone")}</Text></View>}>
           {(channel) => (
             <View class="max-w-[800px] gap-4 p-5">
               <View class="gap-1.5">
@@ -499,9 +498,9 @@ function AiPage() {
               </View>
               <View class="gap-2">
                 <Label>{ts("ai.apiKey")}</Label>
-                <View class="flex-row items-center gap-1">
-                  <Input testID="channel-api-key" class="min-w-0 flex-1" secret={!showKey()} label={ts("ai.apiKey")} value={channel().apiKey} placeholder={ts("ai.apiKeyPlaceholder")} onChange={(apiKey) => patch({ apiKey })} />
-                  <Button variant="ghost" size="icon-sm" icon={showKey() ? "eyeOff" : "eye"} label={ts("ai.apiKey")} onPress={() => showKey.update((value) => !value)} />
+                <View class="justify-center">
+                  <Input testID="channel-api-key" trailingSpace secret={!showKey()} label={ts("ai.apiKey")} value={channel().apiKey} placeholder={ts("ai.apiKeyPlaceholder")} onChange={(apiKey) => patch({ apiKey })} />
+                  <Button variant="ghost" size="icon-xs" icon={showKey() ? "eyeOff" : "eye"} label={ts("ai.apiKey")} class="absolute right-2" onPress={() => showKey.update((value) => !value)} />
                 </View>
                 <Text class="text-xs text-app-text-muted">{ts("ai.apiKeyHint")}</Text>
               </View>
@@ -527,7 +526,7 @@ function AiPage() {
                   }
                 >
                   <View class="border-b border-app-border p-2">
-                    <Input autoFocus value={modelSearch()} placeholder={t("common.search")} onChange={modelSearch.set} />
+                    <Input plain autoFocus class="h-8" value={modelSearch()} placeholder={t("common.search")} onChange={modelSearch.set} />
                   </View>
                   <Scroll class="max-h-48">
                     <View class="p-1">
@@ -552,7 +551,7 @@ function AiPage() {
                     </View>
                   </Scroll>
                   <View class="border-t border-app-border p-2">
-                    <Input label={ts("ai.defaultModel")} value={s().aiModel} placeholder={ts("ai.modelPlaceholder")} onChange={(model) => patch({ model })} onSubmit={() => modelOpen.set(false)} />
+                    <Input class="h-8" label={ts("ai.defaultModel")} value={s().aiModel} placeholder={ts("ai.modelPlaceholder")} onChange={(model) => patch({ model })} onSubmit={() => modelOpen.set(false)} />
                   </View>
                 </Popover>
               </View>
@@ -566,7 +565,7 @@ function AiPage() {
                 <Text class="text-xs text-app-text-muted">{ts("ai.modelListHint")}</Text>
                 <If
                   when={favorites().length > 0}
-                  else={<Text class="rounded-lg border border-dashed border-app-border px-3 py-4 text-center text-xs text-app-text-muted">{available().length === 0 ? ts("ai.modelListEmpty") : ts("ai.modelListNone")}</Text>}
+                  else={<View class="rounded-lg border border-dashed border-app-border px-3 py-4"><Text class="text-center text-xs text-app-text-muted">{available().length === 0 ? ts("ai.modelListEmpty") : ts("ai.modelListNone")}</Text></View>}
                 >
                   <View class="flex-row flex-wrap gap-1.5">
                     <Each of={favorites()}>
@@ -626,7 +625,7 @@ function AiPage() {
                   </View>
                 }
               >
-                <Input value={pickerSearch()} placeholder={t("common.search")} onChange={pickerSearch.set} />
+                <Input plain class="h-8" value={pickerSearch()} placeholder={t("common.search")} onChange={pickerSearch.set} />
                 <Scroll class="max-h-[360px]">
                   <View class="gap-0.5">
                     <If when={matching(pickerSearch()).length === 0}>
@@ -661,7 +660,7 @@ export function Settings() {
         <Button variant="ghost" size="sm" icon="arrowLeft" class="mb-4 justify-start self-start" onPress={close}>
           返回应用
         </Button>
-        <Text class="mx-2.5 mb-[7px] text-[10px] font-semibold tracking-[1.1px] text-app-text-muted">SETTINGS</Text>
+        <Text class="mx-2.5 mt-[13px] mb-[7px] text-[10px] font-semibold tracking-[1.1px] text-app-text-muted">SETTINGS</Text>
         <View class="gap-[3px]">
           <Each of={TABS}>
             {(item) => (
@@ -676,7 +675,7 @@ export function Settings() {
             )}
           </Each>
         </View>
-        <Text class="mt-auto px-3 py-4 text-[10px] text-app-text-muted">Resumer · 本机偏好设置</Text>
+        <View class="mt-auto px-3 py-4"><Text class="text-[10px] text-app-text-muted">Resumer · 本机偏好设置</Text></View>
       </View>
       <View class="min-w-0 flex-1 overflow-hidden rounded-tl-[14px] bg-app-bg">
         <View class="mx-auto w-full max-w-[1000px] shrink-0 px-6 pt-12 pb-5">

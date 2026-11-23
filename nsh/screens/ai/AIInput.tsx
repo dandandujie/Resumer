@@ -43,7 +43,7 @@ export function AIInput(props: {
           placeholder={props.placeholder ?? ta("placeholder")}
           onChange={({ value }) => props.onChange(value)}
           onSubmit={props.onSubmit}
-          class="min-h-[52px] max-h-40 px-4 pt-3 pb-2 text-sm text-app-text placeholder:text-app-text-muted"
+          class="mb-[5px] min-h-[60px] max-h-40 px-4 pt-3 pb-2 text-sm text-app-text placeholder:text-app-text-muted"
         />
         <View class="flex-row items-center justify-between gap-2 px-3 pb-2.5">
           <View class="min-w-0 flex-1 items-start">
@@ -58,7 +58,7 @@ export function AIInput(props: {
               <Popover
                 open={optionsOpen()}
                 onOpenChange={optionsOpen.set}
-                class="w-64 gap-3 p-3"
+                class="w-72 gap-3 p-4"
                 trigger={
                   <Button size="xs" variant="ghost" trailingIcon="chevronDown" disabled={props.loading} class="max-w-full shrink" label={zh() ? "模型与渠道" : "Model and channel"}>
                     {`${zh() ? "AI 设置" : "AI settings"}  ${props.needsModelSetup ? ta("needModelSetup") : props.effectiveModel || ta("model")}`}
