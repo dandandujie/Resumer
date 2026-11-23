@@ -9,5 +9,6 @@
       "*": ["./.nsh/types/*.d.ts"]
     }
   },
-  "include": ["**/*.ts", "**/*.tsx"]
+  // 通配符不匹配以点开头的目录，验收走查单独列出。
+  "include": ["**/*.ts", "**/*.tsx", ".acceptance/**/*.tsx"]
 }
