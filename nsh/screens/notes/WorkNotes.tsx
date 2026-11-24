@@ -9,6 +9,7 @@ import { Button } from "../../ui/Button";
 import { Checkbox, Disclosure } from "../../ui/Controls";
 import { DateField, Input, Select } from "../../ui/Field";
 import { Icon } from "../../ui/Icon";
+import { PageTitle } from "../../ui/Page";
 import { NoteComposer } from "./NoteComposer";
 import { NoteRecall } from "./NoteRecall";
 import { ReminderSettings } from "./ReminderSettings";
@@ -85,7 +86,7 @@ export function WorkNotes() {
                 我的经历
               </Button>
             </If>
-            <Text class="text-[26px] leading-[1.3] font-[650] tracking-[-0.7px] text-app-text">{experience()?.company ?? "我的经历"}</Text>
+            <PageTitle>{experience()?.company ?? "我的经历"}</PageTitle>
             <Text class="mt-2 text-sm text-app-text-muted">
               {experience() ? `${experience()!.position} · ${KIND_LABEL[experience()!.kind]} · ${experience()!.startedOn} 开始` : "从正在做的工作开始，把值得留下的细节放回这段经历。"}
             </Text>

@@ -42,42 +42,57 @@
   },
   "scaleRules": [
     {
-      "selector": "html[data-design=\"stats\"]",
-      "properties": {
-        "font-size": "16px"
-      }
+      "rule": "根尺寸 16px（nsh 的 rem 默认值，不得改写）",
+      "file": "nsh/theme.json",
+      "absent": "\"rem\""
     },
     {
-      "selector": "[data-design=\"stats\"] body, div[data-design=\"stats\"]",
-      "properties": {
-        "font-size": "13px"
-      }
+      "rule": "工作区基准字号 13px",
+      "file": "nsh/App.tsx",
+      "contains": "text-[13px] leading-[1.5]"
     },
     {
-      "selector": ".app-sidebar",
-      "properties": {
-        "width": "208px"
-      }
+      "rule": "主导航宽 208px",
+      "file": "nsh/theme.json",
+      "token": "sidebar-width",
+      "value": "208px"
     },
     {
-      "selector": ".app-page-title",
-      "properties": {
-        "font-size": "26px",
-        "font-weight": "650"
-      }
+      "rule": "主导航使用宽度变量",
+      "file": "nsh/App.tsx",
+      "contains": "w-(--sidebar-width)"
     },
     {
-      "selector": ".app-panel",
-      "properties": {
-        "border-radius": "14px"
-      }
+      "rule": "页面标题 26px / 650",
+      "file": "nsh/ui/Page.tsx",
+      "contains": "text-[26px] leading-[1.3] font-[650]"
     },
     {
-      "selector": "html[data-design=\"stats\"] [data-ui-button]",
-      "properties": {
-        "font-size": "12px",
-        "border-radius": "8px"
-      }
+      "rule": "面板圆角 14px",
+      "file": "nsh/theme.json",
+      "token": "radius-panel",
+      "value": "14px"
+    },
+    {
+      "rule": "面板使用圆角变量",
+      "file": "nsh/ui/Overlay.tsx",
+      "contains": "rounded-(--radius-panel)"
+    },
+    {
+      "rule": "按钮字号 12px",
+      "file": "nsh/ui/Button.tsx",
+      "contains": "text-xs font-medium"
+    },
+    {
+      "rule": "控件圆角 8px",
+      "file": "nsh/theme.json",
+      "token": "radius-control",
+      "value": "8px"
+    },
+    {
+      "rule": "按钮使用圆角变量",
+      "file": "nsh/ui/Button.tsx",
+      "contains": "rounded-(--radius-control)"
     }
   ],
   "buttonVariants": [
@@ -89,21 +104,19 @@
     "destructive"
   ],
   "scanDirectories": [
-    "src/pages",
-    "src/components",
-    "src/styles"
+    "nsh/App.tsx",
+    "nsh/screens",
+    "nsh/ui",
+    "nsh/lib"
   ],
   "contentAppearanceExceptions": [
     {
-      "path": "src/components/preview/",
+      "path": "nsh/lib/paper/",
       "reason": "简历纸张由用户简历主题控制，可使用独立颜色与字体。"
-    },
-    {
-      "path": "src/components/dashboard/template-thumbnail.tsx",
-      "reason": "缩略图展示简历模板，不是应用按钮或品牌色。"
     }
   ],
   "authorization": "User explicitly requested comprehensive redesign based on FlowAI reference in this chat",
   "approvalScope": "User-authorized reference and design direction; implementation visually rechecked",
-  "referenceSha256": "f22bf52cc69b775e07ab9b79ed744054adf7124ef91574236d0d33cd112b99a8"
+  "referenceSha256": "f22bf52cc69b775e07ab9b79ed744054adf7124ef91574236d0d33cd112b99a8",
+  "implementation": "2026-11-23 应用迁至 nsh 后，尺度规则、扫描目录与纸张例外改为指向 nsh/ 下的位置；色值、尺度数值、按钮变体与版本状态未变。"
 }

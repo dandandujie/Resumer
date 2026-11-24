@@ -13,6 +13,7 @@ import { Popover, Slider, Switch } from "../../ui/Controls";
 import { Input, Label, Select } from "../../ui/Field";
 import { Icon, type IconName } from "../../ui/Icon";
 import { confirm, Dialog } from "../../ui/Overlay";
+import { Eyebrow, PageDescription, PageTitle } from "../../ui/Page";
 import { toast } from "../../ui/Toast";
 
 type Tab = "general" | "ai" | "speech";
@@ -658,7 +659,7 @@ export function Settings() {
   const close = () => useUIStore.getState().closeModal();
   return (
     <View testID="settings" class="absolute inset-0 flex-row bg-app-sidebar">
-      <View desktop={{ windowDrag: true }} class="w-[208px] shrink-0 px-2.5 pb-2.5 pt-11">
+      <View desktop={{ windowDrag: true }} class="w-(--sidebar-width) shrink-0 px-2.5 pb-2.5 pt-11">
         <Button variant="ghost" size="sm" icon="arrowLeft" class="mb-4 justify-start self-start" onPress={close}>
           返回应用
         </Button>
@@ -681,9 +682,9 @@ export function Settings() {
       </View>
       <View class="min-w-0 flex-1 overflow-hidden rounded-tl-[14px] bg-app-bg">
         <View class="mx-auto w-full max-w-[1000px] shrink-0 px-6 pt-12 pb-5">
-          <Text class="mb-[5px] text-[10px] font-semibold tracking-[1.2px] text-app-text-muted">SETTINGS</Text>
-          <Text class="text-[26px] leading-[1.3] font-[650] tracking-[-0.7px] text-app-text">{current().label()}</Text>
-          <Text class="mt-2 text-[13px] leading-[1.6] text-app-text-muted">{current().description}</Text>
+          <Eyebrow>SETTINGS</Eyebrow>
+          <PageTitle>{current().label()}</PageTitle>
+          <PageDescription>{current().description}</PageDescription>
         </View>
         <If when={tab() === "ai"} else={
           <Scroll class="min-h-0 flex-1">

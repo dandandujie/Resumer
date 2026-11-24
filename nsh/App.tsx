@@ -2,6 +2,7 @@ import { cleanup, effect, Image, keymap, mount, Scroll, setColorScheme, signal, 
 import { Button as BaseButton } from "nsh/base";
 import { Application, currentWindow, titleBar, Tray } from "nsh/desktop";
 import { t } from "nsh/i18n";
+import Sora from "./assets/fonts/sora-latin-wght-normal.woff2";
 import logo from "./assets/logo-icon.svg";
 import { zh } from "./lib/locale";
 import { listen } from "./lib/native";
@@ -101,7 +102,7 @@ function Shell() {
   const { openModal, closeModal } = useUIStore.getState();
   return (
     <View class="flex-1 flex-row overflow-hidden bg-app-sidebar">
-      <View desktop={{ windowDrag: true }} accessibilityLabel={zh() ? "主导航" : "Main navigation"} class="w-[208px] shrink-0 border-r border-app-border px-4 pt-10 pb-4">
+      <View desktop={{ windowDrag: true }} accessibilityLabel={zh() ? "主导航" : "Main navigation"} class="w-(--sidebar-width) shrink-0 border-r border-app-border px-4 pt-10 pb-4">
         <BaseButton onPress={() => navigate({ name: "dashboard" })} class="flex-row items-center gap-[9px] px-2.5 pt-[9px] pb-[22px]">
           <Image src={logo} style={{ width: 23, height: 23, borderRadius: 6 }} />
           <Text class="text-sm font-[650] tracking-[-0.4px] text-app-text">{APP_NAME}</Text>
@@ -195,8 +196,8 @@ function App() {
     },
   });
   return (
-    // 全应用的文字基准：13px、1.5 倍行高（浏览器里由 body 继承而来），浮层与小窗一并继承。
-    <View class="flex-1 bg-app-bg text-[13px] leading-[1.5] text-app-text">
+    // 全应用的文字基准：13px、1.5 倍行高，英文界面用 Sora、中文界面用系统字体；浮层与小窗一并继承。
+    <View class={`flex-1 bg-app-bg text-[13px] leading-[1.5] text-app-text ${zh() ? "" : `font-[${Sora}]`}`}>
       <If when={editorId()} else={<Shell />}>
         {(id) => (
           // 每份简历一个编辑器实例：换简历时整块重建。

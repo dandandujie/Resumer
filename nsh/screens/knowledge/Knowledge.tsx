@@ -7,6 +7,7 @@ import { useUIStore } from "../../stores/ui-store";
 import { hasUnsaved, useUnsavedStore } from "../../stores/unsaved-store";
 import { Button, Segments } from "../../ui/Button";
 import { Icon } from "../../ui/Icon";
+import { Eyebrow, PageDescription, PageTitle } from "../../ui/Page";
 import { toast } from "../../ui/Toast";
 import { PracticeReviewBoard } from "../practice/Reviews";
 import { AudioWorkbench } from "./AudioWorkbench";
@@ -78,9 +79,9 @@ export function Knowledge() {
       <If when={view() === "library"}>
         <View class="mb-4 shrink-0 flex-row flex-wrap items-end justify-between gap-3.5">
           <View>
-            <Text class="mb-[5px] text-[10px] font-semibold tracking-[1.2px] text-app-text-muted">KNOWLEDGE</Text>
-            <Text class="text-[26px] leading-[1.3] font-[650] tracking-[-0.7px] text-app-text">知识库</Text>
-            <Text class="mt-2 text-[13px] leading-[1.6] text-app-text-muted">按主题整理资料，用标签串联每一次准备。</Text>
+            <Eyebrow>KNOWLEDGE</Eyebrow>
+            <PageTitle>知识库</PageTitle>
+            <PageDescription>按主题整理资料，用标签串联每一次准备。</PageDescription>
           </View>
           <View class="flex-row flex-wrap items-center gap-1.5">
             <KnowledgeDraftMenu revision={revision()} onSelect={draft.set} />

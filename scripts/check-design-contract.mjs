@@ -1,37 +1,28 @@
 // 设计语义守卫；不锁定源文件哈希或把每次功能变更当作重新设计。
-import { readFileSync, readdirSync } from "node:fs";
+// 界面在 nsh/ 下：语义色与圆角等变量在 nsh/theme.json，共享控件在 nsh/ui/，页面在 nsh/screens/。
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve, extname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 export const projectRoot = resolve(
   fileURLToPath(new URL("..", import.meta.url)),
 );
+const THEME = "nsh/theme.json";
+const APP = "nsh/App.tsx";
+const BUTTON = "nsh/ui/Button.tsx";
+/** 只有共享控件目录可以直接使用 nsh 的基础选择器。 */
+const SHARED_CONTROLS = "nsh/ui/";
 const canonical = (s) => s.replace(/'/g, '"').replace(/\s+/g, "").toLowerCase();
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "");
-function declarations(body) {
-  return Object.fromEntries(
-    [...body.matchAll(/([\w-]+)\s*:\s*([^;{}]+);/g)].map(([, key, value]) => [
-      key,
-      value.trim(),
-    ]),
-  );
-}
-function rule(css, selector) {
-  for (const [, selectors, body] of stripComments(css).matchAll(
-    /([^{}]+)\{([^{}]*)\}/g,
-  )) {
-    if (canonical(selectors) === canonical(selector)) return declarations(body);
-  }
-  return {};
-}
-function filesUnder(root, dir) {
+function filesUnder(root, path) {
+  if (statSync(resolve(root, path)).isFile()) return [path];
   const out = [];
-  for (const entry of readdirSync(resolve(root, dir), {
+  for (const entry of readdirSync(resolve(root, path), {
     withFileTypes: true,
   })) {
-    const path = `${dir}/${entry.name}`;
-    if (entry.isDirectory()) out.push(...filesUnder(root, path));
-    else if ([".ts", ".tsx", ".css"].includes(extname(path))) out.push(path);
+    const child = `${path}/${entry.name}`;
+    if (entry.isDirectory()) out.push(...filesUnder(root, child));
+    else if ([".ts", ".tsx", ".css"].includes(extname(child))) out.push(child);
   }
   return out;
 }
@@ -48,40 +39,45 @@ export function checkDesignContract({
   const require = (condition, message) => {
     if (!condition) issues.push(message);
   };
-  const css = read("src/globals.css"),
-    workspace = read("src/styles/workspace.css");
-  const light = rule(css, 'html[data-design="stats"]'),
-    dark = {
-      ...light,
-      ...rule(css, 'html[data-design="stats"][data-appearance="dark"]'),
-    };
+  const theme = JSON.parse(read(THEME)).cssVars;
+  // 契约里的色名带 -- 前缀（CSS 变量的写法），主题文件里不带。
   for (const [mode, expected] of Object.entries(contract.palette))
     for (const [name, value] of Object.entries(expected))
-      require(canonical((mode === "light" ? light : dark)[name] || "") ===
+      require(canonical(theme[mode][name.replace(/^--/, "")] || "") ===
         canonical(value), `${mode} ${name} 偏离已确认颜色 ${value}`);
   for (const entry of contract.scaleRules) {
-    const found = rule(workspace, entry.selector);
-    for (const [name, value] of Object.entries(entry.properties))
-      require(canonical(found[name] || "") ===
-        canonical(value), `${entry.selector} 的 ${name} 偏离设计基线 ${value}`);
+    const text = read(entry.file);
+    if (entry.token)
+      require(canonical(JSON.parse(text).cssVars.theme[entry.token] || "") ===
+        canonical(entry.value), `${entry.rule}：${entry.file} 的 ${entry.token} 偏离设计基线 ${entry.value}`);
+    if (entry.contains)
+      require(text.includes(
+        entry.contains,
+      ), `${entry.rule}：${entry.file} 应包含 ${entry.contains}`);
+    if (entry.absent)
+      require(!text.includes(
+        entry.absent,
+      ), `${entry.rule}：${entry.file} 不应出现 ${entry.absent}`);
   }
-  require(/--font-sans\s*:[^;]*Sora Variable[^;]*PingFang SC/.test(
-    css,
-  ), "应用字体应继续使用 Sora Variable 与中文系统字体回退");
-  require(read("src/main.tsx").includes(
-    "@fontsource-variable/sora",
+  const app = read(APP);
+  // 英文界面用 Sora，中文界面用系统字体：字体文件由 App 导入（导入了才随应用分发），只在非中文时套用。
+  require(/import\s+Sora\s+from\s+"\.\/assets\/fonts\/sora-[\w-]+\.woff2"/.test(
+    app,
   ), "缺少共享 Sora 字体入口");
-  const button = read("src/components/ui/button.tsx");
+  require(/zh\(\)\s*\?\s*""\s*:\s*`font-\[\$\{Sora\}\]`/.test(
+    app,
+  ), "应用字体应继续使用 Sora 与中文系统字体回退");
+  const button = read(BUTTON);
   for (const name of contract.buttonVariants)
     require(new RegExp(`\\b${name}\\s*:`).test(
       button,
     ), `缺少共享按钮变体 ${name}`);
-  require(button.includes("data-ui-button") &&
-    button.includes("data-variant"), "共享按钮必须保留状态样式入口");
-  for (const state of [":hover", ":active", ":disabled", ":focus-visible"])
-    require(workspace.includes(state), `共享控件缺少 ${state} 状态`);
+  require(button.includes("VARIANTS") &&
+    button.includes("variant().box"), "共享按钮必须保留状态样式入口");
+  for (const state of ["hover:", "active:", "disabled:", "focus:"])
+    require(button.includes(state), `共享控件缺少 ${state} 状态`);
   const files = new Set([
-    ...contract.scanDirectories.flatMap((dir) => filesUnder(root, dir)),
+    ...contract.scanDirectories.flatMap((path) => filesUnder(root, path)),
     ...extraFiles,
   ]);
   for (const file of files) {
@@ -94,7 +90,10 @@ export function checkDesignContract({
     )
       continue;
     const text = read(file);
-    if (file.endsWith(".tsx")) require(!/<select\b/.test(text), `${file} 使用系统原生选择器，请复用共享 Select/ChoiceSelect`);
+    if (file.endsWith(".tsx") && !file.startsWith(SHARED_CONTROLS))
+      require(!/import\s*\{[^}]*\bSelect\b[^}]*\}\s*from\s*["']nsh\/base["']/.test(
+        text,
+      ), `${file} 直接使用基础选择器，请复用共享 Select`);
     require(!/(?:bg|text|border|ring|outline|from|via|to)-(?:green|emerald|lime|teal)-\d{2,3}\b/.test(
       text,
     ), `${file} 引入应用绿色系工具类，请使用共享语义色`);

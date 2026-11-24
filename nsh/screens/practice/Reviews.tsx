@@ -5,6 +5,7 @@ import { useEditorStore } from "../../stores/editor-store";
 import type { PracticeReview } from "../../types/practice";
 import { Button } from "../../ui/Button";
 import { Select, Textarea } from "../../ui/Field";
+import { PageDescription, PageTitle } from "../../ui/Page";
 import { toast } from "../../ui/Toast";
 
 export const FINDING_KIND = { knowledge: "补知识", expression: "练表达", fact: "补事实" };
@@ -96,8 +97,8 @@ export function PracticeReviewBoard() {
     <Scroll class="min-h-0 flex-1">
       <View accessibilityLabel="面试复习清单" class="gap-4">
         <View>
-          <Text class="text-[26px] leading-[1.3] font-[650] tracking-[-0.7px] text-app-text">待复习</Text>
-          <Text class="mt-2 text-[13px] leading-[1.6] text-app-text-muted">把面试中的知识、表达和事实缺口变成下一次准备；每项保留回答依据与简历版本。</Text>
+          <PageTitle>待复习</PageTitle>
+          <PageDescription>把面试中的知识、表达和事实缺口变成下一次准备；每项保留回答依据与简历版本。</PageDescription>
         </View>
         <View class="flex-row flex-wrap items-center gap-2">
           <Each of={Object.keys(STATUS_FILTERS) as (keyof typeof STATUS_FILTERS)[]}>

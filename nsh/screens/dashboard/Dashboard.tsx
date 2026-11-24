@@ -13,6 +13,7 @@ import { Button, Segments, TextAction } from "../../ui/Button";
 import { Input, Select } from "../../ui/Field";
 import { Icon } from "../../ui/Icon";
 import { confirm, Panel, Skeleton } from "../../ui/Overlay";
+import { Eyebrow, PageDescription, PageTitle } from "../../ui/Page";
 import { toast } from "../../ui/Toast";
 import { ResumeCard, ResumeListItem, WorkspaceLink } from "./ResumeItems";
 
@@ -151,11 +152,11 @@ export function Dashboard() {
     <View testID="dashboard" class="mx-auto w-full max-w-[1120px] gap-6 px-8 pt-[30px] pb-9">
       <View class="flex-row flex-wrap items-end justify-between gap-3.5">
         <View>
-          <Text class="mb-[5px] text-[10px] font-semibold tracking-[1.2px] text-app-text-muted">RESUMES</Text>
-          <Text class="text-[26px] leading-[1.3] font-[650] tracking-[-0.7px] text-app-text">{t("dashboard.title")}</Text>
-          <Text class="mt-2 text-[13px] leading-[1.6] text-app-text-muted">
+          <Eyebrow>RESUMES</Eyebrow>
+          <PageTitle>{t("dashboard.title")}</PageTitle>
+          <PageDescription>
             {zh() ? "基础简历积累经历，定向稿适配岗位与场景。" : "Keep your experience in base resumes; tailor versions for each opportunity."}
-          </Text>
+          </PageDescription>
         </View>
         <View class="flex-row flex-wrap items-center gap-1.5">
           <Button variant="outline" size="sm" icon="upload" onPress={() => openModal("import")}>

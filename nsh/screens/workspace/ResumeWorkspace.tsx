@@ -12,6 +12,7 @@ import { Disclosure } from "../../ui/Controls";
 import { Input, Textarea } from "../../ui/Field";
 import { Icon } from "../../ui/Icon";
 import { Panel, Skeleton } from "../../ui/Overlay";
+import { Eyebrow, PageDescription, PageTitle } from "../../ui/Page";
 import { toast } from "../../ui/Toast";
 
 type DraftField = "goal" | "title" | "company" | "role" | "jobDescription";
@@ -121,9 +122,9 @@ export function ResumeWorkspace(props: { id: string }) {
         {l("我的简历", "My resumes")}
       </Button>
       <View>
-        <Text class="mb-[5px] text-[10px] font-semibold tracking-[1.2px] text-app-text-muted">RESUME WORKSPACE</Text>
-        <Text class="text-[26px] leading-[1.3] font-[650] tracking-[-0.7px] text-app-text">{l("定向改稿", "Tailor your resume")}</Text>
-        <Text class="mt-2 text-[13px] leading-[1.6] text-app-text-muted">{l("从同一份基础经历出发，为不同岗位或场景准备版本。", "Prepare versions for different roles and situations from one base.")}</Text>
+        <Eyebrow>RESUME WORKSPACE</Eyebrow>
+        <PageTitle>{l("定向改稿", "Tailor your resume")}</PageTitle>
+        <PageDescription>{l("从同一份基础经历出发，为不同岗位或场景准备版本。", "Prepare versions for different roles and situations from one base.")}</PageDescription>
       </View>
       <If when={loading()}>
         <Skeleton class="h-40 rounded-lg" />

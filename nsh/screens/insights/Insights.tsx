@@ -25,6 +25,7 @@ import { Button, Segments } from "../../ui/Button";
 import { Input, Select } from "../../ui/Field";
 import { type ColorToken, Icon } from "../../ui/Icon";
 import { confirm, Menu } from "../../ui/Overlay";
+import { PageTitle } from "../../ui/Page";
 import { ApplicationAssistant } from "../journal/ApplicationAssistant";
 import { ApplicationEditor } from "../journal/ApplicationEditor";
 import { FORMAT_KEY, formatDateTime, STATUS_KEY, statusTone } from "../journal/labels";
@@ -307,7 +308,7 @@ export function Insights() {
           <View testID="insights" class="mx-auto w-full max-w-[1120px] gap-6 px-8 pt-[30px] pb-9">
             <View class="flex-row flex-wrap items-end justify-between gap-3.5">
               <View>
-                <Text class="text-[26px] leading-[1.3] font-[650] tracking-[-0.7px] text-app-text">{td("journalTitle")}</Text>
+                <PageTitle>{td("journalTitle")}</PageTitle>
                 <View accessibilityLabel={td("funnelTitle")} class="mt-3 flex-row flex-wrap gap-[18px]">
                   <Each of={summary()}>
                     {(metric) => (
