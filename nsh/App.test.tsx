@@ -2,7 +2,8 @@
 // 数据目录由 RESUMER_DATA_DIR 指向临时目录。各用例共用一个进程内的核心实例，按顺序累积数据。
 import { expect, open, test } from "nsh/test";
 
-const start = () => open("./App.tsx", { platform: "macos", width: 1440, height: 960, locale: "zh-CN" });
+const WINDOW = { platform: "macos", width: 1440, height: 960 } as const;
+const start = () => open("./App.tsx", { ...WINDOW, locale: "zh-CN" });
 
 test("空库显示外壳与引导", async () => {
   const app = await start();
@@ -11,6 +12,23 @@ test("空库显示外壳与引导", async () => {
   expect(app.texts()).toContain("求职动态");
   await app.waitFor("从已有素材开始");
 });
+
+// 导航文字来自译文，页头说明按语言内联在页面里：两者必须是同一种语言。
+const NAV = { zh: "求职动态", en: "Job Search" };
+const INLINE = { zh: "基础简历积累经历，定向稿适配岗位与场景。", en: "Keep your experience in base resumes; tailor versions for each opportunity." };
+const LANGUAGE_CASES: { name: string; locale: string; languages: string[]; shown: "zh" | "en" }[] = [
+  { name: "系统是英文", locale: "en-US", languages: ["en-US"], shown: "en" },
+  { name: "地区格式是英文、首选语言是中文", locale: "en-US", languages: ["zh-Hans-US", "en-US"], shown: "zh" },
+  { name: "首选语言依次是法文、英文", locale: "fr-FR", languages: ["fr-FR", "en-GB"], shown: "en" },
+  { name: "首选语言里没有中文或英文", locale: "ja-JP", languages: ["ja-JP"], shown: "zh" },
+];
+for (const { name, locale, languages, shown } of LANGUAGE_CASES) {
+  test(`界面语言：${name}时，译文与内联文案都是${shown === "zh" ? "中文" : "英文"}`, async () => {
+    const app = await open("./App.tsx", { ...WINDOW, locale, localeSettings: { languages } });
+    await app.waitFor(NAV[shown]);
+    expect(app.texts()).toContain(INLINE[shown]);
+  });
+}
 
 test("新建简历后进入编辑器，返回首页可见", async () => {
   const app = await start();
