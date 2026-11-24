@@ -135,7 +135,7 @@ export function WorkNotes() {
                 <DateField label="开始日期" value={form().startedOn} onChange={(startedOn) => form.update((value) => ({ ...value, startedOn: startedOn && startedOn <= localDay() ? startedOn : localDay() }))} />
               </View>
             </View>
-            <Checkbox checked={form().current} onChange={(current) => form.update((value) => ({ ...value, current }))}>
+            <Checkbox class="mt-1" checked={form().current} onChange={(current) => form.update((value) => ({ ...value, current }))}>
               目前还在这段经历中
             </Checkbox>
             <View class="flex-row gap-2">

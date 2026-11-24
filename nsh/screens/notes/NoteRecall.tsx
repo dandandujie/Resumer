@@ -295,7 +295,7 @@ export function NoteRecall(props: {
                   </Each>
                   <Text class="text-[11px] text-app-text-muted">引用能帮你回忆依据；措辞、个人贡献和数字仍请核对。可以改字，也可以只留在这里。</Text>
                   <If when={applying && props.targetLabel}>
-                    <Checkbox class="rounded-md bg-app-surface-muted p-3" checked={confirmedTarget()} disabled={applied()} onChange={confirmedTarget.set}>
+                    <Checkbox multiline class="rounded-md bg-app-surface-muted p-3" checked={confirmedTarget()} disabled={applied()} onChange={confirmedTarget.set}>
                       {`我已核对：选中的片段确实属于「${props.targetLabel}」这段经历。`}
                     </Checkbox>
                   </If>

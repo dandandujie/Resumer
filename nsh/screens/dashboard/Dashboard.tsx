@@ -14,7 +14,7 @@ import { Input, Select } from "../../ui/Field";
 import { Icon } from "../../ui/Icon";
 import { Reveal } from "../../ui/Motion";
 import { confirm, EMPTY_STATE, Panel, Skeleton } from "../../ui/Overlay";
-import { Eyebrow, PageDescription, PageTitle } from "../../ui/Page";
+import { Eyebrow, PageDescription, PageTitle, PanelDescription, PanelTitle } from "../../ui/Page";
 import { toast } from "../../ui/Toast";
 import { ResumeCard, ResumeListItem, WorkspaceLink } from "./ResumeItems";
 
@@ -171,10 +171,8 @@ export function Dashboard() {
 
       <View class="flex-row items-center justify-between gap-5 rounded-xl border border-app-border bg-app-surface px-5 py-4">
         <View class="min-w-0 flex-1">
-          <Text class="text-sm font-semibold tracking-[-0.15px] text-app-text">{zh() ? "让经历慢慢长出细节" : "Keep the details of your experience"}</Text>
-          <Text class="mt-[3px] text-xs leading-[1.6] text-app-text-muted">
-            {zh() ? "开始实习或工作后，随口留下片段。下次写简历时，再把它们找回来。" : "Capture moments from each role, ready for your next resume."}
-          </Text>
+          <PanelTitle>{zh() ? "让经历慢慢长出细节" : "Keep the details of your experience"}</PanelTitle>
+          <PanelDescription>{zh() ? "开始实习或工作后，随口留下片段。下次写简历时，再把它们找回来。" : "Capture moments from each role, ready for your next resume."}</PanelDescription>
         </View>
         <Button variant="outline" size="sm" trailingIcon="arrowUpRight" onPress={() => navigate({ name: "workNotes" })}>
           {zh() ? "我的经历" : "My experience"}
@@ -321,8 +319,8 @@ export function Dashboard() {
         <Panel>
           <View class="mb-3 flex-row items-center justify-between gap-3">
             <View>
-              <Text class="text-sm font-semibold tracking-[-0.15px] text-app-text">{t("dashboard.agendaTitle")}</Text>
-              <Text class="mt-[3px] text-xs leading-[1.6] text-app-text-muted">{zh() ? "面试与待跟进事项" : "Interviews and follow-ups"}</Text>
+              <PanelTitle>{t("dashboard.agendaTitle")}</PanelTitle>
+              <PanelDescription>{zh() ? "面试与待跟进事项" : "Interviews and follow-ups"}</PanelDescription>
             </View>
             <TextAction trailingIcon="arrowUpRight" onPress={() => navigate({ name: "insights" })}>
               {t("dashboard.journalViewDetails")}

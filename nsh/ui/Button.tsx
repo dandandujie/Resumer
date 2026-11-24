@@ -93,6 +93,8 @@ export function Segments<T extends string>(props: {
   options: { value: T; label?: string; icon?: IconName; title?: string }[];
   /** 占满所在行，各项等宽。 */
   fill?: boolean;
+  /** 文字用 16 的行高、整体矮 1px（投递详情的页签，原界面那一处如此）。 */
+  tight?: boolean;
   onChange: (value: T) => void;
 }): JSX.Element {
   return (
@@ -112,7 +114,7 @@ export function Segments<T extends string>(props: {
           >
             {option().icon ? <Icon name={option().icon!} size={14} color={props.value === option().value ? "app-text" : "app-text-muted"} /> : null}
             {option().label ? (
-              <Text class={`text-xs ${props.value === option().value ? "text-app-text" : "text-app-text-muted"}`}>{option().label}</Text>
+              <Text class={`text-xs ${props.tight ? "" : "leading-[18px]"} ${props.value === option().value ? "text-app-text" : "text-app-text-muted"}`}>{option().label}</Text>
             ) : null}
           </BaseButton>
         )}

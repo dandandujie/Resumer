@@ -394,9 +394,14 @@ export function Insights() {
                 </Each>
               </If>
               <If when={view() === "kanban"}>
-                <Scroll horizontal class="p-4">
+                <Scroll
+                  horizontal
+                  scrollbar={PAGE_SCROLLBAR}
+                  // 底部多留 8：横向滚动条在原界面里占这一条的高度，这里它浮在内容上。
+                  class="px-4 pt-4 pb-6"
+                >
                   <View>
-                    <Text class="mb-3.5 text-xs text-app-text-muted">{tj("kanbanHint")}</Text>
+                    <Text class="mb-3.5 text-xs leading-[18px] text-app-text-muted">{tj("kanbanHint")}</Text>
                     <ApplicationKanban applications={filtered()} onOpen={(id) => open(id)} onStatusChange={(id, status) => journal.updateApplication(id, { status })} />
                   </View>
                 </Scroll>

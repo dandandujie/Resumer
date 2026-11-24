@@ -63,7 +63,7 @@ export function launchResumeTool(app: Application, modal: PendingModal, options:
 function Field(props: { label: string; class?: string; children: JSX.Element }) {
   return (
     <View class={`min-w-0 ${props.class ?? ""}`}>
-      <Text class="text-[11px] font-medium text-app-text-muted">{props.label}</Text>
+      <Text class="text-[11px] leading-[19px] font-medium text-app-text-muted">{props.label}</Text>
       {props.children}
     </View>
   );
@@ -326,6 +326,7 @@ export function ApplicationEditor(props: {
         <View class="min-w-0 flex-1 flex-row">
           <Segments
             fill
+            tight
             label={tj("detailsOverview")}
             value={tab()}
             options={[
@@ -418,7 +419,7 @@ export function ApplicationEditor(props: {
                 </View>
               )}
             </If>
-            <Disclosure class="py-[9px]" tone="app-text-secondary" title={zh() ? "针对这个岗位准备" : "Prepare for this role"} open={prepareOpen()} onToggle={() => prepareOpen.update((value) => !value)}>
+            <Disclosure class="py-[9px]" tone="app-text-secondary" titleClass="leading-[18px]" title={zh() ? "针对这个岗位准备" : "Prepare for this role"} open={prepareOpen()} onToggle={() => prepareOpen.update((value) => !value)}>
               <View class="flex-row flex-wrap items-center gap-2">
                 <ToolButton icon="fileSearch" label={tj("actionJdAnalysis")} disabled={!hasResume() || !app().jd.trim()} hint={needs() ?? (!app().jd.trim() ? tj("actionNeedsJd") : undefined)} onPress={() => launch("jd-analysis")} />
                 <ToolButton icon="penLine" label={tj("actionCoverLetter")} disabled={!hasResume()} hint={needs()} onPress={() => launch("cover-letter")} />

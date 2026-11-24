@@ -14,7 +14,7 @@ import { Input, Label, Select } from "../../ui/Field";
 import { Icon, type IconName } from "../../ui/Icon";
 import { Reveal } from "../../ui/Motion";
 import { confirm, Dialog } from "../../ui/Overlay";
-import { Eyebrow, PageDescription, PageTitle } from "../../ui/Page";
+import { Eyebrow, PageDescription, PageTitle, PanelDescription, PanelTitle } from "../../ui/Page";
 import { PAGE_SCROLLBAR } from "../../ui/Scrollbars";
 import { toast } from "../../ui/Toast";
 
@@ -273,7 +273,10 @@ function GeneralPage() {
   return (
     <Reveal class="gap-6">
       <View class="gap-3">
-        <SectionTitle title="外观" description="应用界面的显示方式，简历纸张始终保持原有排版。" />
+        <View>
+          <PanelTitle>外观</PanelTitle>
+          <PanelDescription>应用界面的显示方式，简历纸张始终保持原有排版。</PanelDescription>
+        </View>
         <View accessibilityLabel="应用外观" class="flex-row gap-3">
           <Each of={APPEARANCES}>
             {(item) => (

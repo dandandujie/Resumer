@@ -145,19 +145,22 @@ export function Disclosure(props: {
   );
 }
 
-/** 复选框：12px 方框（系统 WebKit 里原生复选框的大小）加可选的文字，选中为强调色；文字不给时必须给 label 作为无障碍名称。 */
-export function Checkbox(props: { checked: boolean; children?: string; label?: string; disabled?: boolean; class?: string; onChange: (checked: boolean) => void }) {
+/**
+ * 复选框：12px 方框（系统 WebKit 里原生复选框的大小）加可选的文字，选中为强调色；文字不给时必须给 label 作为无障碍名称。
+ * 默认是一行短文字，方框与它居中对齐；multiline 用于成段的说明，行距放宽，方框对齐首行。
+ */
+export function Checkbox(props: { checked: boolean; children?: string; label?: string; disabled?: boolean; multiline?: boolean; class?: string; onChange: (checked: boolean) => void }) {
   return (
     <BaseCheckbox
       checked={props.checked}
       disabled={props.disabled}
       accessibilityLabel={props.label ?? props.children}
       onChange={({ checked }) => props.onChange(checked)}
-      class={cn("flex-row items-start gap-2 disabled:opacity-50 focus:outline-2 focus:outline-offset-[3px] focus:outline-app-accent", props.class)}
-      indicatorClass="mt-[5px] size-3 shrink-0 items-center justify-center rounded-[3px] border border-app-text-muted bg-app-surface checked:border-app-accent checked:bg-app-accent"
+      class={cn("flex-row gap-2 disabled:opacity-50 focus:outline-2 focus:outline-offset-[3px] focus:outline-app-accent", props.multiline ? "items-start" : "items-center", props.class)}
+      indicatorClass={cn("size-3 shrink-0 items-center justify-center rounded-[3px] border border-app-text-muted bg-app-surface checked:border-app-accent checked:bg-app-accent", props.multiline ? "mt-1.5" : "")}
       indicator={props.checked ? <Icon name="check" size={9} color="app-inverse" /> : undefined}
     >
-      {props.children ? <Text class="min-w-0 shrink text-xs leading-5 text-app-text">{props.children}</Text> : null}
+      {props.children ? <Text class={`min-w-0 shrink text-xs text-app-text ${props.multiline ? "leading-6" : "leading-4"}`}>{props.children}</Text> : null}
     </BaseCheckbox>
   );
 }

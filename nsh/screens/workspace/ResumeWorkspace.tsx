@@ -13,18 +13,18 @@ import { Input, Textarea } from "../../ui/Field";
 import { Icon } from "../../ui/Icon";
 import { Reveal } from "../../ui/Motion";
 import { EMPTY_STATE, Panel, Skeleton } from "../../ui/Overlay";
-import { Eyebrow, PageDescription, PageTitle } from "../../ui/Page";
+import { Eyebrow, PageDescription, PageTitle, PanelDescription, PanelTitle } from "../../ui/Page";
 import { toast } from "../../ui/Toast";
 
 type DraftField = "goal" | "title" | "company" | "role" | "jobDescription";
 const LIMITS: Record<DraftField, number> = { goal: 4000, title: 200, company: 200, role: 200, jobDescription: 40000 };
 const l = (chinese: string, english: string) => (zh() ? chinese : english);
 
-function PanelTitle(props: { title: string; description?: string }) {
+function PanelHeading(props: { title: string; description?: string }) {
   return (
     <View class="min-w-0 flex-1">
-      <Text class="text-sm font-semibold tracking-[-0.15px] text-app-text">{props.title}</Text>
-      {props.description ? <Text class="mt-[3px] text-xs leading-[1.6] text-app-text-muted">{props.description}</Text> : null}
+      <PanelTitle>{props.title}</PanelTitle>
+      {props.description ? <PanelDescription>{props.description}</PanelDescription> : null}
     </View>
   );
 }
@@ -143,7 +143,7 @@ export function ResumeWorkspace(props: { id: string }) {
       <If when={!loading() && !loadError()}>
         <Panel>
           <View class="mb-3 flex-row items-center justify-between gap-3">
-            <PanelTitle
+            <PanelHeading
               title={base()?.title || current()?.baseTitle || ""}
               description={base() ? l("基础简历 · 持续积累完整经历", "Base resume · your full experience") : l("基础简历已删除，已有定向稿与来源快照仍保留。", "Base deleted. Existing versions and their source snapshots are retained.")}
             />
@@ -156,7 +156,7 @@ export function ResumeWorkspace(props: { id: string }) {
         </Panel>
         <If when={base()}>
           <Panel class="gap-4">
-            <PanelTitle title={l("准备一个版本", "Prepare a version")} description={l("先保存独立副本，再手动编辑或邀请 AI 一起改。", "Save an independent copy, then edit it or ask AI for suggestions.")} />
+            <PanelHeading title={l("准备一个版本", "Prepare a version")} description={l("先保存独立副本，再手动编辑或邀请 AI 一起改。", "Save an independent copy, then edit it or ask AI for suggestions.")} />
             <View>
               <Text class="text-xs font-medium text-app-text">{l("这次想怎么改？", "What would you like to change?")}</Text>
               <Textarea
@@ -199,7 +199,7 @@ export function ResumeWorkspace(props: { id: string }) {
           </Panel>
         </If>
         <View class="gap-3">
-          <Text class="text-sm font-semibold tracking-[-0.15px] text-app-text">{l(`已有定向稿 · ${targets().length}`, `Your versions · ${targets().length}`)}</Text>
+          <PanelTitle>{l(`已有定向稿 · ${targets().length}`, `Your versions · ${targets().length}`)}</PanelTitle>
           <If
             when={targets().length > 0}
             else={
@@ -214,7 +214,7 @@ export function ResumeWorkspace(props: { id: string }) {
                 <Panel>
                   <View class="mb-3 flex-row items-center justify-between gap-3">
                     <View class="min-w-0 flex-1">
-                      <Text class="text-sm font-semibold tracking-[-0.15px] text-app-text">{resumes().find((item) => item.id === target().resumeId)?.title || l("定向稿", "Version")}</Text>
+                      <PanelTitle>{resumes().find((item) => item.id === target().resumeId)?.title || l("定向稿", "Version")}</PanelTitle>
                       <Text class="mt-1 text-xs text-app-text-muted">{target().context?.goal ?? ""}</Text>
                       <Text class="mt-2 text-[11px] text-app-text-muted">{[target().context?.company, target().context?.role].filter(Boolean).join(" · ")}</Text>
                     </View>

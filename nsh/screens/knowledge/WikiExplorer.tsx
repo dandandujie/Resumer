@@ -148,6 +148,8 @@ export function WikiExplorer(props: {
                 if (!("node" in entry)) return <Text class="py-1 text-[10px] text-app-text-muted" style={{ paddingLeft: 28 + entry.depth * INDENT }}>空文件夹</Text>;
                 const node = () => (row() as { node: WikiTreeNode }).node;
                 const active = () => !node().folder && props.selected === node().path;
+                // 选中的文件与展开的文件夹用正文色，图标随文字。
+                const tone = () => (active() || (node().folder && !collapsed(node().path)) ? "app-text" : "app-text-muted");
                 return (
                   <BaseButton
                     testID={node().folder ? undefined : `wiki-page-${node().path}`}
@@ -161,11 +163,11 @@ export function WikiExplorer(props: {
                     class="h-[30px] flex-row items-center gap-[5px] rounded-[5px] pr-[7px] hover:bg-app-hover selected:bg-app-accent-soft focus:outline-2 focus:outline-app-accent"
                     style={{ paddingLeft: 12 + entry.depth * INDENT }}
                   >
-                    <If when={node().folder} else={<View class="ml-4 opacity-55"><Icon name="fileText" size={14} color="app-text-muted" /></View>}>
-                      <Icon name={collapsed(node().path) ? "chevronRight" : "chevronDown"} size={12} color="app-text-muted" />
-                      <Icon name={collapsed(node().path) ? "folder" : "folderOpen"} size={14} color="app-text-muted" />
+                    <If when={node().folder} else={<View class="ml-4 opacity-55"><Icon name="fileText" size={14} color={tone()} /></View>}>
+                      <Icon name={collapsed(node().path) ? "chevronRight" : "chevronDown"} size={12} color={tone()} />
+                      <Icon name={collapsed(node().path) ? "folder" : "folderOpen"} size={14} color={tone()} />
                     </If>
-                    <Text class={`min-w-0 flex-1 truncate text-xs ${active() ? "font-[550] text-app-text" : node().folder && !collapsed(node().path) ? "text-app-text" : "text-app-text-muted"}`}>{node().name}</Text>
+                    <Text class={`min-w-0 flex-1 truncate text-xs text-${tone()} ${active() ? "font-[550]" : ""}`}>{node().name}</Text>
                     {!node().folder && props.drafts[node().path] !== undefined ? <View accessibilityLabel="未保存草稿" class="size-1.5 shrink-0 rounded-full bg-app-accent" /> : null}
                   </BaseButton>
                 );

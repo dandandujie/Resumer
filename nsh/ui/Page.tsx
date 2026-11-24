@@ -18,3 +18,13 @@ export function PageTitle(props: { children: string }) {
 export function PageDescription(props: { children: string }) {
   return <Text class="mt-2 text-[13px] leading-[20px] text-app-text-muted">{props.children}</Text>;
 }
+
+/** 面板标题（14px / 600，行高 21）。 */
+export function PanelTitle(props: { children: string }) {
+  return <Text class="text-sm leading-[21px] font-semibold tracking-[-0.15px] text-app-text">{props.children}</Text>;
+}
+
+/** 面板标题下的一句说明。 */
+export function PanelDescription(props: { children: string }) {
+  return <Text class="mt-[3px] text-xs leading-[19px] text-app-text-muted">{props.children}</Text>;
+}
