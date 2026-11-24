@@ -36,6 +36,8 @@ export function FreeInterviewDialog(props: { open: boolean; onClose: () => void 
   const applicationId = signal(NO_APPLICATION);
   const setup = signal<Setup>({ ...EMPTY });
   const directionOpen = signal(false);
+  // 填过公司、岗位或 JD 时保持展开。收起时标题下多留 12（原界面的 details 如此，下方内容的位置随之而定）。
+  const directionShown = () => directionOpen() || !!setup().company || !!setup().role || !!setup().jd;
   const selectedModel = signal<string | undefined>(undefined);
   const messages = signal<UIMessage[]>([]);
   const input = signal("");
@@ -190,7 +192,15 @@ export function FreeInterviewDialog(props: { open: boolean; onClose: () => void 
                 <Textarea value={setup().focus} placeholder="追问项目取舍、系统设计，或先从基础题开始" onChange={(focus) => patch({ focus })} />
               </View>
             </If>
-            <Disclosure tone="app-text" titleClass="font-medium" contentClass="mt-5 gap-3" title="补充面试方向（可选）" open={directionOpen() || !!setup().company || !!setup().role || !!setup().jd} onToggle={() => directionOpen.update((value) => !value)}>
+            <Disclosure
+              tone="app-text"
+              titleClass="font-medium"
+              class={directionShown() ? "" : "pb-3"}
+              contentClass="mt-5 gap-3"
+              title="补充面试方向（可选）"
+              open={directionShown()}
+              onToggle={() => directionOpen.update((value) => !value)}
+            >
               <Each of={["company", "role", "round"] as const}>
                 {(key) => (
                   <View class="gap-1.5">
@@ -271,7 +281,7 @@ export function FreeInterviewDialog(props: { open: boolean; onClose: () => void 
               placeholder={started() ? ti("answerPlaceholder") : ti("startFirst")}
               onChange={({ value }) => input.set(value)}
               onSubmit={send}
-              class="min-h-[58px] max-h-40 flex-1 rounded-lg border border-app-border px-3 py-2 text-sm text-app-text placeholder:text-app-text-muted focus:border-app-text-muted disabled:opacity-50"
+              class="min-h-[58px] max-h-40 flex-1 rounded-lg border border-app-border px-3 py-2 text-sm text-app-text focus:border-app-text-muted disabled:opacity-50"
             />
             <If when={loading()} else={<Button size="icon-sm" icon="send" label="发送" class="size-10" disabled={!started() || !input().trim()} onPress={send} />}>
               <Button size="icon-sm" variant="outline" icon="square" label={t("ai.stopGenerate")} class="size-10" onPress={stop} />

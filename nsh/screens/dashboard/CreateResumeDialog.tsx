@@ -10,6 +10,7 @@ import { Disclosure } from "../../ui/Controls";
 import { Input } from "../../ui/Field";
 import { Icon } from "../../ui/Icon";
 import { Dialog } from "../../ui/Overlay";
+import { TemplateMiniature } from "../editor/StylePane";
 
 const TEMPLATE_OPTIONS = [
   { id: "classic", name: "Classic", descZh: "经典单栏排版，稳重通用", descEn: "Classic single column, versatile" },
@@ -183,7 +184,7 @@ export function CreateResumeDialog(props: { open: boolean; onClose: () => void; 
                     onPress={() => template.set(`saved:${preset().id}`)}
                     class="min-w-0 rounded-(--radius-control) border border-app-border bg-app-control p-2 hover:bg-app-hover/40 selected:border-transparent selected:bg-app-accent-soft focus:outline-2 focus:outline-offset-[3px] focus:outline-app-accent"
                   >
-                    <TemplateThumbnail template={preset().template || "classic"} />
+                    <TemplateMiniature template={preset().template} theme={preset().theme} />
                     <Text class="mt-1 truncate text-center text-xs font-medium text-app-text">{preset().name}</Text>
                   </BaseButton>
                 )}

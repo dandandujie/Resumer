@@ -57,6 +57,7 @@ function useRename(props: ResumeItemProps) {
 function Actions(props: { onDelete: () => void; onDuplicate: () => void; onRenameStart: () => void }) {
   return (
     <Menu
+      wideIcons
       trigger={
         <BaseButton accessibilityLabel={t("editor.toolbar.more")} class="rounded-md p-1.5 hover:bg-app-hover focus:outline-2 focus:outline-app-accent">
           <Icon name="ellipsisVertical" size={16} color="app-text-muted" />

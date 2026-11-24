@@ -148,6 +148,7 @@ export function Toolbar() {
         <View class="mx-1 h-5 w-px bg-app-border" />
         <ToolbarButton icon="fileSearch" label={tt("jdAnalysis")} onPress={open("jd-analysis")} />
         <Menu
+          wideIcons
           items={[
             { label: tt("grammarCheck"), icon: "spellCheck", onSelect: open("grammar-check") },
             { label: tt("translate"), icon: "languages", onSelect: open("translate") },
@@ -156,6 +157,7 @@ export function Toolbar() {
           trigger={<ToolbarButton kind="menu" icon="sparkles" label="检查与完善" trailingIcon="chevronDown" />}
         />
         <Menu
+          wideIcons
           items={[
             { label: tt("journal"), icon: "bookOpenCheck", onSelect: open("journal") },
             { label: tt("interview"), icon: "messagesSquare", onSelect: open("interview") },

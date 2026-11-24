@@ -16,10 +16,10 @@ import { Button } from "../../../ui/Button";
 import { Disclosure, Tabs } from "../../../ui/Controls";
 import { Input, Textarea } from "../../../ui/Field";
 import { type ColorToken, Icon, type IconName } from "../../../ui/Icon";
-import { confirm, Dialog, SECTIONED_DIALOG } from "../../../ui/Overlay";
+import { BARE_DIALOG, confirm, Dialog, FORM_DIALOG, SECTIONED_DIALOG } from "../../../ui/Overlay";
 import { toast } from "../../../ui/Toast";
 import { ApplicationContextPicker } from "./ApplicationContextPicker";
-import { formatCheckDate, ScoreTrend } from "./GrammarCheckDialog";
+import { FailureNotice, formatCheckDate, ScoreTrend } from "./GrammarCheckDialog";
 
 interface JdCheck {
   requirement: string;
@@ -310,10 +310,16 @@ export function JdAnalysisDialog(props: { open: boolean; resumeId: string; onClo
     }
   };
   const actionable = () => !!result() && (result()!.suggestions.length > 0 || result()!.missingKeywords.length > 0);
+  // 底部操作随内容换形态（与原界面一致）：填写时紧跟表单；有结果或历史记录时独立成区；历史为空或加载中时没有。
+  const spacing = () => {
+    if (tab() === "new") return result() ? SECTIONED_DIALOG : FORM_DIALOG;
+    return historyDetail() || detailLoading() || (!historyLoading() && history().length > 0) ? SECTIONED_DIALOG : BARE_DIALOG;
+  };
 
   return (
     <Dialog
-      {...SECTIONED_DIALOG}
+      class={spacing().class}
+      footerClass={spacing().footerClass}
       open={props.open}
       width={672}
       title={tj("title")}
@@ -321,36 +327,38 @@ export function JdAnalysisDialog(props: { open: boolean; resumeId: string; onClo
       closeLabel={tj("close")}
       onClose={close}
       footer={
-        <View class="flex-1 flex-row flex-wrap justify-end gap-2">
-          <Button variant="outline" onPress={close}>
-            {tj("close")}
-          </Button>
-          <If when={tab() === "new"}>
-            <If
-              when={result()}
-              else={
-                <Button testID="jd-analyze" variant="primary" icon={analyzing() ? "loaderCircle" : undefined} disabled={analyzing() || !jobDescription().trim()} onPress={() => void analyze()}>
-                  {analyzing() ? tj("analyzing") : tj("analyze")}
+        <If when={spacing() !== BARE_DIALOG}>
+          <View class="flex-1 flex-row flex-wrap justify-end gap-2">
+            <Button variant="outline" onPress={close}>
+              {tj("close")}
+            </Button>
+            <If when={tab() === "new"}>
+              <If
+                when={result()}
+                else={
+                  <Button testID="jd-analyze" variant="primary" icon={analyzing() ? "loaderCircle" : undefined} disabled={analyzing() || !jobDescription().trim()} onPress={() => void analyze()}>
+                    {analyzing() ? tj("analyzing") : tj("analyze")}
+                  </Button>
+                }
+              >
+                <Button variant="outline" icon="rotateCcw" onPress={clearForm}>
+                  {tj("analyzeAgain")}
                 </Button>
-              }
-            >
-              <Button variant="outline" icon="rotateCcw" onPress={clearForm}>
-                {tj("analyzeAgain")}
-              </Button>
-              <Button variant="outline" icon="bookOpenCheck" onPress={() => void recordApplication()}>
-                {sourceApplicationId() ? tj("recordApplicationUpdate") : tj("recordApplication")}
-              </Button>
-              <If when={actionable()}>
-                <Button variant="outline" icon={deriving() ? "loaderCircle" : "copyPlus"} disabled={deriving()} onPress={() => void deriveTailored()}>
-                  {tj("deriveTailored")}
+                <Button variant="outline" icon="bookOpenCheck" onPress={() => void recordApplication()}>
+                  {sourceApplicationId() ? tj("recordApplicationUpdate") : tj("recordApplication")}
                 </Button>
-                <Button variant="primary" icon="wandSparkles" onPress={optimize}>
-                  {tj("optimize")}
-                </Button>
+                <If when={actionable()}>
+                  <Button variant="outline" icon={deriving() ? "loaderCircle" : "copyPlus"} disabled={deriving()} onPress={() => void deriveTailored()}>
+                    {tj("deriveTailored")}
+                  </Button>
+                  <Button variant="primary" icon="wandSparkles" onPress={optimize}>
+                    {tj("optimize")}
+                  </Button>
+                </If>
               </If>
             </If>
-          </If>
-        </View>
+          </View>
+        </If>
       }
     >
       <View class="pt-3">
@@ -364,12 +372,12 @@ export function JdAnalysisDialog(props: { open: boolean; resumeId: string; onClo
           onChange={tab.set}
         />
       </View>
-      <Scroll class="my-4 min-h-0 shrink">
+      <Scroll class="min-h-0 shrink">
         <If when={tab() === "new"}>
           <If
             when={result()}
             else={
-              <View class="gap-4">
+              <View class="gap-4 py-4">
                 <ApplicationContextPicker
                   resumeId={props.resumeId}
                   value={sourceApplicationId()}
@@ -393,13 +401,22 @@ export function JdAnalysisDialog(props: { open: boolean; resumeId: string; onClo
                   </View>
                 </Disclosure>
                 <Textarea testID="jd-text" class="h-[200px]" placeholder={tj("placeholder")} value={jobDescription()} disabled={analyzing()} onChange={jobDescription.set} />
+                <If when={error()}>
+                  <FailureNotice message={error()} />
+                </If>
               </View>
             }
           >
             <ResultView result={result()!} jobDescription={jobDescription()} />
+            <If when={error()}>
+              <FailureNotice class="mb-4" message={error()} />
+            </If>
           </If>
         </If>
         <If when={tab() === "history"}>
+          <If when={error()}>
+            <FailureNotice class="mt-4" message={error()} />
+          </If>
           <If
             when={historyDetail()}
             else={
@@ -447,17 +464,13 @@ export function JdAnalysisDialog(props: { open: boolean; resumeId: string; onClo
               </If>
             }
           >
-            <Button variant="ghost" size="sm" icon="chevronLeft" class="self-start" onPress={() => historyDetail.set(null)}>
-              {tj("historyTab")}
-            </Button>
+            <View class="pt-2">
+              <Button variant="ghost" size="sm" icon="chevronLeft" class="-ml-2 self-start" onPress={() => historyDetail.set(null)}>
+                {tj("historyTab")}
+              </Button>
+            </View>
             <ResultView result={historyDetail()!.result} jobDescription={historyDetail()!.jobDescription} />
           </If>
-        </If>
-        <If when={error()}>
-          <View role="alert" class="mt-3 flex-row items-center gap-2 rounded-md bg-app-status-danger/10 px-3 py-2">
-            <Icon name="triangleAlert" size={16} color="app-status-danger" />
-            <Text class="shrink text-sm text-app-status-danger">{error()}</Text>
-          </View>
         </If>
       </Scroll>
     </Dialog>

@@ -263,9 +263,11 @@ export function PracticeDialog(props: { open: boolean; onClose: () => void }) {
         </Button>
       </View>
       <If when={!configured()}>
-        <View class="min-h-8 shrink-0 flex-row flex-wrap items-center gap-2">
+        <View class="shrink-0 flex-row flex-wrap items-center gap-2">
           <Text class="text-xs text-app-text-muted">练习依据可先保存在本机。继续问答需要连接 AI。</Text>
-          <TextAction onPress={openAiSettings}>连接 AI</TextAction>
+          <View class="h-8 justify-center px-3">
+            <TextAction onPress={openAiSettings}>连接 AI</TextAction>
+          </View>
         </View>
       </If>
       <If when={error()}>

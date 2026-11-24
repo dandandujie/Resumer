@@ -9,7 +9,7 @@ import { Button } from "../../ui/Button";
 import { Disclosure, Switch } from "../../ui/Controls";
 import { Input, Textarea } from "../../ui/Field";
 import { Icon, type IconName } from "../../ui/Icon";
-import { Dialog } from "../../ui/Overlay";
+import { Dialog, EMPTY_STATE } from "../../ui/Overlay";
 import { toast } from "../../ui/Toast";
 import { WorkspaceAssistant } from "../ai/WorkspaceAssistant";
 import { TagFilter, TagInput } from "./Tags";
@@ -220,20 +220,22 @@ function BatchImport(props: { kind: LibraryKind; existing?: api.LibraryCollectio
             </Text>
           </BaseButton>
           <If when={!existing}>
-            <View class="w-1/2 pr-1.5">
-              <Text class="text-sm text-app-text">资料集名称</Text>
-              <Input testID="library-title" label="资料集名称" value={title()} disabled={!!collectionId()} placeholder={kind === "skill" ? "例如：行为面试教练" : "例如：星河科技面试"} onChange={(value) => title.set(value.slice(0, TITLE_LIMIT))} />
+            <View class="gap-3">
+              <View class="w-1/2 pr-1.5">
+                <Text class="text-sm text-app-text">资料集名称</Text>
+                <Input testID="library-title" label="资料集名称" value={title()} disabled={!!collectionId()} placeholder={kind === "skill" ? "例如：行为面试教练" : "例如：星河科技面试"} onChange={(value) => title.set(value.slice(0, TITLE_LIMIT))} />
+              </View>
+              <Disclosure contentClass="mt-3 gap-1.5" title="标签与用途（可选，稍后也能补充）" open={detailsOpen()} onToggle={() => detailsOpen.update((value) => !value)}>
+                <View>
+                  <Text class="text-sm text-app-text">标签</Text>
+                  <TagInput value={tags()} suggestions={props.categories} disabled={!!collectionId()} onChange={tags.set} />
+                </View>
+                <View>
+                  <Text class="text-sm text-app-text">用途</Text>
+                  <Textarea label="资料集用途" value={purpose()} disabled={!!collectionId()} placeholder="例如：用于准备前端二面，重点关注项目追问与团队协作" onChange={(value) => purpose.set(value.slice(0, PURPOSE_LIMIT))} />
+                </View>
+              </Disclosure>
             </View>
-            <Disclosure contentClass="mt-3 gap-1.5" title="标签与用途（可选，稍后也能补充）" open={detailsOpen()} onToggle={() => detailsOpen.update((value) => !value)}>
-              <View>
-                <Text class="text-sm text-app-text">标签</Text>
-                <TagInput value={tags()} suggestions={props.categories} disabled={!!collectionId()} onChange={tags.set} />
-              </View>
-              <View>
-                <Text class="text-sm text-app-text">用途</Text>
-                <Textarea label="资料集用途" value={purpose()} disabled={!!collectionId()} placeholder="例如：用于准备前端二面，重点关注项目追问与团队协作" onChange={(value) => purpose.set(value.slice(0, PURPOSE_LIMIT))} />
-              </View>
-            </Disclosure>
           </If>
           <If when={queue().length > 0}>
             <View class="gap-2">
@@ -443,7 +445,7 @@ export function Library(props: {
       <If
         when={loading() || ofKind().length > 0}
         else={
-          <View class="min-h-[200px] flex-1 items-center justify-center gap-2.5 rounded-[10px] bg-app-surface p-7">
+          <View class={`${EMPTY_STATE} flex-1 rounded-[10px] bg-app-surface`}>
             <Icon name="folderOpen" size={32} color="app-accent" />
             <Text class="text-base font-semibold text-app-text">{skill() ? "添加 AI 可调用的技能" : "围绕一个主题，收好所有资料"}</Text>
             <Text class="max-w-md text-center text-xs leading-6 text-app-text-muted">

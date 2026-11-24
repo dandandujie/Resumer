@@ -56,6 +56,7 @@ export function AiRewriteMenu(props: { text: string; context: AiRewriteContext }
   ];
   return (
     <Menu
+      wideIcons
       class="w-56"
       hint={t("editor.aiRewrite.hint")}
       items={items()}

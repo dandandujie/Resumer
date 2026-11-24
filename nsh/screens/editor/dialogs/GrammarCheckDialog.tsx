@@ -6,9 +6,10 @@ import * as api from "../../../lib/api";
 import { useEditorStore } from "../../../stores/editor-store";
 import { Badge, type BadgeTone, ScoreCircle } from "../../../ui/Badge";
 import { Button } from "../../../ui/Button";
+import { cn } from "../../../lib/utils";
 import { Tabs } from "../../../ui/Controls";
 import { Icon } from "../../../ui/Icon";
-import { confirm, Dialog, SECTIONED_DIALOG } from "../../../ui/Overlay";
+import { BARE_DIALOG, confirm, Dialog, FORM_DIALOG, SECTIONED_DIALOG } from "../../../ui/Overlay";
 
 interface GrammarIssue {
   sectionId: string;
@@ -52,6 +53,16 @@ export function ScoreTrend(props: { current: number; previous?: number }) {
   if (props.previous === undefined) return null;
   const diff = props.current - props.previous;
   return diff > 0 ? <Icon name="arrowUp" size={14} color="app-text-secondary" /> : diff < 0 ? <Icon name="arrowDown" size={14} color="app-status-danger" /> : <Icon name="minus" size={14} color="app-text-muted" />;
+}
+
+/** 检查或分析失败时的提示条（JD 匹配共用）。 */
+export function FailureNotice(props: { message: string; class?: string }) {
+  return (
+    <View role="alert" class={cn("flex-row items-center gap-2 rounded-md bg-app-status-danger/10 px-3 py-2", props.class)}>
+      <Icon name="triangleAlert" size={16} color="app-status-danger" />
+      <Text class="shrink text-sm text-app-status-danger">{props.message}</Text>
+    </View>
+  );
 }
 
 function ResultView(props: { result: GrammarCheckResult }) {
@@ -170,9 +181,16 @@ export function GrammarCheckDialog(props: { open: boolean; resumeId: string; onC
     }
   };
 
+  // 底部操作随内容换形态（与原界面一致）：尚无结果时紧跟提示；有结果或历史记录时独立成区；历史为空或加载中时没有。
+  const spacing = () => {
+    if (tab() === "new") return result() ? SECTIONED_DIALOG : FORM_DIALOG;
+    return historyDetail() || detailLoading() || (!historyLoading() && history().length > 0) ? SECTIONED_DIALOG : BARE_DIALOG;
+  };
+
   return (
     <Dialog
-      {...SECTIONED_DIALOG}
+      class={spacing().class}
+      footerClass={spacing().footerClass}
       open={props.open}
       width={672}
       icon="spellCheck"
@@ -181,7 +199,7 @@ export function GrammarCheckDialog(props: { open: boolean; resumeId: string; onC
       closeLabel={tg("close")}
       onClose={close}
       footer={
-        <>
+        <If when={spacing() !== BARE_DIALOG}>
           <Button variant="outline" onPress={close}>
             {tg("close")}
           </Button>
@@ -204,7 +222,7 @@ export function GrammarCheckDialog(props: { open: boolean; resumeId: string; onC
               </If>
             </If>
           </If>
-        </>
+        </If>
       }
     >
       <View class="pt-3">
@@ -218,27 +236,34 @@ export function GrammarCheckDialog(props: { open: boolean; resumeId: string; onC
           onChange={tab.set}
         />
       </View>
-      <Scroll class="my-4 min-h-0 shrink">
-        <If when={error()}>
-          <View role="alert" class="flex-row items-center gap-2 rounded-md bg-app-status-danger/10 px-3 py-2">
-            <Icon name="triangleAlert" size={16} color="app-status-danger" />
-            <Text class="shrink text-sm text-app-status-danger">{error()}</Text>
-          </View>
-        </If>
+      <Scroll class="min-h-0 shrink">
         <If when={tab() === "new"}>
           <If
             when={result()}
             else={
-              <View class="items-center justify-center gap-3 py-8">
-                <Icon name={checking() ? "loaderCircle" : "spellCheck"} size={checking() ? 32 : 48} color={checking() ? "app-accent" : "app-text-muted"} />
-                <Text class="text-center text-sm text-app-text-muted">{checking() ? tg("checking") : tg("description")}</Text>
+              <View class="gap-4 py-4">
+                <If when={checking() || !error()}>
+                  <View class={`items-center justify-center py-8 ${checking() ? "gap-3" : "gap-4"}`}>
+                    <Icon name={checking() ? "loaderCircle" : "spellCheck"} size={checking() ? 32 : 48} color={checking() ? "app-accent" : "app-text-muted"} />
+                    <Text class={`text-center text-sm ${checking() ? "font-medium text-app-text-secondary" : "text-app-text-muted"}`}>{checking() ? tg("checking") : tg("description")}</Text>
+                  </View>
+                </If>
+                <If when={error()}>
+                  <FailureNotice message={error()} />
+                </If>
               </View>
             }
           >
             <ResultView result={result()!} />
+            <If when={error()}>
+              <FailureNotice class="mb-4" message={error()} />
+            </If>
           </If>
         </If>
         <If when={tab() === "history"}>
+          <If when={error()}>
+            <FailureNotice class="mt-4" message={error()} />
+          </If>
           <If
             when={historyDetail()}
             else={
@@ -281,9 +306,11 @@ export function GrammarCheckDialog(props: { open: boolean; resumeId: string; onC
               </If>
             }
           >
-            <Button variant="ghost" size="sm" icon="chevronLeft" class="self-start" onPress={() => historyDetail.set(null)}>
-              {tg("historyTab")}
-            </Button>
+            <View class="pt-2">
+              <Button variant="ghost" size="sm" icon="chevronLeft" class="-ml-2 self-start" onPress={() => historyDetail.set(null)}>
+                {tg("historyTab")}
+              </Button>
+            </View>
             <ResultView result={historyDetail()!} />
           </If>
         </If>

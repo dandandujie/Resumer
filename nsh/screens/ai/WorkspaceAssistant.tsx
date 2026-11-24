@@ -171,7 +171,7 @@ export function WorkspaceAssistant(props: {
         </View>
       }
     >
-      <View testID={`assistant-${props.scope}`} class="rounded-lg border border-app-border bg-app-surface">
+      <View testID={`assistant-${props.scope}`} class="rounded-xl border border-app-border bg-app-surface">
         <View class="flex-row items-start gap-2 p-3">
           <View class="mt-2">
             <Icon name="sparkles" size={16} color="app-accent" />

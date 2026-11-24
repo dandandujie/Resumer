@@ -20,6 +20,7 @@ export function proseClasses(leading = "leading-[1.75]", headingTop = true): Tex
     heading3: `${top(3)} text-[16px] font-semibold`,
     heading4: `${headingTop ? "mt-1.5" : "mt-0"} text-[15px] font-semibold text-app-text-secondary`,
     list: "gap-1 pl-[3px]",
+    listMarker: "text-app-text-secondary",
     strong: "font-bold text-app-text",
     link: "text-app-accent underline",
     code: "rounded bg-app-hover px-1.5 font-mono text-xs text-app-text",

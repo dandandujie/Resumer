@@ -12,7 +12,7 @@ import type { Resume } from "../../types/resume";
 import { Button, Segments, TextAction } from "../../ui/Button";
 import { Input, Select } from "../../ui/Field";
 import { Icon } from "../../ui/Icon";
-import { confirm, Panel, Skeleton } from "../../ui/Overlay";
+import { confirm, EMPTY_STATE, Panel, Skeleton } from "../../ui/Overlay";
 import { Eyebrow, PageDescription, PageTitle } from "../../ui/Page";
 import { toast } from "../../ui/Toast";
 import { ResumeCard, ResumeListItem, WorkspaceLink } from "./ResumeItems";
@@ -54,7 +54,7 @@ export async function refreshResumes() {
 function Metric(props: { label: string; value: number }) {
   return (
     <View class="min-w-0 flex-1 rounded-(--radius-panel) border border-app-border bg-app-surface px-5 py-[18px]">
-      <Text class="text-xs font-medium text-app-text-muted">{props.label}</Text>
+      <Text class="text-xs leading-[19.5px] font-medium text-app-text-muted">{props.label}</Text>
       <Text class="mt-2.5 text-[26px] leading-[1.2] font-semibold tracking-[-0.6px] text-app-text tabular-nums">{props.value}</Text>
     </View>
   );
@@ -240,7 +240,7 @@ export function Dashboard() {
           <If
             when={list().length > 0}
             else={
-              <Panel class="min-h-[200px] items-center justify-center gap-2.5 p-7">
+              <Panel class={EMPTY_STATE}>
                 <Icon name="fileText" size={28} color="app-accent" />
                 <Text class="text-sm font-semibold text-app-text">{zh() ? "从已有素材开始" : "Start with what you have"}</Text>
                 <Text class="max-w-sm text-center text-xs leading-6 text-app-text-muted">
@@ -262,7 +262,7 @@ export function Dashboard() {
             <If
               when={filtered().length > 0}
               else={
-                <Panel class="min-h-[200px] items-center justify-center p-7">
+                <Panel class={EMPTY_STATE}>
                   <Text class="text-center text-[13px] text-app-text-muted">{emptyMessage()}</Text>
                 </Panel>
               }

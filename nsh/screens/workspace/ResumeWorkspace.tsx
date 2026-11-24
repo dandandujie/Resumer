@@ -11,7 +11,7 @@ import { Button } from "../../ui/Button";
 import { Disclosure } from "../../ui/Controls";
 import { Input, Textarea } from "../../ui/Field";
 import { Icon } from "../../ui/Icon";
-import { Panel, Skeleton } from "../../ui/Overlay";
+import { EMPTY_STATE, Panel, Skeleton } from "../../ui/Overlay";
 import { Eyebrow, PageDescription, PageTitle } from "../../ui/Page";
 import { toast } from "../../ui/Toast";
 
@@ -202,8 +202,8 @@ export function ResumeWorkspace(props: { id: string }) {
           <If
             when={targets().length > 0}
             else={
-              <Panel class="min-h-[120px] items-center justify-center gap-2.5">
-                <Icon name="fileText" size={24} color="app-text-muted" />
+              <Panel class={EMPTY_STATE}>
+                <Icon name="fileText" size={24} color="app-accent" />
                 <Text class="text-[13px] text-app-text-muted">{l("还没有定向稿。写一句需求，就能开始。", "No versions yet. Start with a short goal.")}</Text>
               </Panel>
             }

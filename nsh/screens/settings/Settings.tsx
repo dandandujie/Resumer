@@ -57,8 +57,8 @@ function SectionTitle(props: { icon?: IconName; title: string; description?: str
 function Radio(props: { checked: boolean; title: string; note?: string; onPress: () => void }) {
   return (
     <BaseButton selected={props.checked} accessibilityLabel={props.title} onPress={props.onPress} class="min-w-0 flex-1 flex-row items-center gap-2 focus:outline-2 focus:outline-app-accent">
-      <View class={`size-[13px] items-center justify-center rounded-full border bg-app-control ${props.checked ? "border-app-text" : "border-app-text-muted"}`}>
-        {props.checked ? <View class="size-[7px] rounded-full bg-app-text" /> : null}
+      <View class={`size-3 items-center justify-center rounded-full border bg-app-surface ${props.checked ? "border-app-text" : "border-app-text-muted"}`}>
+        {props.checked ? <View class="size-1.5 rounded-full bg-app-text" /> : null}
       </View>
       <Text class="text-sm font-medium text-app-text">{props.title}</Text>
       {props.note ? <Text class="ml-auto text-xs text-app-text-muted">{props.note}</Text> : null}
@@ -346,7 +346,7 @@ function SpeechPage() {
         <Text class="text-xs leading-6 text-app-text-muted">超过 24 MB 的录音会使用已安装的 FFmpeg 压缩并按 15 分钟分段，依次转写。缺少 FFmpeg 时仍可导入原件、播放和手动补充文字稿。</Text>
         <Text class="text-xs leading-6 text-app-text-muted">配置自动保存在本机。第三方服务由你自行开通；兼容服务需要支持 POST /audio/transcriptions 与 JSON 文字响应。</Text>
         <BaseButton onPress={() => void openUrl(SPEECH_DOC)} class="self-start focus:outline-2 focus:outline-app-accent">
-          <Text class="text-xs text-app-text-muted underline">查看官方转写接口文档 ↗</Text>
+          <Text class="text-xs leading-6 text-app-text-muted underline underline-offset-4">查看官方转写接口文档 ↗</Text>
         </BaseButton>
       </View>
     </View>
@@ -573,9 +573,15 @@ function AiPage() {
                   <View class="flex-row flex-wrap gap-1.5">
                     <Each of={favorites()}>
                       {(model) => (
-                        <View class="max-w-full flex-row items-center gap-1 rounded-full border border-app-border bg-app-surface-muted/60 py-0.5 pr-1 pl-3">
+                        <View class="max-w-full flex-row items-center gap-1 rounded-full border border-app-border bg-app-surface-muted/60 py-1 pr-1.5 pl-3">
                           <Text class="shrink truncate text-xs text-app-text">{model()}</Text>
-                          <Button variant="ghost" size="icon-xs" icon="x" label={ts("ai.modelListRemove")} onPress={() => set.toggleChannelModel(channel().id, model())} />
+                          <BaseButton
+                            accessibilityLabel={ts("ai.modelListRemove")}
+                            onPress={() => set.toggleChannelModel(channel().id, model())}
+                            class="size-4 shrink-0 items-center justify-center rounded-full hover:bg-app-surface-muted focus:outline-2 focus:outline-app-accent"
+                          >
+                            <Icon name="x" size={12} color="app-text-muted" />
+                          </BaseButton>
                         </View>
                       )}
                     </Each>

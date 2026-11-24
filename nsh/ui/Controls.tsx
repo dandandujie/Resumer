@@ -18,7 +18,11 @@ export function Switch(props: { checked: boolean; label: string; disabled?: bool
   );
 }
 
-/** 滑杆：6px 轨道，16px 圆钮。onCommit 在松手时触发一次。 */
+/**
+ * 滑杆：6px 轨道，16px 圆钮。onCommit 在松手时触发一次。
+ * 圆钮始终留在轨道以内（与原滑杆一致）：取值映射在两端各缩进半个圆钮（8px）的一段上，
+ * 看得见的轨道单独画满整宽，已选的一段向左补足缩进的 8px。
+ */
 export function Slider(props: {
   value: number;
   min: number;
@@ -31,21 +35,24 @@ export function Slider(props: {
   onCommit?: () => void;
 }) {
   return (
-    <BaseSlider
-      disabled={props.disabled}
-      value={props.value}
-      min={props.min}
-      max={props.max}
-      step={props.step}
-      accessibilityLabel={props.label}
-      onChange={({ value }) => props.onChange(value as number)}
-      onChangeEnd={() => props.onCommit?.()}
-      class={cn("h-5 w-full justify-center disabled:opacity-50", props.class)}
-      trackClass="h-5 justify-center"
-      indicatorClass="h-1.5 rounded-full bg-app-border"
-      rangeClass="rounded-full bg-app-accent"
-      thumbClass="size-4 rounded-full border border-black/12 bg-white shadow-sm hover:shadow-md focus:outline-2 focus:outline-app-accent"
-    />
+    <View class={cn("h-5 w-full justify-center", props.disabled ? "opacity-50" : "", props.class)}>
+      <View class="absolute inset-x-0 top-[7px] h-1.5 rounded-full bg-app-border" />
+      <BaseSlider
+        disabled={props.disabled}
+        value={props.value}
+        min={props.min}
+        max={props.max}
+        step={props.step}
+        accessibilityLabel={props.label}
+        onChange={({ value }) => props.onChange(value as number)}
+        onChangeEnd={() => props.onCommit?.()}
+        class="h-5 justify-center"
+        trackClass="h-5 justify-center px-2"
+        indicatorClass="h-1.5"
+        rangeClass="-ml-2 rounded-full bg-app-accent"
+        thumbClass="size-4 rounded-full border border-black/12 bg-white shadow-sm hover:shadow-md focus:outline-2 focus:outline-app-accent"
+      />
+    </View>
   );
 }
 
@@ -136,7 +143,7 @@ export function Disclosure(props: {
   );
 }
 
-/** 复选框：13px 方框加可选的文字，选中为强调色；文字不给时必须给 label 作为无障碍名称。 */
+/** 复选框：12px 方框（系统 WebKit 里原生复选框的大小）加可选的文字，选中为强调色；文字不给时必须给 label 作为无障碍名称。 */
 export function Checkbox(props: { checked: boolean; children?: string; label?: string; disabled?: boolean; class?: string; onChange: (checked: boolean) => void }) {
   return (
     <BaseCheckbox
@@ -145,8 +152,8 @@ export function Checkbox(props: { checked: boolean; children?: string; label?: s
       accessibilityLabel={props.label ?? props.children}
       onChange={({ checked }) => props.onChange(checked)}
       class={cn("flex-row items-start gap-2 disabled:opacity-50 focus:outline-2 focus:outline-offset-[3px] focus:outline-app-accent", props.class)}
-      indicatorClass="mt-[3.5px] size-[13px] shrink-0 items-center justify-center rounded-[3px] border border-app-text-muted bg-app-control checked:border-app-accent checked:bg-app-accent"
-      indicator={props.checked ? <Icon name="check" size={10} color="app-inverse" /> : undefined}
+      indicatorClass="mt-[5px] size-3 shrink-0 items-center justify-center rounded-[3px] border border-app-text-muted bg-app-surface checked:border-app-accent checked:bg-app-accent"
+      indicator={props.checked ? <Icon name="check" size={9} color="app-inverse" /> : undefined}
     >
       {props.children ? <Text class="min-w-0 shrink text-xs leading-5 text-app-text">{props.children}</Text> : null}
     </BaseCheckbox>

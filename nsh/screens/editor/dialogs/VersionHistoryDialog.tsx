@@ -10,7 +10,7 @@ import { useJournalStore } from "../../../stores/journal-store";
 import { useResumeStore } from "../../../stores/resume-store";
 import type { Resume } from "../../../types/resume";
 import { Button } from "../../../ui/Button";
-import { Input, Select } from "../../../ui/Field";
+import { Input, SearchField, Select } from "../../../ui/Field";
 import { Icon } from "../../../ui/Icon";
 import { Dialog } from "../../../ui/Overlay";
 import { toast } from "../../../ui/Toast";
@@ -188,7 +188,7 @@ export function VersionHistoryDialog(props: { open: boolean; resumeId: string; o
     });
 
   const rowClass = (active: boolean) =>
-    `rounded-lg border p-3 focus:outline-2 focus:outline-app-accent ${active ? "border-app-accent bg-app-surface shadow-sm" : "border-transparent hover:bg-app-hover"}`;
+    `rounded-lg border p-3 focus:outline-2 focus:outline-app-accent ${active ? "border-app-accent bg-app-surface" : "border-transparent hover:bg-app-hover"}`;
 
   return (
     <>
@@ -244,7 +244,7 @@ export function VersionHistoryDialog(props: { open: boolean; resumeId: string; o
               </View>
             </BaseButton>
             <View class="flex-row gap-2 px-3 pb-2">
-              <Input class="min-w-0 flex-1" icon="search" placeholder={tv("search")} value={query()} onChange={query.set} />
+              <SearchField class="h-9 min-w-0 flex-1 gap-1 rounded-md bg-app-surface px-2" iconTone="app-text" placeholder={tv("search")} value={query()} onChange={query.set} />
               <Select class="max-w-28" label={tv("filterLabel")} value={filter()} options={FILTERS.map((value) => ({ value, label: value === "all" || value === "named" ? tv(`filter.${value}`) : eventLabel(value) }))} onChange={filter.set} />
             </View>
             <Scroll class="min-h-0 flex-1 px-2 pb-3">

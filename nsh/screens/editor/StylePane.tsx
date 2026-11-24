@@ -86,7 +86,7 @@ export function TemplateMiniature(props: { template?: string; theme?: ThemeConfi
       </If>
       <View class="min-w-0 flex-1 gap-2 p-2">
         <If when={!modern()}>
-          <View class="gap-1" style={{ alignItems: theme().headerAlign === "center" ? "center" : "flex-start" }}>
+          <View style={{ alignItems: theme().headerAlign === "center" ? "center" : "flex-start" }}>
             <View style={{ width: "25%", height: 5, backgroundColor: theme().primaryColor }} />
             <View class="h-px w-full" style={{ backgroundColor: "#e4e4e7" }} />
           </View>

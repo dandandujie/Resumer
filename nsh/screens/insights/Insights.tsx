@@ -22,9 +22,9 @@ import {
 } from "../../stores/journal-store";
 import type { Resume } from "../../types/resume";
 import { Button, Segments } from "../../ui/Button";
-import { Input, Select } from "../../ui/Field";
+import { SearchField, Select } from "../../ui/Field";
 import { type ColorToken, Icon } from "../../ui/Icon";
-import { confirm, Menu } from "../../ui/Overlay";
+import { confirm, EMPTY_STATE, Menu } from "../../ui/Overlay";
 import { PageTitle } from "../../ui/Page";
 import { ApplicationAssistant } from "../journal/ApplicationAssistant";
 import { ApplicationEditor } from "../journal/ApplicationEditor";
@@ -219,6 +219,7 @@ function ApplicationRow(props: { app: Application; resumeTitle?: string; resumeD
         </If>
       </View>
       <Menu
+        wideIcons
         trigger={<Button variant="ghost" size="icon-sm" icon="ellipsisVertical" label={l("投递操作", "Application actions")} />}
         items={[
           { label: td("insightsRowDetail"), icon: "briefcase", onSelect: props.onOpen },
@@ -348,7 +349,7 @@ export function Insights() {
                   <Text class="text-xs text-app-text-muted">{td("insightsTotal", { count: filtered().length })}</Text>
                 </View>
                 <If when={view() !== "graph"}>
-                  <Input class="ml-auto h-[34px] w-full max-w-[250px]" icon="search" surface placeholder={td("insightsSearchPlaceholder")} value={query()} onChange={query.set} />
+                  <SearchField class="ml-auto h-[34px] w-full max-w-[250px] gap-[9px] rounded-(--radius-control) px-2.5" placeholder={td("insightsSearchPlaceholder")} value={query()} onChange={query.set} />
                 </If>
                 <Segments
                   label={tj("viewLabel")}
@@ -403,7 +404,7 @@ export function Insights() {
                   <If
                     when={applications().length > 0}
                     else={
-                      <View class="min-h-[200px] items-center justify-center gap-2.5 p-7">
+                      <View class={EMPTY_STATE}>
                         <Icon name="briefcase" size={28} color="app-accent" />
                         <Text class="text-center text-[13px] text-app-text-muted">{td("journalEmpty")}</Text>
                         <Button variant="outline" size="sm" icon="plus" onPress={() => void create()}>
@@ -415,7 +416,7 @@ export function Insights() {
                     <If
                       when={filtered().length > 0}
                       else={
-                        <View class="min-h-[200px] items-center justify-center gap-2.5 p-7">
+                        <View class={EMPTY_STATE}>
                           <Text class="text-center text-[13px] text-app-text-muted">{td("insightsNoFilteredActivity")}</Text>
                           <Button size="sm" variant="ghost" onPress={clearFilters}>
                             {l("清除筛选", "Clear filters")}

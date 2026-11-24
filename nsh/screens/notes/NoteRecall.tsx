@@ -9,7 +9,7 @@ import type { WorkNote, WorkNoteDraft } from "../../types/work-notes";
 import { Button } from "../../ui/Button";
 import { Checkbox, Disclosure } from "../../ui/Controls";
 import { Input, Select, Textarea } from "../../ui/Field";
-import { Panel } from "../../ui/Overlay";
+import { EMPTY_STATE } from "../../ui/Overlay";
 import { NoteCard } from "./NoteCard";
 
 type EditableBullet = { text: string; selected: boolean };
@@ -320,9 +320,9 @@ export function NoteRecall(props: {
         <Text class="text-xs text-app-text-muted">正在找回片段…</Text>
       </If>
       <If when={!loading() && notes().length === 0}>
-        <Panel class="min-h-[120px] items-center justify-center">
+        <View class={EMPTY_STATE}>
           <Text class="text-center text-sm text-app-text-muted">{query() || context() ? "这次没有找到，换个词或清除筛选试试。" : "还没有片段。写下今天的一件小事，就从这里开始。"}</Text>
-        </Panel>
+        </View>
       </If>
       <View class="gap-3">
         <Each of={notes()} key={(note) => `${note.id}:${note.revision}:${note.analysis ? 1 : 0}`}>

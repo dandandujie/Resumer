@@ -14,9 +14,9 @@ type TranslateState = "idle" | "translating" | "success" | "error";
 type Language = "zh" | "en";
 
 /** 简历语言只有中/英两种：模板、翻译与生成提示词都只按这两种处理。 */
-export const LANGUAGE_OPTIONS: { value: Language; label: string }[] = [
-  { value: "zh", label: "🇨🇳  中文" },
-  { value: "en", label: "🇺🇸  English" },
+export const LANGUAGE_OPTIONS: { value: Language; label: string; prefix: string }[] = [
+  { value: "zh", label: "中文", prefix: "🇨🇳" },
+  { value: "en", label: "English", prefix: "🇺🇸" },
 ];
 /** 翻译完成后停留多久再关闭对话框。 */
 const CLOSE_DELAY_MS = 1500;

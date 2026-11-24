@@ -21,8 +21,6 @@ export function Input(props: {
   plain?: boolean;
   /** 右端留出一个图标按钮的位置（调用方把按钮叠放在那里）。 */
   trailingSpace?: boolean;
-  /** 底色用面板面色而不是输入框底色（白色面板里的搜索框）。 */
-  surface?: boolean;
   class?: string;
   testID?: string;
   onChange: (value: string) => void;
@@ -45,13 +43,32 @@ export function Input(props: {
         onSubmit={props.onSubmit}
         onBlur={props.onBlur}
         onKeyPress={({ key }) => props.onKeyPress?.(key)}
-        class={cn(FIELD, "h-full w-full", props.icon ? "pl-8" : "", props.plain ? "border-0 px-0" : "", props.trailingSpace ? "pr-10" : "", props.surface ? "rounded-(--radius-control) bg-app-surface" : "")}
+        class={cn(FIELD, "h-full w-full", props.icon ? "pl-8" : "", props.plain ? "border-0 px-0" : "", props.trailingSpace ? "pr-10" : "")}
       />
       {props.icon ? (
         <View class="pointer-events-none absolute left-2.5">
           <Icon name={props.icon} size={14} color="app-text-muted" />
         </View>
       ) : null}
+    </View>
+  );
+}
+
+/**
+ * 手写样式的搜索框（原界面里不走通用输入框的几处）：图标与输入同在一个外框里，输入本身无边线、无底色，
+ * 占位文字为正文色的一半（nsh 不指定占位色时即如此）。外框的高度、圆角、留白、图标间距与底色由 class 给出。
+ */
+export function SearchField(props: { value: string; placeholder: string; iconTone?: ColorToken; class?: string; onChange: (value: string) => void }) {
+  return (
+    <View class={cn("flex-row items-center border border-app-border focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-app-accent", props.class)}>
+      <Icon name="search" size={14} color={props.iconTone ?? "app-text-muted"} />
+      <BaseInput
+        value={props.value}
+        placeholder={props.placeholder}
+        accessibilityLabel={props.placeholder}
+        onChange={({ value }) => props.onChange(value)}
+        class="h-full min-w-0 flex-1 text-xs text-app-text"
+      />
     </View>
   );
 }
@@ -87,9 +104,10 @@ export function Label(props: { children: string; small?: boolean }) {
   return <Text class={cn("font-medium text-app-text", props.small ? "text-xs" : "text-sm leading-none")}>{props.children}</Text>;
 }
 
-function Option(props: { item: SelectEntry }) {
+function Option(props: { item: SelectEntry; prefix?: string }) {
   return (
     <View class="min-h-[34px] flex-row items-center gap-2 px-2">
+      {props.prefix ? <Text class="mr-2 text-xs leading-[1.5]">{props.prefix}</Text> : null}
       <Text class="min-w-0 flex-1 truncate text-xs leading-[1.5] text-app-text-secondary group-focus:text-app-text group-selected:text-app-text">
         {props.item.title}
       </Text>
@@ -105,7 +123,8 @@ const DEFAULT_TONE: ColorToken = "app-text-secondary";
 /** 应用内唯一的下拉选择器：8px 圆角、带边线的触发器（36 高，sm 为 32），12px 圆角弹层，34px 选项行高。 */
 export function Select<T extends string>(props: {
   value: T;
-  options: { value: T; label: string; disabled?: boolean }[];
+  /** prefix 是文字前的符号（如国旗），与文字相隔 16。 */
+  options: { value: T; label: string; prefix?: string; disabled?: boolean }[];
   label: string;
   disabled?: boolean;
   size?: "default" | "sm";
@@ -117,6 +136,7 @@ export function Select<T extends string>(props: {
   testID?: string;
   onChange: (value: T) => void;
 }) {
+  const prefixOf = (value: unknown) => props.options.find((option) => option.value === value)?.prefix;
   const title = () => props.options.find((option) => option.value === props.value)?.label ?? "";
   const tone = (): ColorToken => props.tone ?? DEFAULT_TONE;
   return (
@@ -132,7 +152,7 @@ export function Select<T extends string>(props: {
       class={props.class}
       popupClass="max-w-[360px] rounded-xl border border-app-border bg-app-surface p-[5px] shadow-[0_8px_28px_#00000014]"
       itemClass="group rounded-[7px] focus:bg-app-hover selected:bg-app-accent-soft disabled:opacity-40"
-      renderItem={(item) => <Option item={item} />}
+      renderItem={(item) => <Option item={item} prefix={prefixOf(item.value)} />}
       trigger={
         <View
           class={cn(
@@ -142,8 +162,11 @@ export function Select<T extends string>(props: {
           )}
         >
           {props.icon ? <Icon name={props.icon} size={14} color="app-text-muted" /> : null}
+          {prefixOf(props.value) ? <Text class="mr-1.5 text-xs leading-[1.5]">{prefixOf(props.value)}</Text> : null}
           <Text class={`min-w-0 flex-1 truncate text-xs leading-[1.5] text-${tone()}`}>{title()}</Text>
-          <Icon name="chevronDown" size={16} color="app-text-muted" />
+          <View class="opacity-50">
+            <Icon name="chevronDown" size={16} color="app-text-muted" />
+          </View>
         </View>
       }
     />

@@ -9,6 +9,10 @@ const WINDOW_MARGIN = 40;
 
 /** 分区留白的对话框（导出、翻译、生成、JD 等）：标题、内容、底部操作各自带留白，底部操作上 12、下 20；内容区的上下留白（16 或 20）由内容自己给。 */
 export const SECTIONED_DIALOG = { class: "gap-0 pb-5", footerClass: "pt-3" };
+/** 同为分区留白，但底部操作紧跟表单：与表单各项同为 16 间距（即内容区的下留白），其下留 16。 */
+export const FORM_DIALOG = { class: "gap-0 pb-4", footerClass: "" };
+/** 同为分区留白，没有底部操作：下方留白全由内容给出。 */
+export const BARE_DIALOG = { class: "gap-0 pb-0", footerClass: "" };
 
 /** 居中对话框：标题、可选说明、内容与底部操作。Esc、遮罩与右上角关闭都会触发 onClose。 */
 export function Dialog(props: {
@@ -133,8 +137,8 @@ export interface MenuAction {
   onSelect: () => void;
 }
 
-/** 下拉菜单：触发器由调用方给出，菜单项为图标加文字。 */
-export function Menu(props: { trigger: JSX.Element; items: MenuAction[]; align?: "start" | "end"; hint?: string; class?: string }) {
+/** 下拉菜单：触发器由调用方给出，菜单项为图标加文字。wideIcons 把图标与文字的间距从 8 加到 16（原界面这些菜单的图标另带右边距）。 */
+export function Menu(props: { trigger: JSX.Element; items: MenuAction[]; align?: "start" | "end"; hint?: string; wideIcons?: boolean; class?: string }) {
   const tone = (item: MenuAction): ColorToken => (item.destructive ? "destructive" : "app-text-secondary");
   return (
     <BaseMenu
@@ -154,7 +158,7 @@ export function Menu(props: { trigger: JSX.Element; items: MenuAction[]; align?:
           <BaseMenuItem
             disabled={item().disabled}
             onSelect={item().onSelect}
-            class={cn("min-h-[34px] flex-row items-center gap-2 rounded-[7px] px-2 disabled:opacity-40", item().destructive ? "focus:bg-destructive/9" : "focus:bg-app-hover")}
+            class={cn("min-h-[34px] flex-row items-center rounded-[7px] px-2 disabled:opacity-40", props.wideIcons ? "gap-4" : "gap-2", item().destructive ? "focus:bg-destructive/9" : "focus:bg-app-hover")}
           >
             {item().icon ? <Icon name={item().icon!} size={16} color={tone(item())} /> : null}
             <View class="min-w-0 shrink py-1">
@@ -173,6 +177,9 @@ export function Menu(props: { trigger: JSX.Element; items: MenuAction[]; align?:
 export function Skeleton(props: { class?: string }) {
   return <View class={cn("animate-pulse rounded-md bg-app-hover motion-reduce:animate-none", props.class)} />;
 }
+
+/** 空状态的版式：内容居中，至少 200 高，四周留白 28（原 .app-empty）；其中的图标用强调色。 */
+export const EMPTY_STATE = "min-h-[200px] items-center justify-center gap-2.5 p-7";
 
 /** 内容面板：白色面、细边线、14px 圆角。 */
 export function Panel(props: { class?: string; children?: JSX.Element }) {

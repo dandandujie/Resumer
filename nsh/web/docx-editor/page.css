@@ -1,5 +1,7 @@
 /* 编辑页自己的少量样式；编辑器本体的样式来自 @docx-editor.dev/react。颜色由界面注入的 --app-* 变量给出。 */
-@import "tailwindcss/preflight.css";
+/* 基础重置必须放进层里：编辑器有零优先级的规则（如 :where(.docx-paginated-surface) 让纸面居中并留出上下 24px），
+   重置若不分层，会因为写在后面而盖掉它们。 */
+@import "tailwindcss/preflight.css" layer(base);
 
 html { font-size: 16px; color-scheme: light; }
 html[data-dark] { color-scheme: dark; }
