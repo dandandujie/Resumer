@@ -6,6 +6,7 @@ import { useResumeStore } from "../../../stores/resume-store";
 import { Button } from "../../../ui/Button";
 import { Icon } from "../../../ui/Icon";
 import { confirm, Dialog } from "../../../ui/Overlay";
+import { PAGE_SCROLLBAR } from "../../../ui/Scrollbars";
 import { ApplicationEditor, MockItem } from "../../journal/ApplicationEditor";
 import { STATUS_KEY } from "../../journal/labels";
 
@@ -68,7 +69,7 @@ export function JournalDialog(props: { open: boolean; resumeId: string; onClose:
               )}
             </Each>
           </View>
-          <Scroll class="min-h-0 flex-1 px-2 pb-2">
+          <Scroll scrollbar={PAGE_SCROLLBAR} class="min-h-0 flex-1 px-2 pb-2">
             <If when={view() === "apps"}>
               <If when={apps().length > 0} else={<View class="px-2 py-6"><Text class="text-center text-xs text-app-text-muted">{tj("threadEmpty")}</Text></View>}>
                 <View class="gap-1">
@@ -110,7 +111,7 @@ export function JournalDialog(props: { open: boolean; resumeId: string; onClose:
             </View>
           </If>
         </View>
-        <Scroll class="min-h-0 min-w-0 flex-1">
+        <Scroll scrollbar={PAGE_SCROLLBAR} class="min-h-0 min-w-0 flex-1">
           <View class="min-h-full p-5">
             <If when={view() === "mocks"}>
               <View class="m-auto px-6"><Text class="text-center text-sm text-app-text-muted">{tj("mocksHint")}</Text></View>

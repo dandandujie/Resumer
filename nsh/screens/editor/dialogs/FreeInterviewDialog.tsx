@@ -17,6 +17,7 @@ import { Button } from "../../../ui/Button";
 import { Disclosure } from "../../../ui/Controls";
 import { Input, Label, Select, Textarea } from "../../../ui/Field";
 import { Dialog } from "../../../ui/Overlay";
+import { PAGE_SCROLLBAR } from "../../../ui/Scrollbars";
 import { toast } from "../../../ui/Toast";
 import { AIMessage } from "../../ai/AIMessage";
 import { WorkspaceAssistant } from "../../ai/WorkspaceAssistant";
@@ -170,7 +171,7 @@ export function FreeInterviewDialog(props: { open: boolean; onClose: () => void 
         </View>
       </If>
       <View class="min-h-0 flex-1 flex-row">
-        <Scroll class="w-[260px] shrink-0 border-r border-app-border">
+        <Scroll scrollbar={PAGE_SCROLLBAR} class="w-[260px] shrink-0 border-r border-app-border">
           <View class="gap-3 p-4">
             <If when={applications().length > 0}>
               <View class="gap-1.5">
@@ -263,7 +264,7 @@ export function FreeInterviewDialog(props: { open: boolean; onClose: () => void 
               </View>
             }
           >
-            <Scroll ref={scroll} class="min-h-0 flex-1">
+            <Scroll scrollbar={PAGE_SCROLLBAR} ref={scroll} class="min-h-0 flex-1">
               <View class="gap-4 p-4">
                 <Each of={messages()} key={(message) => message.id}>
                   {(message, index) => <AIMessage message={message()} streaming={loading() && message().role === "assistant" && index() === messages().length - 1} />}

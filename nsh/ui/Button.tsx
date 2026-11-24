@@ -2,6 +2,7 @@ import { type JSX, Text, View } from "nsh";
 import { Button as BaseButton, Tooltip } from "nsh/base";
 import { cn } from "../lib/utils";
 import { type ColorToken, Icon, type IconName } from "./Icon";
+import { FEEDBACK, PRESS } from "./Motion";
 
 export type ButtonVariant = "default" | "outline" | "primary" | "secondary" | "ghost" | "selected" | "destructive";
 export type ButtonSize = "default" | "sm" | "xs" | "icon-sm" | "icon-xs";
@@ -29,7 +30,7 @@ const SIZES: Record<ButtonSize, { box: string; pad: string; iconPad: string; ico
 export const tooltip = (label: string | undefined) =>
   label ? (
     // 提示停留 300ms 后出现，避免指针掠过工具栏时连续闪烁。
-    <Tooltip delay={300} class="rounded-md bg-app-text px-2 py-1" startingClass="opacity-0" endingClass="opacity-0">
+    <Tooltip delay={300} class={`rounded-md bg-app-text px-2 py-1 ${FEEDBACK}`} startingClass="opacity-55">
       <Text class="text-[11px] text-app-surface">{label}</Text>
     </Tooltip>
   ) : undefined;
@@ -58,7 +59,9 @@ export function Button(props: {
       tooltip={tooltip(props.label)}
       onPress={props.onPress}
       class={cn(
-        "shrink-0 flex-row items-center justify-center rounded-(--radius-control) transition-colors duration-[120ms] focus:outline-2 focus:outline-offset-[3px] focus:outline-app-accent disabled:opacity-[0.42]",
+        "shrink-0 flex-row items-center justify-center rounded-(--radius-control) focus:outline-2 focus:outline-offset-[3px] focus:outline-app-accent disabled:opacity-[0.42]",
+        FEEDBACK,
+        PRESS,
         variant().box,
         size().box,
         props.icon || props.trailingIcon ? size().iconPad : size().pad,
@@ -102,7 +105,8 @@ export function Segments<T extends string>(props: {
             tooltip={tooltip(option().title)}
             onPress={() => props.onChange(option().value)}
             class={cn(
-              "min-h-[25px] flex-row items-center justify-center gap-[5px] rounded-md px-2.5 py-1 transition-colors duration-[120ms] hover:bg-app-control/35 selected:bg-app-control selected:shadow-xs focus:outline-2 focus:outline-app-accent",
+              "min-h-[25px] flex-row items-center justify-center gap-[5px] rounded-md px-2.5 py-1 hover:bg-app-control/35 selected:bg-app-control selected:shadow-xs focus:outline-2 focus:outline-app-accent",
+              FEEDBACK,
               props.fill ? "flex-1" : "",
             )}
           >

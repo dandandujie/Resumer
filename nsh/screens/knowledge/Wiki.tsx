@@ -15,7 +15,9 @@ import type { Resume } from "../../types/resume";
 import { Button } from "../../ui/Button";
 import { Textarea } from "../../ui/Field";
 import { Icon, type IconName } from "../../ui/Icon";
+import { Reveal, smoothScroll } from "../../ui/Motion";
 import { Dialog, Menu } from "../../ui/Overlay";
+import { PAGE_SCROLLBAR, PLATFORM_SCROLLBAR } from "../../ui/Scrollbars";
 import { Sortable } from "../../ui/Sortable";
 import { toast } from "../../ui/Toast";
 import { headingSpace, proseClasses } from "../ai/Markdown";
@@ -376,7 +378,7 @@ export function Wiki(props: { onAddSource?: () => void; onChange?: () => void })
     if (editing()) setEditing(false);
     // 第一段没有标题时（正文以普通段落开头），标题段从第二段算起。
     const offset = sections()[0]?.level === 0 ? 1 : 0;
-    requestAnimationFrame(() => scroll?.scrollTo({ y: sectionTops.get(index + offset) ?? 0, animated: true }));
+    requestAnimationFrame(() => scroll?.scrollTo({ y: sectionTops.get(index + offset) ?? 0, animated: smoothScroll() }));
   };
   const searchTag = (tag: string) => {
     explorerMode.set("search");
@@ -413,7 +415,7 @@ export function Wiki(props: { onAddSource?: () => void; onChange?: () => void })
   };
 
   return (
-    <View testID="wiki" class="min-h-0 flex-1 flex-row overflow-hidden rounded-[10px] border border-app-border bg-app-surface">
+    <Reveal testID="wiki" class="min-h-0 flex-1 flex-row overflow-hidden rounded-[10px] border border-app-border bg-app-surface">
       <If when={workspace().explorer}>
         <View class="shrink-0 border-r border-app-border bg-app-surface-muted" style={{ width: workspace().width }}>
           <WikiExplorer
@@ -438,7 +440,7 @@ export function Wiki(props: { onAddSource?: () => void; onChange?: () => void })
       <View class="min-h-0 min-w-0 flex-1">
         <View class="h-[37px] shrink-0 flex-row items-center gap-[3px] border-b border-app-border bg-app-surface-muted px-1.5">
           <Button variant="ghost" size="icon-xs" icon="panelLeft" label="文件目录" onPress={() => useWikiWorkspace.setState({ explorer: !workspace().explorer })} />
-          <Scroll horizontal class="min-w-0 flex-1 self-stretch">
+          <Scroll horizontal scrollbar={PLATFORM_SCROLLBAR} class="min-w-0 flex-1 self-stretch">
             <Sortable items={workspace().tabs} itemKey={(path) => path} class="h-full flex-row gap-0.5" onMove={(from, to) => workspace().setTabs(reorderWikiTabs(workspace().tabs, workspace().tabs[from], workspace().tabs[to]))}>
               {(path, _index, handle) => (
                 <View
@@ -537,7 +539,7 @@ export function Wiki(props: { onAddSource?: () => void; onChange?: () => void })
         <If when={!graphActive() && active() ? selected() : undefined}>
           {(page) => (
             <>
-              <Scroll ref={scroll} class="min-h-0 min-w-0 flex-1" onScroll={({ offset }) => active() && positions.set(active()!, offset.y)}>
+              <Scroll scrollbar={PAGE_SCROLLBAR} ref={scroll} class="min-h-0 min-w-0 flex-1" onScroll={({ offset }) => active() && positions.set(active()!, offset.y)}>
                 <View testID="wiki-note" class="mx-auto w-full max-w-[810px] px-[52px] pt-[30px] pb-16">
                   <View class="mb-[15px] flex-row items-start gap-2">
                     <Text class="min-w-0 flex-1 text-[28px] leading-[1.4] font-[650] tracking-[-0.7px] text-app-text">{page().title}</Text>
@@ -696,7 +698,7 @@ export function Wiki(props: { onAddSource?: () => void; onChange?: () => void })
             </View>
             <Button variant="ghost" size="icon-xs" icon="x" label="关闭Wiki辅助面板" onPress={() => useWikiWorkspace.setState({ sidePanel: null })} />
           </View>
-          <Scroll class="min-h-0 flex-1">
+          <Scroll scrollbar={PAGE_SCROLLBAR} class="min-h-0 flex-1">
             <View class="gap-5 p-3">
               <If when={workspace().sidePanel === "outline"}>
                 <View>
@@ -915,6 +917,6 @@ export function Wiki(props: { onAddSource?: () => void; onChange?: () => void })
           </View>
         </Scroll>
       </Dialog>
-    </View>
+    </Reveal>
   );
 }

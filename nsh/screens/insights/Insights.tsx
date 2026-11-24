@@ -24,8 +24,10 @@ import type { Resume } from "../../types/resume";
 import { Button, Segments } from "../../ui/Button";
 import { SearchField, Select } from "../../ui/Field";
 import { type ColorToken, Icon } from "../../ui/Icon";
+import { Reveal } from "../../ui/Motion";
 import { confirm, EMPTY_STATE, Menu } from "../../ui/Overlay";
 import { PageTitle } from "../../ui/Page";
+import { PAGE_SCROLLBAR } from "../../ui/Scrollbars";
 import { ApplicationAssistant } from "../journal/ApplicationAssistant";
 import { ApplicationEditor } from "../journal/ApplicationEditor";
 import { FORMAT_KEY, formatDateTime, STATUS_KEY, statusTone } from "../journal/labels";
@@ -305,8 +307,8 @@ export function Insights() {
     <If
       when={selected()}
       else={
-        <Scroll class="min-h-0 flex-1">
-          <View testID="insights" class="mx-auto w-full max-w-[1120px] gap-6 px-8 pt-[30px] pb-9">
+        <Scroll scrollbar={PAGE_SCROLLBAR} class="min-h-0 flex-1">
+          <Reveal testID="insights" class="mx-auto w-full max-w-[1120px] gap-6 px-8 pt-[30px] pb-9">
             <View class="flex-row flex-wrap items-end justify-between gap-3.5">
               <View>
                 <PageTitle>{td("journalTitle")}</PageTitle>
@@ -322,7 +324,7 @@ export function Insights() {
                         class="group flex-row items-baseline gap-[7px] focus:outline-2 focus:outline-offset-[3px] focus:outline-app-accent"
                       >
                         <Text class="text-xs text-app-text-muted group-hover:text-app-text group-selected:text-app-text">{metric().label}</Text>
-                        <Text class={`text-[13px] font-semibold tabular-nums text-${toneOf(metric())}`}>{String(metric().count)}</Text>
+                        <Text class={`text-[13px] leading-[19px] font-semibold tabular-nums text-${toneOf(metric())}`}>{String(metric().count)}</Text>
                       </BaseButton>
                     )}
                   </Each>
@@ -466,7 +468,7 @@ export function Insights() {
                 </If>
               </View>
             </View>
-          </View>
+          </Reveal>
         </Scroll>
       }
     >
@@ -484,7 +486,7 @@ export function Insights() {
                 <Text class="text-[11px] font-medium text-app-text-muted">{`${tj("applicationsHeading")} · ${detailApps().length}`}</Text>
                 <Button variant="ghost" size="icon-xs" icon="plus" label={tj("addApplication")} onPress={() => void create()} />
               </View>
-              <Scroll class="min-h-0 flex-1">
+              <Scroll scrollbar={PAGE_SCROLLBAR} class="min-h-0 flex-1">
                 <View class="gap-1 p-2">
                   <Each of={detailApps()} key={(app) => app.id}>
                     {(app) => (
@@ -498,7 +500,7 @@ export function Insights() {
                 </View>
               </Scroll>
             </View>
-            <Scroll class="min-h-0 min-w-0 flex-1 bg-app-bg">
+            <Scroll scrollbar={PAGE_SCROLLBAR} class="min-h-0 min-w-0 flex-1 bg-app-bg">
               <View class="p-5">
                 <Text class="mb-5 text-xl font-semibold tracking-tight text-app-text">{titleOf(current())}</Text>
                 <Each of={[`${current().id}:${selectedRoundId() ?? ""}`]}>

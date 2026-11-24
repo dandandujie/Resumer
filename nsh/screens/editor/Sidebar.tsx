@@ -9,6 +9,7 @@ import type { ResumeSection } from "../../types/resume";
 import { Button } from "../../ui/Button";
 import { Input } from "../../ui/Field";
 import { Icon, type IconName } from "../../ui/Icon";
+import { PANE_SCROLLBAR } from "../../ui/Scrollbars";
 import { Sortable } from "../../ui/Sortable";
 import { Grip } from "./fields/Lists";
 
@@ -107,7 +108,7 @@ export function Sidebar(props: {
         <Text class="text-xs font-semibold tracking-[2px] text-app-text-muted uppercase">{ts("sections")}</Text>
         <Text class="mt-1 text-[10px] leading-5 text-app-text-muted">{ts("hint")}</Text>
       </View>
-      <Scroll class="min-h-0 flex-1">
+      <Scroll scrollbar={PANE_SCROLLBAR} class="min-h-0 flex-1">
         <Sortable items={props.sections} itemKey={(section) => section.id} class="gap-1 px-2" onMove={reorder}>
           {(section, _, handle) => (
             <View class={`flex-row items-center gap-1 rounded-md px-1 ${selectedId() === section().id ? "bg-app-selection" : "hover:bg-app-hover/60"}`}>

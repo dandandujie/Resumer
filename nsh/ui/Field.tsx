@@ -2,8 +2,9 @@ import { type InputRef, Text, View } from "nsh";
 import { DatePicker as BaseDatePicker, Input as BaseInput, Select as BaseSelect, type SelectEntry } from "nsh/base";
 import { cn } from "../lib/utils";
 import { type ColorToken, Icon, type IconName } from "./Icon";
+import { FEEDBACK } from "./Motion";
 
-const FIELD = "rounded-md border border-app-border bg-app-field px-3 text-xs text-app-text placeholder:text-app-text-muted focus:outline-2 focus:outline-offset-1 focus:outline-app-accent disabled:opacity-50";
+const FIELD = `rounded-md border border-app-border bg-app-field px-3 text-xs text-app-text placeholder:text-app-text-muted focus:outline-2 focus:outline-offset-1 focus:outline-app-accent disabled:opacity-50 ${FEEDBACK}`;
 
 /** 单行输入框：默认 36 高，class 里给 h-* 可改。 */
 export function Input(props: {
@@ -156,7 +157,8 @@ export function Select<T extends string>(props: {
       trigger={
         <View
           class={cn(
-            "min-w-0 flex-row items-center gap-2.5 rounded-(--radius-control) border border-app-border bg-app-control px-[11px] transition-colors duration-[140ms] hover:border-app-text-muted hover:bg-app-hover focus:outline-2 focus:outline-offset-1 focus:outline-app-accent",
+            "min-w-0 flex-row items-center gap-2.5 rounded-(--radius-control) border border-app-border bg-app-control px-[11px] hover:border-app-text-muted hover:bg-app-hover focus:outline-2 focus:outline-offset-1 focus:outline-app-accent",
+            FEEDBACK,
             props.size === "sm" ? "h-8" : "h-9",
             props.disabled ? "opacity-45" : "",
           )}
@@ -173,18 +175,20 @@ export function Select<T extends string>(props: {
   );
 }
 
-/** 日期（或日期加时间）选择：值为 `YYYY-MM-DD`，带时间时为 `YYYY-MM-DDTHH:mm`；空串表示未填。 */
+/**
+ * 日期（或日期加时间）选择：值为 `YYYY-MM-DD`，带时间时为 `YYYY-MM-DDTHH:mm`；空串表示未填。
+ * 形态取原界面的原生日期框：显示为 年/月/日，右侧没有图标；焦点在框上时按删除键清空。
+ */
 export function DateField(props: { value: string; label: string; time?: boolean; class?: string; onChange: (value: string) => void }) {
   return (
     <BaseDatePicker
       value={props.value || null}
       timePrecision={props.time ? "minute" : undefined}
-      cleanable
       accessibilityLabel={props.label}
       offset={4}
       margin={12}
       onChange={({ value }) => props.onChange(typeof value === "string" ? value.slice(0, props.time ? 16 : 10) : "")}
-      class={cn("flex-row items-center gap-1", props.class)}
+      class={props.class}
       popupClass="rounded-(--radius-control) border border-app-border bg-popover p-3 shadow-[0_8px_24px_#0000001a]"
       contentClass="gap-3"
       headerClass="mb-2 flex-row items-center justify-between text-xs font-medium text-app-text"
@@ -194,9 +198,10 @@ export function DateField(props: { value: string; label: string; time?: boolean;
       timeLabel={<Text class="text-xs text-app-text-muted">时间</Text>}
       timeFieldClass="flex-row rounded-md border border-app-border bg-app-field px-2 py-1 text-xs text-app-text"
       trigger={
-        <View class={cn(FIELD, "h-9 min-w-0 flex-1 flex-row items-center justify-between gap-2")}>
-          <Text class={`text-xs ${props.value ? "text-app-text" : "text-app-text-muted"}`}>{props.value ? props.value.replace("T", " ") : props.time ? "年/月/日 --:--" : "年/月/日"}</Text>
-          <Icon name="calendarDays" size={14} color="app-text-muted" />
+        <View class={cn(FIELD, "h-9 min-w-0 flex-row items-center")}>
+          <Text class={`text-xs ${props.value ? "text-app-text" : "text-app-text-muted"}`}>
+            {props.value ? props.value.replaceAll("-", "/").replace("T", " ") : props.time ? "年/月/日 --:--" : "年/月/日"}
+          </Text>
         </View>
       }
     />

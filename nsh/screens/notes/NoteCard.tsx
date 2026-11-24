@@ -5,6 +5,7 @@ import type { WorkNote } from "../../types/work-notes";
 import { Button, TextAction } from "../../ui/Button";
 import { Checkbox, Disclosure } from "../../ui/Controls";
 import { DateField, Input, Textarea } from "../../ui/Field";
+import { Reveal } from "../../ui/Motion";
 import { Menu } from "../../ui/Overlay";
 
 const BODY_LIMIT = 12000;
@@ -54,7 +55,7 @@ export function NoteCard(props: { note: WorkNote; selected: boolean; selectionVi
   );
 
   return (
-    <View testID={`note-${note.id}`} class="min-w-0 rounded-lg border border-app-border bg-app-surface p-4">
+    <Reveal testID={`note-${note.id}`} class="min-w-0 rounded-lg border border-app-border bg-app-surface p-4">
       <View class="mb-2 flex-row items-center justify-between gap-2">
         <View class="min-w-0 flex-1 flex-row items-center gap-2">
           <If when={props.selectionVisible}>
@@ -93,7 +94,7 @@ export function NoteCard(props: { note: WorkNote; selected: boolean; selectionVi
       <If when={note.analysis && !editing()}>
         <View class="mt-3">
           <If when={props.showReply}>
-            <View class="border-l-2 border-app-border pl-3">{reply()}</View>
+            <Reveal class="border-l-2 border-app-border pl-3">{reply()}</Reveal>
           </If>
           <Disclosure class="mt-2" titleClass="leading-6" contentClass="mt-2 gap-2" title={props.showReply ? "整理线索" : "看看当时的整理"} open={detailsOpen()} onToggle={() => detailsOpen.update((value) => !value)}>
             {props.showReply ? null : <View>{reply()}</View>}
@@ -130,6 +131,6 @@ export function NoteCard(props: { note: WorkNote; selected: boolean; selectionVi
           </If>
         </View>
       </If>
-    </View>
+    </Reveal>
   );
 }

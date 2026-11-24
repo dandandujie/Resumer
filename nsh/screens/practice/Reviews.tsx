@@ -6,6 +6,7 @@ import type { PracticeReview } from "../../types/practice";
 import { Button } from "../../ui/Button";
 import { Select, Textarea } from "../../ui/Field";
 import { PageDescription, PageTitle } from "../../ui/Page";
+import { PAGE_SCROLLBAR } from "../../ui/Scrollbars";
 import { toast } from "../../ui/Toast";
 
 export const FINDING_KIND = { knowledge: "补知识", expression: "练表达", fact: "补事实" };
@@ -94,7 +95,7 @@ export function PracticeReviewBoard() {
   };
   const visible = () => items().filter((item) => (status() === "all" || item.status === status()) && (kind() === ALL_KINDS || item.finding.kind === kind()));
   return (
-    <Scroll class="min-h-0 flex-1">
+    <Scroll scrollbar={PAGE_SCROLLBAR} class="min-h-0 flex-1">
       <View accessibilityLabel="面试复习清单" class="gap-4">
         <View>
           <PageTitle>待复习</PageTitle>

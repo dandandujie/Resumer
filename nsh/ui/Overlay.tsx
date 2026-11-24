@@ -1,8 +1,9 @@
-import { type JSX, signal, Text, View, windowSize } from "nsh";
+import { effect, type JSX, signal, Text, View, windowSize } from "nsh";
 import { Button as BaseButton, Dialog as BaseDialog, Menu as BaseMenu, MenuItem as BaseMenuItem, MenuSeparator as BaseMenuSeparator } from "nsh/base";
 import { cn } from "../lib/utils";
 import { Button } from "./Button";
 import { type ColorToken, Icon, type IconName } from "./Icon";
+import { dialogEnter, FEEDBACK, POPUP_ENTER } from "./Motion";
 
 /** 对话框与窗口上下边缘的最小总留白。 */
 const WINDOW_MARGIN = 40;
@@ -44,17 +45,24 @@ export function Dialog(props: {
   onClose: () => void;
 }) {
   const limit = () => Math.min(props.maxHeight ?? Infinity, windowSize().height - WINDOW_MARGIN);
+  // 进入：面板淡入并上移 3px、遮罩淡入；关闭立即消失，不等退场。
+  const enter = dialogEnter();
+  effect(() => {
+    if (props.open) enter.play();
+  });
   return (
     <BaseDialog
       open={props.open}
-      animation="fade"
+      animation="none"
       onOpenChange={({ open }) => !open && props.onClose()}
       backdropClass="bg-black/50"
+      backdropStyle={enter.veil}
       class={cn("m-auto w-full overflow-hidden rounded-xl border border-app-border bg-app-bg shadow-[0_16px_64px_#00000026]", props.flush ? "" : "gap-4 p-6", props.class)}
       style={{
         maxWidth: props.width ?? 512,
         maxHeight: limit(),
         height: props.height ? Math.min(props.height, limit()) : undefined,
+        ...enter.panel,
       }}
     >
       <View class={cn("gap-2 pr-6", props.flush ? "shrink-0 border-b border-app-border px-5 py-3 pr-12" : "", props.headerClass)}>
@@ -73,7 +81,7 @@ export function Dialog(props: {
         <BaseButton
           accessibilityLabel={props.closeLabel}
           onPress={props.onClose}
-          class="absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:outline-2 focus:outline-offset-[3px] focus:outline-app-accent"
+          class={`absolute top-4 right-4 rounded-xs opacity-70 hover:opacity-100 focus:outline-2 focus:outline-offset-[3px] focus:outline-app-accent ${FEEDBACK}`}
         >
           <Icon name="x" size={16} color="app-text" />
         </BaseButton>
@@ -146,9 +154,8 @@ export function Menu(props: { trigger: JSX.Element; items: MenuAction[]; align?:
       align={props.align ?? "end"}
       offset={4}
       margin={12}
-      popupClass={cn("max-w-[360px] min-w-32 rounded-xl border border-app-border bg-app-surface p-[5px] shadow-[0_8px_28px_#00000014]", props.class)}
-      popupStartingClass="opacity-0"
-      popupEndingClass="opacity-0"
+      popupClass={cn("max-w-[360px] min-w-32 rounded-xl border border-app-border bg-app-surface p-[5px] shadow-[0_8px_28px_#00000014]", POPUP_ENTER.class, props.class)}
+      popupStartingClass={POPUP_ENTER.starting}
     >
       {props.hint ? <View class="px-2 py-1.5"><Text class="text-[11px] text-app-text-muted">{props.hint}</Text></View> : null}
       <Each of={props.items} key={(item) => item.label}>

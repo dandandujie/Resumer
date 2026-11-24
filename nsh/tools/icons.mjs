@@ -139,8 +139,8 @@ const ICONS = [
 ];
 // 不取自 lucide 的图形：名字到 24×24 画布里的 SVG 内容。
 const CUSTOM = {
-  // 折叠行前的实心小三角（原生 details 的标记），贴左，朝右。
-  'disclosure-marker': '<path d="M2 3l15 9-15 9z" fill="#000" stroke="none"/>',
+  // 折叠行前的实心小三角（原生 details 的标记），朝右，占满画布：显示多大由用它的地方定。
+  'disclosure-marker': '<path d="M1 1l22 11-22 11z" fill="#000" stroke="none"/>',
 };
 // 与原界面 .app-nav-item svg 的 stroke-width 一致。
 const STROKE_WIDTH = 1.7;

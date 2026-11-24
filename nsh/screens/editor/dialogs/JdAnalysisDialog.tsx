@@ -16,6 +16,7 @@ import { Button } from "../../../ui/Button";
 import { Disclosure, Tabs } from "../../../ui/Controls";
 import { Input, Textarea } from "../../../ui/Field";
 import { type ColorToken, Icon, type IconName } from "../../../ui/Icon";
+import { Reveal } from "../../../ui/Motion";
 import { BARE_DIALOG, confirm, Dialog, FORM_DIALOG, SECTIONED_DIALOG } from "../../../ui/Overlay";
 import { toast } from "../../../ui/Toast";
 import { ApplicationContextPicker } from "./ApplicationContextPicker";
@@ -374,103 +375,107 @@ export function JdAnalysisDialog(props: { open: boolean; resumeId: string; onClo
       </View>
       <Scroll class="min-h-0 shrink">
         <If when={tab() === "new"}>
-          <If
-            when={result()}
-            else={
-              <View class="gap-4 py-4">
-                <ApplicationContextPicker
-                  resumeId={props.resumeId}
-                  value={sourceApplicationId()}
-                  onChoose={(application) => {
-                    sourceApplicationId.set(application.id);
-                    company.set(application.company);
-                    role.set(application.role);
-                    jobDescription.set(application.jd);
-                  }}
-                />
-                <Disclosure contentClass="" title="公司与岗位（可选）" open={targetOpen() || !!company() || !!role()} onToggle={() => targetOpen.update((open) => !open)}>
-                  <View class="grid grid-cols-2 gap-2">
-                    <View class="gap-0.5">
-                      <Text class="text-xs text-app-text-muted">{tj("company")}</Text>
-                      <Input label={tj("company")} value={company()} onChange={company.set} />
+          <Reveal>
+            <If
+              when={result()}
+              else={
+                <View class="gap-4 py-4">
+                  <ApplicationContextPicker
+                    resumeId={props.resumeId}
+                    value={sourceApplicationId()}
+                    onChoose={(application) => {
+                      sourceApplicationId.set(application.id);
+                      company.set(application.company);
+                      role.set(application.role);
+                      jobDescription.set(application.jd);
+                    }}
+                  />
+                  <Disclosure contentClass="" title="公司与岗位（可选）" open={targetOpen() || !!company() || !!role()} onToggle={() => targetOpen.update((open) => !open)}>
+                    <View class="grid grid-cols-2 gap-2">
+                      <View class="gap-0.5">
+                        <Text class="text-xs text-app-text-muted">{tj("company")}</Text>
+                        <Input label={tj("company")} value={company()} onChange={company.set} />
+                      </View>
+                      <View class="gap-0.5">
+                        <Text class="text-xs text-app-text-muted">{tj("role")}</Text>
+                        <Input label={tj("role")} value={role()} onChange={role.set} />
+                      </View>
                     </View>
-                    <View class="gap-0.5">
-                      <Text class="text-xs text-app-text-muted">{tj("role")}</Text>
-                      <Input label={tj("role")} value={role()} onChange={role.set} />
-                    </View>
-                  </View>
-                </Disclosure>
-                <Textarea testID="jd-text" class="h-[200px]" placeholder={tj("placeholder")} value={jobDescription()} disabled={analyzing()} onChange={jobDescription.set} />
-                <If when={error()}>
-                  <FailureNotice message={error()} />
-                </If>
-              </View>
-            }
-          >
-            <ResultView result={result()!} jobDescription={jobDescription()} />
-            <If when={error()}>
-              <FailureNotice class="mb-4" message={error()} />
+                  </Disclosure>
+                  <Textarea testID="jd-text" class="h-[200px]" placeholder={tj("placeholder")} value={jobDescription()} disabled={analyzing()} onChange={jobDescription.set} />
+                  <If when={error()}>
+                    <FailureNotice message={error()} />
+                  </If>
+                </View>
+              }
+            >
+              <ResultView result={result()!} jobDescription={jobDescription()} />
+              <If when={error()}>
+                <FailureNotice class="mb-4" message={error()} />
+              </If>
             </If>
-          </If>
+          </Reveal>
         </If>
         <If when={tab() === "history"}>
-          <If when={error()}>
-            <FailureNotice class="mt-4" message={error()} />
-          </If>
-          <If
-            when={historyDetail()}
-            else={
-              <If
-                when={!historyLoading() && !detailLoading()}
-                else={
-                  <View class="items-center justify-center gap-2 py-12">
-                    <Icon name="loaderCircle" size={24} color="app-accent" />
-                    <Text class="text-sm text-app-text-muted">{tj("loadingHistory")}</Text>
-                  </View>
-                }
-              >
+          <Reveal>
+            <If when={error()}>
+              <FailureNotice class="mt-4" message={error()} />
+            </If>
+            <If
+              when={historyDetail()}
+              else={
                 <If
-                  when={history().length > 0}
+                  when={!historyLoading() && !detailLoading()}
                   else={
-                    <View class="items-center justify-center gap-3 py-12">
-                      <Icon name="fileSearch" size={48} color="app-text-muted" />
-                      <Text class="text-sm text-app-text-muted">{tj("noHistory")}</Text>
+                    <View class="items-center justify-center gap-2 py-12">
+                      <Icon name="loaderCircle" size={24} color="app-accent" />
+                      <Text class="text-sm text-app-text-muted">{tj("loadingHistory")}</Text>
                     </View>
                   }
                 >
-                  <View class="gap-2.5 py-4">
-                    <Each of={history()} key={(item) => item.id}>
-                      {(item, index) => (
-                        <View class="flex-row items-center gap-1 rounded-lg border border-app-border bg-app-surface hover:bg-app-surface-muted/50">
-                          <BaseButton onPress={() => void openHistory(item().id)} class="min-w-0 flex-1 flex-row items-center gap-3 p-3 focus:outline-2 focus:outline-app-accent">
-                            <View class="flex-row items-center gap-1">
-                              <ScoreCircle score={item().overallScore} size="sm" />
-                              <ScoreTrend current={item().overallScore} previous={history()[index() + 1]?.overallScore} />
-                            </View>
-                            <View class="min-w-0 flex-1">
-                              <View class="flex-row items-center gap-2">
-                                <Text class="text-xs text-app-text-muted">{formatCheckDate(item().createdAt)}</Text>
-                                <Badge>{`ATS ${item().atsScore}`}</Badge>
+                  <If
+                    when={history().length > 0}
+                    else={
+                      <View class="items-center justify-center gap-3 py-12">
+                        <Icon name="fileSearch" size={48} color="app-text-muted" />
+                        <Text class="text-sm text-app-text-muted">{tj("noHistory")}</Text>
+                      </View>
+                    }
+                  >
+                    <View class="gap-2.5 py-4">
+                      <Each of={history()} key={(item) => item.id}>
+                        {(item, index) => (
+                          <View class="flex-row items-center gap-1 rounded-lg border border-app-border bg-app-surface hover:bg-app-surface-muted/50">
+                            <BaseButton onPress={() => void openHistory(item().id)} class="min-w-0 flex-1 flex-row items-center gap-3 p-3 focus:outline-2 focus:outline-app-accent">
+                              <View class="flex-row items-center gap-1">
+                                <ScoreCircle score={item().overallScore} size="sm" />
+                                <ScoreTrend current={item().overallScore} previous={history()[index() + 1]?.overallScore} />
                               </View>
-                              <Text class="mt-0.5 truncate text-sm text-app-text-secondary">{item().jobDescription}</Text>
-                            </View>
-                          </BaseButton>
-                          <Button variant="ghost" size="icon-sm" icon="trash2" label={t("common.delete")} class="mr-2" onPress={() => void removeHistory(item().id)} />
-                        </View>
-                      )}
-                    </Each>
-                  </View>
+                              <View class="min-w-0 flex-1">
+                                <View class="flex-row items-center gap-2">
+                                  <Text class="text-xs text-app-text-muted">{formatCheckDate(item().createdAt)}</Text>
+                                  <Badge>{`ATS ${item().atsScore}`}</Badge>
+                                </View>
+                                <Text class="mt-0.5 truncate text-sm text-app-text-secondary">{item().jobDescription}</Text>
+                              </View>
+                            </BaseButton>
+                            <Button variant="ghost" size="icon-sm" icon="trash2" label={t("common.delete")} class="mr-2" onPress={() => void removeHistory(item().id)} />
+                          </View>
+                        )}
+                      </Each>
+                    </View>
+                  </If>
                 </If>
-              </If>
-            }
-          >
-            <View class="pt-2">
-              <Button variant="ghost" size="sm" icon="chevronLeft" class="-ml-2 self-start" onPress={() => historyDetail.set(null)}>
-                {tj("historyTab")}
-              </Button>
-            </View>
-            <ResultView result={historyDetail()!.result} jobDescription={historyDetail()!.jobDescription} />
-          </If>
+              }
+            >
+              <View class="pt-2">
+                <Button variant="ghost" size="sm" icon="chevronLeft" class="-ml-2 self-start" onPress={() => historyDetail.set(null)}>
+                  {tj("historyTab")}
+                </Button>
+              </View>
+              <ResultView result={historyDetail()!.result} jobDescription={historyDetail()!.jobDescription} />
+            </If>
+          </Reveal>
         </If>
       </Scroll>
     </Dialog>

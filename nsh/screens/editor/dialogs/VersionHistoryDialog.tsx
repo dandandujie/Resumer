@@ -13,6 +13,7 @@ import { Button } from "../../../ui/Button";
 import { Input, SearchField, Select } from "../../../ui/Field";
 import { Icon } from "../../../ui/Icon";
 import { Dialog } from "../../../ui/Overlay";
+import { PAGE_SCROLLBAR } from "../../../ui/Scrollbars";
 import { toast } from "../../../ui/Toast";
 import { OriginalDocumentCanvas } from "../OriginalDocument";
 
@@ -247,7 +248,7 @@ export function VersionHistoryDialog(props: { open: boolean; resumeId: string; o
               <SearchField class="h-9 min-w-0 flex-1 gap-1 rounded-md bg-app-surface px-2" iconTone="app-text" placeholder={tv("search")} value={query()} onChange={query.set} />
               <Select class="max-w-28" label={tv("filterLabel")} value={filter()} options={FILTERS.map((value) => ({ value, label: value === "all" || value === "named" ? tv(`filter.${value}`) : eventLabel(value) }))} onChange={filter.set} />
             </View>
-            <Scroll class="min-h-0 flex-1 px-2 pb-3">
+            <Scroll scrollbar={PAGE_SCROLLBAR} class="min-h-0 flex-1 px-2 pb-3">
               <If
                 when={!loading()}
                 else={
@@ -332,7 +333,7 @@ export function VersionHistoryDialog(props: { open: boolean; resumeId: string; o
               </View>
             </If>
             <If when={!detailLoading() && !detailError() && view() === "compare" && selected()}>
-              <Scroll class="min-h-0 flex-1 bg-app-surface-muted">
+              <Scroll scrollbar={PAGE_SCROLLBAR} class="min-h-0 flex-1 bg-app-surface-muted">
                 <View testID="version-comparison" class="gap-3 p-4">
                   <If when={changes()} else={<Text class="text-sm leading-6 text-app-text">{tv("originalCompare")}</Text>}>
                     <If when={changes()!.length > 0} else={<View class="p-5"><Text class="text-sm text-app-text">{tv("noChanges")}</Text></View>}>

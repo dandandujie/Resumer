@@ -10,6 +10,7 @@ import { useUIStore } from "../../stores/ui-store";
 import { Button } from "../../ui/Button";
 import { Popover } from "../../ui/Controls";
 import { Icon } from "../../ui/Icon";
+import { PAGE_SCROLLBAR } from "../../ui/Scrollbars";
 import { AIInput } from "./AIInput";
 import { AIMessage, TypingDots } from "./AIMessage";
 
@@ -187,6 +188,7 @@ export function AIChat(props: { resumeId: string }) {
       </View>
       <Scroll
         ref={scroll}
+        scrollbar={PAGE_SCROLLBAR}
         class="min-h-0 flex-1"
         onScroll={(event) => {
           nearBottom = event.contentSize.height - event.offset.y - event.size.height < NEAR_BOTTOM;

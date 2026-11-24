@@ -13,7 +13,9 @@ import type { PracticeAction, PracticeReview, PracticeSession } from "../../../t
 import { Button, TextAction } from "../../../ui/Button";
 import { Disclosure } from "../../../ui/Controls";
 import { Input, Select, Textarea } from "../../../ui/Field";
+import { Reveal } from "../../../ui/Motion";
 import { Dialog } from "../../../ui/Overlay";
+import { PAGE_SCROLLBAR } from "../../../ui/Scrollbars";
 import { toast } from "../../../ui/Toast";
 import { WorkspaceAssistant } from "../../ai/WorkspaceAssistant";
 import { FINDING_KIND, PracticeReviewRow } from "../../practice/Reviews";
@@ -281,7 +283,7 @@ export function PracticeDialog(props: { open: boolean; onClose: () => void }) {
         <View class="p-6"><Text class="text-sm text-app-text-muted">正在读取本机练习…</Text></View>
       </If>
       <If when={!loading() && tab() === "review"}>
-        <Scroll class="min-h-0 flex-1">
+        <Scroll scrollbar={PAGE_SCROLLBAR} class="min-h-0 flex-1">
           <View class="gap-3">
             <View class="flex-row flex-wrap gap-2">
               <Each of={Object.keys(REVIEW_FILTERS) as (keyof typeof REVIEW_FILTERS)[]}>
@@ -312,7 +314,7 @@ export function PracticeDialog(props: { open: boolean; onClose: () => void }) {
       </If>
       <If when={!loading() && tab() === "practice"}>
         <View class="min-h-0 flex-1 flex-row gap-3">
-          <Scroll class="w-64 shrink-0 rounded-lg border border-app-border">
+          <Scroll scrollbar={PAGE_SCROLLBAR} class="w-64 shrink-0 rounded-lg border border-app-border">
             <View class="gap-3 p-3">
               <If when={sessions().length > 0}>
                 <Disclosure tone="app-text" contentClass="gap-1" title={`继续或回看练习 · ${sessions().length}`} open={open().saved} onToggle={() => toggle("saved")}>
@@ -421,18 +423,18 @@ export function PracticeDialog(props: { open: boolean; onClose: () => void }) {
             </View>
           </Scroll>
           <View class="min-h-0 min-w-0 flex-1">
-            <Scroll class="min-h-0 flex-1">
+            <Scroll scrollbar={PAGE_SCROLLBAR} class="min-h-0 flex-1">
               <View class="gap-4 p-1">
                 <If when={!session()}>
-                  <View class="gap-2 px-2 py-6">
+                  <Reveal class="gap-2 px-2 py-6">
                     <Text class="text-lg font-medium text-app-text">先聊聊你做过的事</Text>
                     <Text class="text-sm leading-6 text-app-text-muted">不用准备一篇完整答案。先开始，想到哪里说到哪里，我们一次聊一个问题。</Text>
-                  </View>
+                  </Reveal>
                   <WorkspaceAssistant scope="mock" title="描述你想怎么练" placeholder="例如：按前端二面来练，重点追问我的项目架构" context={() => ({ ...context(), applications: availableApplications() })} onApply={applyAssistant} />
                 </If>
                 <Each of={session()?.rounds ?? []} key={(round) => round.id}>
                   {(round, index) => (
-                    <View class="gap-2 rounded-lg border border-app-border p-3">
+                    <Reveal class="gap-2 rounded-lg border border-app-border p-3">
                       <Text class="text-xs leading-6 font-medium text-app-text">{`第 ${index() + 1} 轮 · ${round().question}`}</Text>
                       <Text class="text-xs leading-6 text-app-text">
                         <Text class="text-app-text-muted">{`${round().action === "answer" ? "我的回答" : round().action === "clarify" ? "我的疑问" : "跳过本题"}：`}</Text>
@@ -444,7 +446,7 @@ export function PracticeDialog(props: { open: boolean; onClose: () => void }) {
                           <Each of={round().evaluation.evidenceQuotes}>{(quote) => <View class="border-l-2 border-app-border pl-2"><Text class="text-xs leading-6 text-app-text">{quote()}</Text></View>}</Each>
                         </Disclosure>
                       </If>
-                    </View>
+                    </Reveal>
                   )}
                 </Each>
                 <If when={session()?.status === "in_progress"}>
@@ -465,7 +467,7 @@ export function PracticeDialog(props: { open: boolean; onClose: () => void }) {
                 </If>
                 <If when={session()?.summary}>
                   {(summary) => (
-                    <View accessibilityLabel="结构化面试复盘" class="gap-3 rounded-lg border border-app-border p-3">
+                    <Reveal accessibilityLabel="结构化面试复盘" class="gap-3 rounded-lg border border-app-border p-3">
                       <Text class="text-sm font-semibold text-app-text">本次复盘</Text>
                       <Text class="text-xs leading-6 text-app-text">{summary().summary}</Text>
                       <Each of={summary().findings}>
@@ -528,7 +530,7 @@ export function PracticeDialog(props: { open: boolean; onClose: () => void }) {
                           </Button>
                         </View>
                       </If>
-                    </View>
+                    </Reveal>
                   )}
                 </If>
               </View>

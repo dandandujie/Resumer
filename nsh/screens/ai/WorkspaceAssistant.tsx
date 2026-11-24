@@ -8,6 +8,7 @@ import { useUIStore } from "../../stores/ui-store";
 import { Button } from "../../ui/Button";
 import { Disclosure } from "../../ui/Controls";
 import { Icon } from "../../ui/Icon";
+import { Reveal } from "../../ui/Motion";
 import { Dialog } from "../../ui/Overlay";
 
 const KIND_LABELS: Record<api.WorkspaceAction["kind"], string> = {
@@ -171,7 +172,7 @@ export function WorkspaceAssistant(props: {
         </View>
       }
     >
-      <View testID={`assistant-${props.scope}`} class="rounded-xl border border-app-border bg-app-surface">
+      <Reveal testID={`assistant-${props.scope}`} class="rounded-xl border border-app-border bg-app-surface">
         <View class="flex-row items-start gap-2 p-3">
           <View class="mt-2">
             <Icon name="sparkles" size={16} color="app-accent" />
@@ -335,7 +336,7 @@ export function WorkspaceAssistant(props: {
             </Button>
           </If>
         </Dialog>
-      </View>
+      </Reveal>
     </If>
   );
 }

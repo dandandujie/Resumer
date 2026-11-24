@@ -9,6 +9,7 @@ import type { WorkNote, WorkNoteDraft } from "../../types/work-notes";
 import { Button } from "../../ui/Button";
 import { Checkbox, Disclosure } from "../../ui/Controls";
 import { Input, Select, Textarea } from "../../ui/Field";
+import { Reveal } from "../../ui/Motion";
 import { EMPTY_STATE } from "../../ui/Overlay";
 import { NoteCard } from "./NoteCard";
 
@@ -229,7 +230,7 @@ export function NoteRecall(props: {
       </If>
       <If when={draft()}>
         {(current) => (
-          <View testID="note-draft">
+          <Reveal testID="note-draft">
             <Disclosure
               class="rounded-lg border border-app-border bg-app-surface p-4"
               size="sm"
@@ -313,7 +314,7 @@ export function NoteRecall(props: {
                 </Disclosure>
               </If>
             </Disclosure>
-          </View>
+          </Reveal>
         )}
       </If>
       <If when={loading()}>

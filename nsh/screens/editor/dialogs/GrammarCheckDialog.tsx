@@ -9,6 +9,7 @@ import { Button } from "../../../ui/Button";
 import { cn } from "../../../lib/utils";
 import { Tabs } from "../../../ui/Controls";
 import { Icon } from "../../../ui/Icon";
+import { Reveal } from "../../../ui/Motion";
 import { BARE_DIALOG, confirm, Dialog, FORM_DIALOG, SECTIONED_DIALOG } from "../../../ui/Overlay";
 
 interface GrammarIssue {
@@ -238,81 +239,85 @@ export function GrammarCheckDialog(props: { open: boolean; resumeId: string; onC
       </View>
       <Scroll class="min-h-0 shrink">
         <If when={tab() === "new"}>
-          <If
-            when={result()}
-            else={
-              <View class="gap-4 py-4">
-                <If when={checking() || !error()}>
-                  <View class={`items-center justify-center py-8 ${checking() ? "gap-3" : "gap-4"}`}>
-                    <Icon name={checking() ? "loaderCircle" : "spellCheck"} size={checking() ? 32 : 48} color={checking() ? "app-accent" : "app-text-muted"} />
-                    <Text class={`text-center text-sm ${checking() ? "font-medium text-app-text-secondary" : "text-app-text-muted"}`}>{checking() ? tg("checking") : tg("description")}</Text>
-                  </View>
-                </If>
-                <If when={error()}>
-                  <FailureNotice message={error()} />
-                </If>
-              </View>
-            }
-          >
-            <ResultView result={result()!} />
-            <If when={error()}>
-              <FailureNotice class="mb-4" message={error()} />
+          <Reveal>
+            <If
+              when={result()}
+              else={
+                <View class="gap-4 py-4">
+                  <If when={checking() || !error()}>
+                    <View class={`items-center justify-center py-8 ${checking() ? "gap-3" : "gap-4"}`}>
+                      <Icon name={checking() ? "loaderCircle" : "spellCheck"} size={checking() ? 32 : 48} color={checking() ? "app-accent" : "app-text-muted"} />
+                      <Text class={`text-center text-sm ${checking() ? "font-medium text-app-text-secondary" : "text-app-text-muted"}`}>{checking() ? tg("checking") : tg("description")}</Text>
+                    </View>
+                  </If>
+                  <If when={error()}>
+                    <FailureNotice message={error()} />
+                  </If>
+                </View>
+              }
+            >
+              <ResultView result={result()!} />
+              <If when={error()}>
+                <FailureNotice class="mb-4" message={error()} />
+              </If>
             </If>
-          </If>
+          </Reveal>
         </If>
         <If when={tab() === "history"}>
-          <If when={error()}>
-            <FailureNotice class="mt-4" message={error()} />
-          </If>
-          <If
-            when={historyDetail()}
-            else={
-              <If
-                when={!historyLoading() && !detailLoading()}
-                else={
-                  <View class="items-center justify-center gap-2 py-12">
-                    <Icon name="loaderCircle" size={24} color="app-accent" />
-                    <Text class="text-sm text-app-text-muted">{tg("loadingHistory")}</Text>
-                  </View>
-                }
-              >
+          <Reveal>
+            <If when={error()}>
+              <FailureNotice class="mt-4" message={error()} />
+            </If>
+            <If
+              when={historyDetail()}
+              else={
                 <If
-                  when={history().length > 0}
+                  when={!historyLoading() && !detailLoading()}
                   else={
-                    <View class="items-center justify-center gap-3 py-12">
-                      <Icon name="spellCheck" size={48} color="app-text-muted" />
-                      <Text class="text-sm text-app-text-muted">{tg("noHistory")}</Text>
+                    <View class="items-center justify-center gap-2 py-12">
+                      <Icon name="loaderCircle" size={24} color="app-accent" />
+                      <Text class="text-sm text-app-text-muted">{tg("loadingHistory")}</Text>
                     </View>
                   }
                 >
-                  <View class="gap-2.5 py-4">
-                    <Each of={history()} key={(item) => item.id}>
-                      {(item, index) => (
-                        <View class="flex-row items-center gap-1 rounded-lg border border-app-border bg-app-surface hover:bg-app-surface-muted/50">
-                          <BaseButton onPress={() => void openHistory(item().id)} class="min-w-0 flex-1 flex-row items-center gap-3 p-3 focus:outline-2 focus:outline-app-accent">
-                            <View class="flex-row items-center gap-1">
-                              <ScoreCircle score={item().score} size="sm" />
-                              <ScoreTrend current={item().score} previous={history()[index() + 1]?.score} />
-                            </View>
-                            <Text class="text-xs text-app-text-muted">{formatCheckDate(item().createdAt)}</Text>
-                            <Badge>{tg("issueCountLabel", { count: item().issueCount })}</Badge>
-                          </BaseButton>
-                          <Button variant="ghost" size="icon-sm" icon="trash2" label={t("common.delete")} class="mr-2" onPress={() => void removeHistory(item().id)} />
-                        </View>
-                      )}
-                    </Each>
-                  </View>
+                  <If
+                    when={history().length > 0}
+                    else={
+                      <View class="items-center justify-center gap-3 py-12">
+                        <Icon name="spellCheck" size={48} color="app-text-muted" />
+                        <Text class="text-sm text-app-text-muted">{tg("noHistory")}</Text>
+                      </View>
+                    }
+                  >
+                    <View class="gap-2.5 py-4">
+                      <Each of={history()} key={(item) => item.id}>
+                        {(item, index) => (
+                          <View class="flex-row items-center gap-1 rounded-lg border border-app-border bg-app-surface hover:bg-app-surface-muted/50">
+                            <BaseButton onPress={() => void openHistory(item().id)} class="min-w-0 flex-1 flex-row items-center gap-3 p-3 focus:outline-2 focus:outline-app-accent">
+                              <View class="flex-row items-center gap-1">
+                                <ScoreCircle score={item().score} size="sm" />
+                                <ScoreTrend current={item().score} previous={history()[index() + 1]?.score} />
+                              </View>
+                              <Text class="text-xs text-app-text-muted">{formatCheckDate(item().createdAt)}</Text>
+                              <Badge>{tg("issueCountLabel", { count: item().issueCount })}</Badge>
+                            </BaseButton>
+                            <Button variant="ghost" size="icon-sm" icon="trash2" label={t("common.delete")} class="mr-2" onPress={() => void removeHistory(item().id)} />
+                          </View>
+                        )}
+                      </Each>
+                    </View>
+                  </If>
                 </If>
-              </If>
-            }
-          >
-            <View class="pt-2">
-              <Button variant="ghost" size="sm" icon="chevronLeft" class="-ml-2 self-start" onPress={() => historyDetail.set(null)}>
-                {tg("historyTab")}
-              </Button>
-            </View>
-            <ResultView result={historyDetail()!} />
-          </If>
+              }
+            >
+              <View class="pt-2">
+                <Button variant="ghost" size="sm" icon="chevronLeft" class="-ml-2 self-start" onPress={() => historyDetail.set(null)}>
+                  {tg("historyTab")}
+                </Button>
+              </View>
+              <ResultView result={historyDetail()!} />
+            </If>
+          </Reveal>
         </If>
       </Scroll>
     </Dialog>

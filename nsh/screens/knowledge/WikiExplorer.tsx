@@ -6,6 +6,7 @@ import { useWikiWorkspace } from "../../stores/wiki-workspace-store";
 import { Button } from "../../ui/Button";
 import { Input } from "../../ui/Field";
 import { Icon, type IconName } from "../../ui/Icon";
+import { PAGE_SCROLLBAR } from "../../ui/Scrollbars";
 
 export type ExplorerMode = "files" | "search" | "bookmarks";
 const MODES: { id: ExplorerMode; label: string; icon: IconName; heading: string }[] = [
@@ -111,7 +112,7 @@ export function WikiExplorer(props: {
           <View class="mt-1.5 px-1"><Text class="text-[10px] text-app-text-muted">{props.searching ? "正在搜索全文…" : `${pageRows().length} 篇匹配`}</Text></View>
         </View>
       </If>
-      <Scroll class="min-h-0 flex-1">
+      <Scroll scrollbar={PAGE_SCROLLBAR} class="min-h-0 flex-1">
         <View accessibilityLabel={props.mode === "files" ? "Wiki文件目录" : undefined} class="px-[5px] py-1.5">
           <If
             when={props.mode === "files"}

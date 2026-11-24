@@ -27,6 +27,7 @@ import { ColorButton } from "../../ui/ColorPanel";
 import { Disclosure, Slider } from "../../ui/Controls";
 import { Input, Select } from "../../ui/Field";
 import { confirm } from "../../ui/Overlay";
+import { PAGE_SCROLLBAR } from "../../ui/Scrollbars";
 import { toast } from "../../ui/Toast";
 
 type TemplatePart = "all" | "header" | "headings" | "body" | "sections";
@@ -298,7 +299,7 @@ export function StylePane() {
   );
 
   return (
-    <Scroll class="min-h-0 flex-1" accessibilityLabel={tt("title")}>
+    <Scroll scrollbar={PAGE_SCROLLBAR} class="min-h-0 flex-1" accessibilityLabel={tt("title")}>
       <View class="gap-5 p-5">
         <Hint>{tt("panelHint")}</Hint>
         <If when={resume()}>

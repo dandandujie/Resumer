@@ -11,6 +11,7 @@ export const MAX_ZOOM = 150;
 export interface PreviewColors {
   surfaceMuted: string;
   border: string;
+  textMuted: string;
   accent: string;
   accentSoft: string;
 }
@@ -43,6 +44,11 @@ export type PreviewEvent =
 
 const SHELL_CSS = `
 html { background: var(--surface-muted); overflow-x: auto; overflow-y: scroll; scrollbar-gutter: stable; }
+/* 与应用工作区同一种低对比滚动条；它占 8px 宽，纸面“适应宽度”的缩放按扣除后的宽度算。 */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); background-clip: padding-box; }
 body { margin: 0; }
 #stage { display: flex; width: max-content; min-width: 100%; justify-content: center; padding: 16px; box-sizing: border-box; }
 #frame { position: relative; flex-shrink: 0; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px var(--border), 0 18px 36px -18px rgba(28,26,23,.18); }
@@ -181,6 +187,7 @@ const SHELL_SCRIPT = String.raw`
       var root = document.documentElement.style;
       root.setProperty('--surface-muted', message.colors.surfaceMuted);
       root.setProperty('--border', message.colors.border);
+      root.setProperty('--text-muted', message.colors.textMuted);
       root.setProperty('--accent', message.colors.accent);
       root.setProperty('--accent-soft', message.colors.accentSoft);
     } else if (message.type === 'measure') {
@@ -253,7 +260,7 @@ const SHELL_SCRIPT = String.raw`
 
 /** 编辑器预览的宿主页面：加载一次，此后纸面内容与编辑状态都经消息更新，保留滚动位置。 */
 export function previewShell(colors: PreviewColors): string {
-  const variables = `--surface-muted:${colors.surfaceMuted};--border:${colors.border};--accent:${colors.accent};--accent-soft:${colors.accentSoft}`;
+  const variables = `--surface-muted:${colors.surfaceMuted};--border:${colors.border};--text-muted:${colors.textMuted};--accent:${colors.accent};--accent-soft:${colors.accentSoft}`;
   return (
     `<!DOCTYPE html><html style="${variables}"><head><meta charset="UTF-8">` +
     `<style>${EXPORT_TAILWIND_CSS}</style><style>${SHELL_CSS}${AVATAR_CSS}</style></head>` +

@@ -10,6 +10,7 @@ import { Disclosure, Switch } from "../../ui/Controls";
 import { Input, Textarea } from "../../ui/Field";
 import { Icon, type IconName } from "../../ui/Icon";
 import { Dialog, EMPTY_STATE } from "../../ui/Overlay";
+import { PAGE_SCROLLBAR } from "../../ui/Scrollbars";
 import { toast } from "../../ui/Toast";
 import { WorkspaceAssistant } from "../ai/WorkspaceAssistant";
 import { TagFilter, TagInput } from "./Tags";
@@ -206,7 +207,7 @@ function BatchImport(props: { kind: LibraryKind; existing?: api.LibraryCollectio
       }
     >
       <Scroll class="min-h-0 shrink">
-        <View testID="library-import-form" class="gap-4">
+        <View testID="library-import-form" class="gap-4 pr-1">
           <BaseButton
             testID="library-choose"
             disabled={busy()}
@@ -474,7 +475,7 @@ export function Library(props: {
               />
               <Text class="pt-1 text-[10px] text-app-text-muted">{`资料集 · ${visible().length}${filter() ? " 个匹配" : ""}`}</Text>
             </View>
-            <Scroll class="min-h-0 flex-1">
+            <Scroll scrollbar={PAGE_SCROLLBAR} class="min-h-0 flex-1">
               <View class="gap-1 p-2">
                 <If when={!loading()} else={<View class="p-5"><Text class="text-sm text-app-text">正在读取资料集…</Text></View>}>
                   <Each of={visible()} key={(item) => item.id}>
@@ -508,7 +509,7 @@ export function Library(props: {
               </View>
             </Scroll>
           </View>
-          <Scroll class="min-h-0 min-w-0 flex-1 bg-app-bg">
+          <Scroll scrollbar={PAGE_SCROLLBAR} class="min-h-0 min-w-0 flex-1 bg-app-bg">
             <View class="p-5">
               <If
                 when={current()}
@@ -701,7 +702,7 @@ export function Library(props: {
           </>
         }
       >
-        <Scroll class="min-h-0 flex-1 rounded-[10px] border border-app-border bg-app-surface-muted">
+        <Scroll scrollbar={PAGE_SCROLLBAR} class="min-h-0 flex-1 rounded-[10px] border border-app-border bg-app-surface-muted">
           <View class="p-4"><Text class="text-sm leading-relaxed text-app-text">{reader()?.content ?? ""}</Text></View>
         </Scroll>
       </Dialog>

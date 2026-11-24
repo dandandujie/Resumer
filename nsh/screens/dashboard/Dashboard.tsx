@@ -12,6 +12,7 @@ import type { Resume } from "../../types/resume";
 import { Button, Segments, TextAction } from "../../ui/Button";
 import { Input, Select } from "../../ui/Field";
 import { Icon } from "../../ui/Icon";
+import { Reveal } from "../../ui/Motion";
 import { confirm, EMPTY_STATE, Panel, Skeleton } from "../../ui/Overlay";
 import { Eyebrow, PageDescription, PageTitle } from "../../ui/Page";
 import { toast } from "../../ui/Toast";
@@ -54,8 +55,8 @@ export async function refreshResumes() {
 function Metric(props: { label: string; value: number }) {
   return (
     <View class="min-w-0 flex-1 rounded-(--radius-panel) border border-app-border bg-app-surface px-5 py-[18px]">
-      <Text class="text-xs leading-[19.5px] font-medium text-app-text-muted">{props.label}</Text>
-      <Text class="mt-2.5 text-[26px] leading-[1.2] font-semibold tracking-[-0.6px] text-app-text tabular-nums">{props.value}</Text>
+      <Text class="text-xs leading-[19px] font-medium text-app-text-muted">{props.label}</Text>
+      <Text class="mt-2.5 text-[26px] leading-[31px] font-semibold tracking-[-0.6px] text-app-text tabular-nums">{props.value}</Text>
     </View>
   );
 }
@@ -149,7 +150,7 @@ export function Dashboard() {
         : t("dashboard.noSearchResults");
 
   return (
-    <View testID="dashboard" class="mx-auto w-full max-w-[1120px] gap-6 px-8 pt-[30px] pb-9">
+    <Reveal testID="dashboard" class="mx-auto w-full max-w-[1120px] gap-6 px-8 pt-[30px] pb-9">
       <View class="flex-row flex-wrap items-end justify-between gap-3.5">
         <View>
           <Eyebrow>RESUMES</Eyebrow>
@@ -348,6 +349,6 @@ export function Dashboard() {
           </Each>
         </Panel>
       </If>
-    </View>
+    </Reveal>
   );
 }

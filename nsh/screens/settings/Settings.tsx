@@ -12,8 +12,10 @@ import { Button } from "../../ui/Button";
 import { Popover, Slider, Switch } from "../../ui/Controls";
 import { Input, Label, Select } from "../../ui/Field";
 import { Icon, type IconName } from "../../ui/Icon";
+import { Reveal } from "../../ui/Motion";
 import { confirm, Dialog } from "../../ui/Overlay";
 import { Eyebrow, PageDescription, PageTitle } from "../../ui/Page";
+import { PAGE_SCROLLBAR } from "../../ui/Scrollbars";
 import { toast } from "../../ui/Toast";
 
 type Tab = "general" | "ai" | "speech";
@@ -269,7 +271,7 @@ function GeneralPage() {
   const ui = () => useUIStore();
   const s = () => useSettingsStore();
   return (
-    <View class="gap-6">
+    <Reveal class="gap-6">
       <View class="gap-3">
         <SectionTitle title="外观" description="应用界面的显示方式，简历纸张始终保持原有排版。" />
         <View accessibilityLabel="应用外观" class="flex-row gap-3">
@@ -316,7 +318,7 @@ function GeneralPage() {
       </View>
       <SearchSettings />
       <BackupPanel />
-    </View>
+    </Reveal>
   );
 }
 
@@ -330,7 +332,7 @@ function SpeechPage() {
     </View>
   );
   return (
-    <View testID="speech-settings" class="gap-5">
+    <Reveal testID="speech-settings" class="gap-5">
       <Text class="text-xs leading-6 text-app-text-muted">
         导入录音后，点击转写才会发送到你配置的服务。支持 OpenAI 音频转写协议，也可使用本机运行的兼容 Whisper 服务。导入、播放和手动粘贴文字稿无需服务。
       </Text>
@@ -349,7 +351,7 @@ function SpeechPage() {
           <Text class="text-xs leading-6 text-app-text-muted underline underline-offset-4">查看官方转写接口文档 ↗</Text>
         </BaseButton>
       </View>
-    </View>
+    </Reveal>
   );
 }
 
@@ -459,9 +461,9 @@ function AiPage() {
   const toneText = () => (connection().state === "error" ? "text-app-status-danger" : connection().state === "warning" ? "text-app-status-warning" : "text-app-text-secondary");
 
   return (
-    <View class="min-h-0 flex-1 flex-row">
+    <Reveal class="min-h-0 flex-1 flex-row">
       <View class="w-60 shrink-0 border-r border-app-border">
-        <Scroll class="min-h-0 flex-1">
+        <Scroll scrollbar={PAGE_SCROLLBAR} class="min-h-0 flex-1">
           <View class="gap-0.5 p-2">
             <Each of={s().channels} key={(channel) => channel.id}>
               {(channel) => (
@@ -487,10 +489,10 @@ function AiPage() {
           </Button>
         </View>
       </View>
-      <Scroll class="min-h-0 min-w-0 flex-1">
+      <Scroll scrollbar={PAGE_SCROLLBAR} class="min-h-0 max-w-[800px] min-w-0 flex-1">
         <If when={active()} else={<View class="p-10"><Text class="text-center text-sm text-app-text-muted">{ts("ai.channelNone")}</Text></View>}>
           {(channel) => (
-            <View class="max-w-[800px] gap-4 p-5">
+            <View class="gap-4 p-5">
               <View class="gap-1.5">
                 <Label>{ts("ai.channelName")}</Label>
                 <Input label={ts("ai.channelName")} value={channel().name} placeholder={ts("ai.channelNamePlaceholder")} onChange={(name) => patch({ name })} />
@@ -648,7 +650,7 @@ function AiPage() {
           )}
         </If>
       </Scroll>
-    </View>
+    </Reveal>
   );
 }
 
@@ -693,8 +695,8 @@ export function Settings() {
           <PageDescription>{current().description}</PageDescription>
         </View>
         <If when={tab() === "ai"} else={
-          <Scroll class="min-h-0 flex-1">
-            <View class="mx-auto w-full max-w-[1000px] p-6">
+          <Scroll scrollbar={PAGE_SCROLLBAR} class="mx-auto min-h-0 w-full max-w-[1000px] flex-1">
+            <View class="p-6">
               <If when={tab() === "general"} else={<SpeechPage />}>
                 <GeneralPage />
               </If>

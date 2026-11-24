@@ -11,6 +11,7 @@ import { Button } from "../../ui/Button";
 import { Disclosure } from "../../ui/Controls";
 import { Input, Textarea } from "../../ui/Field";
 import { Icon } from "../../ui/Icon";
+import { Reveal } from "../../ui/Motion";
 import { EMPTY_STATE, Panel, Skeleton } from "../../ui/Overlay";
 import { Eyebrow, PageDescription, PageTitle } from "../../ui/Page";
 import { toast } from "../../ui/Toast";
@@ -117,7 +118,7 @@ export function ResumeWorkspace(props: { id: string }) {
   );
 
   return (
-    <View testID="resume-workspace" class="mx-auto w-full max-w-[1120px] gap-6 px-8 pt-[30px] pb-9">
+    <Reveal testID="resume-workspace" class="mx-auto w-full max-w-[1120px] gap-6 px-8 pt-[30px] pb-9">
       <Button variant="ghost" size="sm" icon="arrowLeft" class="self-start" onPress={() => navigate({ name: "dashboard" })}>
         {l("我的简历", "My resumes")}
       </Button>
@@ -228,6 +229,6 @@ export function ResumeWorkspace(props: { id: string }) {
           </If>
         </View>
       </If>
-    </View>
+    </Reveal>
   );
 }

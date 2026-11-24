@@ -9,6 +9,8 @@ import { Button } from "../../ui/Button";
 import { Tabs } from "../../ui/Controls";
 import { Input } from "../../ui/Field";
 import { Icon } from "../../ui/Icon";
+import { Reveal, smoothScroll } from "../../ui/Motion";
+import { PANE_SCROLLBAR } from "../../ui/Scrollbars";
 import { FormatControls } from "./fields/FormatControls";
 import { useFormatTarget } from "./fields/format-target";
 import { FieldScopeContext } from "./fields/scope";
@@ -113,14 +115,15 @@ function EditorCanvas(props: { sections: ResumeSection[]; onUpdateSection: (id: 
     if (!card || !frame) return;
     const top = card.pagePosition.y - frame.pagePosition.y + offset.y;
     const bottom = top + card.bounds.size.height;
-    if (top < offset.y) scroll?.scrollTo({ y: Math.max(0, top - REVEAL_MARGIN), animated: true });
-    else if (bottom > offset.y + viewport) scroll?.scrollTo({ y: bottom - viewport + REVEAL_MARGIN, animated: true });
+    if (top < offset.y) scroll?.scrollTo({ y: Math.max(0, top - REVEAL_MARGIN), animated: smoothScroll() });
+    else if (bottom > offset.y + viewport) scroll?.scrollTo({ y: bottom - viewport + REVEAL_MARGIN, animated: smoothScroll() });
   };
   return (
     <View class="min-h-0 min-w-0 flex-1 bg-app-bg">
       <TextFormatBar />
       <Scroll
         ref={scroll}
+        scrollbar={PANE_SCROLLBAR}
         class="min-h-0 flex-1"
         onScroll={(event) => {
           offset = event.offset;
@@ -184,13 +187,19 @@ export function RightPane(props: {
         />
       </View>
       <If when={tab() === "edit"}>
-        <EditorCanvas sections={props.sections} onUpdateSection={props.onUpdateSection} onRemoveSection={props.onRemoveSection} />
+        <Reveal class="min-h-0 flex-1">
+          <EditorCanvas sections={props.sections} onUpdateSection={props.onUpdateSection} onRemoveSection={props.onRemoveSection} />
+        </Reveal>
       </If>
       <If when={tab() === "style"}>
-        <StylePane />
+        <Reveal class="min-h-0 flex-1">
+          <StylePane />
+        </Reveal>
       </If>
       <If when={tab() === "ai"}>
-        <AIChat resumeId={props.resumeId} />
+        <Reveal class="min-h-0 flex-1">
+          <AIChat resumeId={props.resumeId} />
+        </Reveal>
       </If>
     </View>
   );

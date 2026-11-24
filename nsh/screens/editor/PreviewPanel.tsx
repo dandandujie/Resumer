@@ -21,6 +21,7 @@ const FIT_TOLERANCE = 0.1;
 const colors = (): PreviewColors => ({
   surfaceMuted: token("app-surface-muted"),
   border: token("app-border"),
+  textMuted: token("app-text-muted"),
   accent: token("app-accent"),
   accentSoft: token("app-accent-soft"),
 });
@@ -150,7 +151,7 @@ export function PreviewPanel() {
     <View class="min-w-0 flex-1 bg-app-surface-muted">
       <View class="shrink-0 flex-row flex-wrap items-center justify-between gap-2 border-b border-app-border bg-app-bg px-4 py-2">
         <View class="min-w-0 shrink">
-          <Text class="text-[11px] leading-[19.5px] font-semibold tracking-[2px] text-app-text-muted uppercase">{t("editor.toolbar.preview")}</Text>
+          <Text class="text-[11px] leading-[19px] font-semibold tracking-[2px] text-app-text-muted uppercase">{t("editor.toolbar.preview")}</Text>
           <View class="mt-1 min-h-5 flex-row items-center gap-2">
             <If
               when={metrics()}
@@ -162,7 +163,7 @@ export function PreviewPanel() {
               }
             >
               <View class={`rounded-full px-2 py-0.5 ${pages() > 1 ? "bg-app-status-warning/15" : "bg-app-accent-soft/40"}`}>
-                <Text class={`text-[11px] font-medium ${pages() > 1 ? "text-app-status-warning" : "text-app-text"}`}>
+                <Text class={`text-[11px] leading-4 font-medium ${pages() > 1 ? "text-app-status-warning" : "text-app-text"}`}>
                   {zh() ? `预估 ${pages()} 页` : `${pages()} page${pages() > 1 ? "s" : ""}`}
                 </Text>
               </View>

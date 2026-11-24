@@ -2,6 +2,7 @@ import { type JSX, Text, View } from "nsh";
 import { Button as BaseButton, Checkbox as BaseCheckbox, Popover as BasePopover, Slider as BaseSlider, Switch as BaseSwitch } from "nsh/base";
 import { cn } from "../lib/utils";
 import { type ColorToken, Icon, type IconName } from "./Icon";
+import { FEEDBACK, POPUP_ENTER } from "./Motion";
 
 /** 开关：36×20 轨道，16 圆钮。 */
 export function Switch(props: { checked: boolean; label: string; disabled?: boolean; testID?: string; onChange: (checked: boolean) => void }) {
@@ -12,8 +13,8 @@ export function Switch(props: { checked: boolean; label: string; disabled?: bool
       disabled={props.disabled}
       accessibilityLabel={props.label}
       onChange={({ checked }) => props.onChange(checked)}
-      trackClass="h-5 w-9 shrink-0 justify-center rounded-full bg-app-border p-0.5 transition-colors checked:bg-app-accent disabled:opacity-50"
-      thumbClass="size-4 rounded-full bg-white shadow-sm transition-transform checked:translate-x-4"
+      trackClass={`h-5 w-9 shrink-0 justify-center rounded-full bg-app-border p-0.5 checked:bg-app-accent disabled:opacity-50 ${FEEDBACK}`}
+      thumbClass="size-4 rounded-full bg-white shadow-sm transition-transform duration-[160ms] checked:translate-x-4 motion-reduce:transition-none"
     />
   );
 }
@@ -70,7 +71,7 @@ export function Tabs<T extends string>(props: {
           <BaseButton
             selected={props.value === option().value}
             onPress={() => props.onChange(option().value)}
-            class="h-[29px] flex-1 flex-row items-center justify-center gap-1.5 rounded-md px-2 transition-colors duration-[120ms] selected:bg-app-control selected:shadow-sm focus:outline-2 focus:outline-app-accent"
+            class={`h-[29px] flex-1 flex-row items-center justify-center gap-1.5 rounded-md px-2 selected:bg-app-control selected:shadow-sm focus:outline-2 focus:outline-app-accent ${FEEDBACK}`}
           >
             {option().icon ? <Icon name={option().icon!} size={14} color={props.value === option().value ? "app-text" : "app-text-muted"} /> : null}
             <Text class={`text-xs font-medium ${props.value === option().value ? "text-app-text" : "text-app-text-muted"}`}>{option().label}</Text>
@@ -99,15 +100,16 @@ export function Popover(props: {
       offset={4}
       margin={8}
       onOpenChange={({ open }) => props.onOpenChange(open)}
-      popupClass={cn("rounded-(--radius-control) border border-app-border bg-popover p-1 shadow-[0_8px_24px_#0000001a]", props.class)}
-      popupStartingClass="opacity-0"
+      popupClass={cn("rounded-(--radius-control) border border-app-border bg-popover p-1 shadow-[0_8px_24px_#0000001a]", POPUP_ENTER.class, props.class)}
+      popupStartingClass={POPUP_ENTER.starting}
     >
       {props.children}
     </BasePopover>
   );
 }
 
-const DISCLOSURE_SIZES = { xs: { text: "text-xs", marker: 11 }, sm: { text: "text-sm", marker: 13 } };
+// 三角的大小与它到文字的距离取自原界面在系统 WebKit 里的实测（details 的标记在那里很小）。
+const DISCLOSURE_SIZES = { xs: { text: "text-xs", marker: 3.5, gap: "gap-[4.5px]" }, sm: { text: "text-sm", marker: 4, gap: "gap-[6.5px]" } };
 
 /**
  * 可折叠内容：标题前一个实心小三角，点按展开或收起，本身无外框（原生 details 的形态）。
@@ -130,7 +132,7 @@ export function Disclosure(props: {
   const size = () => DISCLOSURE_SIZES[props.size ?? "xs"];
   return (
     <View class={props.class}>
-      <BaseButton accessibilityLabel={props.title} onPress={props.onToggle} class="flex-row items-center gap-[3px] focus:outline-2 focus:outline-offset-[3px] focus:outline-app-accent">
+      <BaseButton accessibilityLabel={props.title} onPress={props.onToggle} class={`flex-row items-center ${size().gap} focus:outline-2 focus:outline-offset-[3px] focus:outline-app-accent`}>
         <View style={{ transform: [{ rotate: props.open ? "90deg" : "0deg" }] }}>
           <Icon name="disclosureMarker" size={size().marker} color={tone()} />
         </View>

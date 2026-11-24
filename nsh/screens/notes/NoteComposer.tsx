@@ -111,7 +111,7 @@ export function NoteComposer(props: {
         <View accessibilityLabel="随手记一段" class="rounded-lg border border-app-border bg-app-surface p-4">
           <Text class="text-sm font-medium text-app-text">今天有什么想留下的？</Text>
           {body(
-            "mt-3 min-h-28 rounded-md border border-app-border bg-app-field px-3 py-2 text-xs leading-7 text-app-text placeholder:text-app-text-muted focus:outline-2 focus:outline-offset-1 focus:outline-app-accent disabled:opacity-50",
+            "mt-3 min-h-[130px] rounded-md border border-app-border bg-app-field px-3 py-2 text-xs leading-7 text-app-text placeholder:text-app-text-muted focus:outline-2 focus:outline-offset-1 focus:outline-app-accent disabled:opacity-50",
             "刚解决一个小问题，开会时冒出一个想法，或者今天真的有点累……想到哪儿说到哪儿。",
           )}
           <View class="mt-3 flex-row flex-wrap items-center justify-between gap-2">

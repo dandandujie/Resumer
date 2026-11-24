@@ -9,7 +9,9 @@ import { Button } from "../../ui/Button";
 import { Checkbox, Disclosure } from "../../ui/Controls";
 import { DateField, Input, Select } from "../../ui/Field";
 import { Icon } from "../../ui/Icon";
+import { Reveal } from "../../ui/Motion";
 import { PageTitle } from "../../ui/Page";
+import { PAGE_SCROLLBAR } from "../../ui/Scrollbars";
 import { NoteComposer } from "./NoteComposer";
 import { NoteRecall } from "./NoteRecall";
 import { ReminderSettings } from "./ReminderSettings";
@@ -77,8 +79,8 @@ export function WorkNotes() {
   const problem = () => error() || useWorkNotesStore().error;
 
   return (
-    <Scroll class="min-h-0 flex-1">
-      <View testID="work-notes" class="mx-auto w-full max-w-[1120px] gap-12 px-8 pt-[30px] pb-9">
+    <Scroll scrollbar={PAGE_SCROLLBAR} class="min-h-0 flex-1">
+      <Reveal testID="work-notes" class="mx-auto w-full max-w-[1120px] gap-12 px-8 pt-[30px] pb-9">
         <View class="flex-row flex-wrap items-start justify-between gap-3">
           <View class="min-w-0 flex-1">
             <If when={experience()}>
@@ -237,7 +239,7 @@ export function WorkNotes() {
             )}
           </Each>
         </If>
-      </View>
+      </Reveal>
     </Scroll>
   );
 }

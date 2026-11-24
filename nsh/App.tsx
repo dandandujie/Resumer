@@ -1,5 +1,5 @@
 import { cleanup, effect, Image, keymap, mount, Scroll, setColorScheme, signal, Text, View } from "nsh";
-import { Button as BaseButton } from "nsh/base";
+import { Button as BaseButton, Scrollbar } from "nsh/base";
 import { Application, currentWindow, titleBar, Tray } from "nsh/desktop";
 import { t } from "nsh/i18n";
 import Sora from "./assets/fonts/sora-latin-wght-normal.woff2";
@@ -26,11 +26,14 @@ import { hasUnsaved, useUnsavedStore } from "./stores/unsaved-store";
 import { Button } from "./ui/Button";
 import { Icon, type IconName } from "./ui/Icon";
 import { ErrorLog } from "./ui/ErrorLog";
+import { FEEDBACK } from "./ui/Motion";
 import { ConfirmHost } from "./ui/Overlay";
+import { APP_SCROLLBARS, PAGE_SCROLLBAR } from "./ui/Scrollbars";
 import { Toaster } from "./ui/Toast";
 import { UnsavedGuard } from "./ui/UnsavedGuard";
 
 const APP_NAME = "Resumer";
+Scrollbar.setTheme(APP_SCROLLBARS);
 const NAVIGATION: { route: Route["name"]; label: string; icon: IconName }[] = [
   { route: "dashboard", label: "dashboard.title", icon: "fileText" },
   { route: "insights", label: "dashboard.journalTitle", icon: "bookOpenCheck" },
@@ -45,7 +48,7 @@ function NavItem(props: { label: string; icon: IconName; current: boolean; onPre
     <BaseButton
       selected={props.current}
       onPress={props.onPress}
-      class="min-h-10 w-full flex-row items-center gap-[9px] rounded-[7px] px-2.5 py-[7px] transition-colors duration-[120ms] hover:bg-app-hover selected:bg-app-selection focus:outline-2 focus:outline-app-accent"
+      class={`min-h-10 w-full flex-row items-center gap-[9px] rounded-[7px] px-2.5 py-[7px] hover:bg-app-hover selected:bg-app-selection focus:outline-2 focus:outline-app-accent ${FEEDBACK}`}
     >
       <Icon name={props.icon} size={15} color={props.current ? "app-accent" : "app-text-secondary"} />
       <Text class={`text-xs font-medium ${props.current ? "text-app-text" : "text-app-text-secondary"}`}>{props.label}</Text>
@@ -58,7 +61,7 @@ function Page() {
   return (
     <>
       <If when={current().name === "dashboard"}>
-        <Scroll class="min-h-0 flex-1">
+        <Scroll scrollbar={PAGE_SCROLLBAR} class="min-h-0 flex-1">
           <Dashboard />
         </Scroll>
       </If>
@@ -70,7 +73,7 @@ function Page() {
           // 每份基础简历一个改稿空间实例。
           <Each of={[id()]}>
             {(workspace) => (
-              <Scroll class="min-h-0 flex-1">
+              <Scroll scrollbar={PAGE_SCROLLBAR} class="min-h-0 flex-1">
                 <ResumeWorkspace id={workspace()} />
               </Scroll>
             )}
