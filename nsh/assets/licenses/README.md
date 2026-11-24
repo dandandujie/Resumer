@@ -2,11 +2,11 @@
 
 ## 简历导出内置字体
 
-`src-tauri/fonts/office-fonts.zip` 包含与预览 WOFF2 同源的 Noto Sans SC、Noto Serif CJK SC、LXGW WenKai Lite 完整 TrueType 字体，使用 SIL OFL 1.1，版权及完整许可见 `resumer-bundled-fonts-OFL.txt`。用 `scripts/build-office-fonts.py` 可复现转换；没有改动字形、字体名称或授权字段。
+`nsh/assets/export-fonts/office-fonts.zip` 包含与预览 WOFF2 同源的 Noto Sans SC、Noto Serif CJK SC、LXGW WenKai Lite 完整 TrueType 字体，使用 SIL OFL 1.1，版权及完整许可见 `resumer-bundled-fonts-OFL.txt`。用 `scripts/build-office-fonts.py` 可复现转换；没有改动字形、字体名称或授权字段。
 
 DOCX 只嵌入文档实际引用的内置字体族，并保留完整字形供收件人继续编辑；系统商业字体仅保留字体名，不读取或复制其字体文件。包含完整中文字体的 DOCX 体积会明显增加。字体能否在接收端实际使用仍取决于 Office/WPS 对嵌入字体的支持，不能据此保证所有设备逐像素一致。
 
-原文档编辑使用 `@docx-editor.dev/core`、`@docx-editor.dev/react`、`@docx-editor.dev/i18n` 2.24.0（Apache-2.0）。字体包 `@docx-editor.dev/fonts` 2.24.0 的代码为 Apache-2.0；随附字体采用 SIL OFL 或 GUST Font License。完整上游许可和内嵌依赖声明保留在本目录，并通过 Tauri `bundle.resources` 随桌面包分发。
+原文档编辑使用 `@docx-editor.dev/core`、`@docx-editor.dev/react`、`@docx-editor.dev/i18n` 2.24.0（Apache-2.0）。字体包 `@docx-editor.dev/fonts` 2.24.0 的代码为 Apache-2.0；随附字体采用 SIL OFL 或 GUST Font License。完整上游许可和内嵌依赖声明保留在本目录，并作为应用资源随桌面包分发（`nsh/lib/license-assets.ts` 逐个登记，由 `nsh/tools/licenses.mjs` 生成）。
 
 项目不再依赖 SuperDoc 或其专有 DOCX 引擎，也未安装 `@docx-editor.dev/pro`、`editor-api` 或 `docx-to-pdf`。
 
@@ -16,7 +16,7 @@ DOCX 只嵌入文档实际引用的内置字体族，并保留完整字形供收
 
 补丁由 pnpm 的 `patchedDependencies` 固定，`pnpm install` 会自动应用。上游 npm 包只分发编译后的引擎，故补丁文件较大；实际变更仅为上述命令分支。升级引擎时必须重新审查接口和重跑原文档格式测试，不能直接忽略补丁失败。
 
-验证入口：`scripts/tauri-mock/test-original-document.mjs` 和 `scripts/verify-original-document.py`。
+验证入口：`nsh/.acceptance/original-document.test.tsx`（真窗口里打开、键入、保存）和 `scripts/verify-original-document.py`。
 
 ## 上游资料
 

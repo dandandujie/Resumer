@@ -6,6 +6,12 @@ pub mod md;
 pub mod pdf;
 pub mod txt;
 
+/// 随应用分发的内置字体（woff2 与供 Word 嵌入的 TTF 包）放在应用的资源目录里，测试直接读那一份。
+#[cfg(test)]
+pub(crate) fn bundled_fonts_dir() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../nsh/assets/export-fonts")
+}
+
 #[cfg(test)]
 mod coverage_tests {
     use super::*;
@@ -53,7 +59,7 @@ mod coverage_tests {
             )
             .unwrap();
         }
-        let fonts = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("fonts");
+        let fonts = bundled_fonts_dir();
         pdf::generate_pdf_from_html(
             capture["requests"]["export_pdf"]["options"]["html"]
                 .as_str()

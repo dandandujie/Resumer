@@ -1,9 +1,8 @@
-import { computed, effect, Scroll, signal, Text, token, View, WebView } from "nsh";
+import { computed, effect, Scroll, signal, Text, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import { t } from "nsh/i18n";
 import * as api from "../../../lib/api";
 import { zh } from "../../../lib/locale";
-import { previewHtml } from "../../../lib/paper/render";
 import { compareResumeVersions } from "../../../lib/resume-version-diff";
 import { useEditorStore } from "../../../stores/editor-store";
 import { useJournalStore } from "../../../stores/journal-store";
@@ -16,6 +15,7 @@ import { Dialog } from "../../../ui/Overlay";
 import { PAGE_SCROLLBAR } from "../../../ui/Scrollbars";
 import { toast } from "../../../ui/Toast";
 import { OriginalDocumentCanvas } from "../OriginalDocument";
+import { PaperSnapshot } from "../PaperSnapshot";
 
 const EVENTS = new Set(["save", "manual", "import", "export", "apply", "interview", "ai_accept", "restore"]);
 const FILTERS = ["all", "named", "save", "import", "export", "apply", "interview", "ai_accept", "restore"];
@@ -379,7 +379,7 @@ export function VersionHistoryDialog(props: { open: boolean; resumeId: string; o
                   }
                 >
                   <Each of={[`${selected() ?? "current"}:${preview()!.updatedAt}`]}>
-                    {() => <WebView testID="version-preview" class="min-h-0 flex-1" html={previewHtml(preview()!, token("app-surface-muted"))} />}
+                    {() => <PaperSnapshot testID="version-preview" resume={preview()!} />}
                   </Each>
                 </If>
               </If>

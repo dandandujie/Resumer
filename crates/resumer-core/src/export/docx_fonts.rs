@@ -174,7 +174,7 @@ mod tests {
 
     #[test]
     fn embedded_fonts_recover_complete_same_source_files() {
-        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("fonts");
+        let dir = crate::export::bundled_fonts_dir();
         let doc =
             docx_rs::Docx::new().default_fonts(docx_rs::RunFonts::new().east_asia("Noto Sans SC"));
         let mut raw = Cursor::new(Vec::new());

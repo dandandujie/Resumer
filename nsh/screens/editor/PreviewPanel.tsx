@@ -3,6 +3,7 @@ import { t } from "nsh/i18n";
 import { zh } from "../../lib/locale";
 import { A4_HEIGHT, MAX_ZOOM, MIN_ZOOM, type PreviewColors, type PreviewCommand, type PreviewEvent, previewShell } from "../../lib/paper/preview-shell";
 import { renderPaper } from "../../lib/paper/render";
+import { paperFontFeeder } from "../../lib/paper-fonts";
 import { resolveTheme } from "../../lib/theme-config";
 import { useEditorStore } from "../../stores/editor-store";
 import { logError } from "../../stores/error-log-store";
@@ -45,13 +46,21 @@ export function PreviewPanel() {
   const flush = () => {
     if (awaitingAck || queue.size === 0) return;
     awaitingAck = true;
-    view?.postMessage(JSON.stringify([...queue.values()]));
-    queue.clear();
+    // 字体文件很大（一份可达十几 MB）：排在其它消息之后，每份单独成一批。
+    const entries = [...queue.entries()];
+    const light = entries.filter(([, command]) => command.type !== "font");
+    const batch = light.length > 0 ? light : entries.slice(0, 1);
+    view?.postMessage(JSON.stringify(batch.map(([, command]) => command)));
+    for (const [key] of batch) queue.delete(key);
   };
+  const keyOf = (command: PreviewCommand) =>
+    command.type === "measure" ? `measure:${command.id}` : command.type === "font" ? `font:${command.font.family}:${command.font.weight}` : command.type;
   const send = (command: PreviewCommand) => {
-    queue.set(command.type === "measure" ? `measure:${command.id}` : command.type, command);
+    queue.set(keyOf(command), command);
     flush();
   };
+  const fontFailed = (reason: unknown) => logError(zh() ? "简历字体加载失败" : "Resume font failed to load", String((reason as Error)?.message || reason));
+  const feedFonts = paperFontFeeder((font) => send({ type: "font", font }));
   const liveResume = (): Resume | null => {
     const resume = useResumeStore().currentResume;
     return resume ? { ...resume, sections: useResumeStore().sections } : null;
@@ -59,7 +68,9 @@ export function PreviewPanel() {
 
   effect(() => {
     const resume = liveResume();
-    if (ready() && resume) send({ type: "render", html: renderPaper(resume, { interactive: true }) });
+    if (!ready() || !resume) return;
+    send({ type: "render", html: renderPaper(resume, { interactive: true }) });
+    void feedFonts(resume).catch(fontFailed);
   });
   effect(() => {
     const editor = useEditorStore();
@@ -98,7 +109,7 @@ export function PreviewPanel() {
     else if (event.type === "measured") {
       measures.get(event.id)?.(event.height);
       measures.delete(event.id);
-    }
+    } else if (event.type === "fontError") fontFailed(`${event.family}: ${event.message}`);
   };
 
   /** 这份主题下纸面内容的实际高度（px），由预览页离屏排版后回报。 */

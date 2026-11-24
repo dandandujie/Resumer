@@ -1,3 +1,4 @@
+import { INSTALL_PAPER_FONT, type PaperFont } from './font-receiver';
 import { AVATAR_CSS } from './render';
 import { EXPORT_TAILWIND_CSS } from './tailwind-css';
 
@@ -28,7 +29,9 @@ export type PreviewCommand =
       activeField: { sectionId: string; itemId: string | null; field: string; text: string; start: number; end: number } | null;
       themeEditing: boolean;
     }
-  | { type: 'measure'; id: number; html: string };
+  | { type: 'measure'; id: number; html: string }
+  /** 纸面要用的一份内置字体；文件很大，界面每批只发一份。 */
+  | { type: 'font'; font: PaperFont };
 
 /** 预览页 → 界面。 */
 export type PreviewEvent =
@@ -40,7 +43,8 @@ export type PreviewEvent =
   | { type: 'activeItem'; sectionId: string; itemId: string }
   | { type: 'templatePart'; part: 'header' | 'headings' | 'body' }
   | { type: 'move'; from: string; to: string }
-  | { type: 'measured'; id: number; height: number };
+  | { type: 'measured'; id: number; height: number }
+  | { type: 'fontError'; family: string; message: string };
 
 const SHELL_CSS = `
 html { background: var(--surface-muted); overflow-x: auto; overflow-y: scroll; scrollbar-gutter: stable; }
@@ -81,6 +85,7 @@ const SHELL_SCRIPT = String.raw`
   function send(message) { window.nsh.postMessage(JSON.stringify(message)); }
   function scale() { return reportedZoom / 100; }
   function reveal(node) { node.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' }); }
+  ${INSTALL_PAPER_FONT}
 
   // 默认完整展示纸张；手动缩放不改变导出字号。只按视口宽度计算，纸张高度不反过来驱动缩放。
   function layout() {
@@ -190,6 +195,9 @@ const SHELL_SCRIPT = String.raw`
       root.setProperty('--text-muted', message.colors.textMuted);
       root.setProperty('--accent', message.colors.accent);
       root.setProperty('--accent-soft', message.colors.accentSoft);
+    } else if (message.type === 'font') {
+      // 装好后纸面自己重排，尺寸变了会经 ResizeObserver 重新报分页。
+      installPaperFont(message.font, function (error) { if (error) send({ type: 'fontError', family: message.font.family, message: error }); });
     } else if (message.type === 'measure') {
       probe.innerHTML = message.html;
       var content = probe.querySelector('[data-theme-scope] > div');

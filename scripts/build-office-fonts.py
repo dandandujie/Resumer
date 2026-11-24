@@ -8,7 +8,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED, ZipInfo
 from fontTools.ttLib import TTFont
 
-root = Path(__file__).resolve().parents[1] / "src-tauri/fonts"
+root = Path(__file__).resolve().parents[1] / "nsh/assets/export-fonts"
 with ZipFile(root / "office-fonts.zip", "w", compression=ZIP_DEFLATED) as archive:
     for source in sorted(root.glob("*.woff2")):
         font = TTFont(source, recalcTimestamp=False)

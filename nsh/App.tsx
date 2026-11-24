@@ -4,6 +4,8 @@ import { Application, currentWindow, titleBar, Tray } from "nsh/desktop";
 import { t } from "nsh/i18n";
 import Sora from "./assets/fonts/sora-latin-wght-normal.woff2";
 import logo from "./assets/logo-icon.svg";
+// 第三方许可与版权声明随应用分发（界面不显示它们，导入只为打包时带上）。
+import "./lib/license-assets";
 import { zh } from "./lib/locale";
 import { listen } from "./lib/native";
 import { getNoteReminder } from "./lib/note-reminder-api";

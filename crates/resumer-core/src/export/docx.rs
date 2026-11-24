@@ -941,13 +941,15 @@ fn modern_table(
 }
 
 #[cfg(test)]
+/// 用随应用分发的内置字体生成（测试用；应用里字体目录由宿主给出）。
+#[cfg(test)]
 pub fn generate_docx(
     sections: &[Value],
     language: &str,
     theme: &ResolvedTheme,
     output_path: &Path,
 ) -> Result<(), String> {
-    let fonts = Path::new(env!("CARGO_MANIFEST_DIR")).join("fonts");
+    let fonts = super::bundled_fonts_dir();
     generate_docx_with_fonts(sections, language, theme, output_path, Some(&fonts))
 }
 

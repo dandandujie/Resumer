@@ -1,9 +1,9 @@
 import { effect, signal, Text, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import { t } from "nsh/i18n";
-import { Fonts } from "resumer/native";
 import * as api from "../../lib/api";
 import { resolveExportOfficeFonts } from "../../lib/export-fonts";
+import { fontInstalled } from "../../lib/paper-fonts";
 import { generateHtml, qrImages } from "../../lib/paper/render";
 import { resolveTheme } from "../../lib/theme-config";
 import { logError } from "../../stores/error-log-store";
@@ -34,8 +34,6 @@ function timestamp(now: Date) {
   return `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
 }
 
-const installed = async (family: string) => (await Fonts.installed([family]))[0];
-
 /** 按格式导出已保存的简历；用户取消保存对话框时返回 null。 */
 async function exportResume(resumeId: string, format: ExportFormat, filename: string): Promise<string | null> {
   if (format === "md") return api.exportMarkdown(resumeId, filename);
@@ -47,7 +45,7 @@ async function exportResume(resumeId: string, format: ExportFormat, filename: st
   if (format === "html") return api.exportHtml(resumeId, generateHtml(resume, false), filename);
   // Office 字体名由界面的字体方案表给出，核心不再维护第二份映射。
   const theme = resolveTheme(resume.themeConfig);
-  return api.exportDocx(resumeId, { ...theme, ...(await resolveExportOfficeFonts(theme, installed)), qrImages: qrImages(resume.sections) }, filename);
+  return api.exportDocx(resumeId, { ...theme, ...(await resolveExportOfficeFonts(theme, fontInstalled)), qrImages: qrImages(resume.sections) }, filename);
 }
 
 export function ExportDialog(props: { open: boolean; resumeId: string; onClose: () => void }) {

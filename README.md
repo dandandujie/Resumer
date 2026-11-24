@@ -123,7 +123,7 @@ pnpm dev        # Vite + Tauri 窗口
 
 - 新文件统一经 AI 转成结构化简历；原文档模式仅用于已有数据的兼容。导出的目标是保留 App 简历的内容、样式与布局，跨 Word/WPS 的完整简历保真验收仍在进行。PDF 保留文字与图片，但 Office 将 PDF 转为可编辑文档时可能重新排版。
 - DOCX 自动嵌入所使用的内置开源中文字体，便于接收方继续编辑；完整字库会增大文件。系统字体仅写入名称，接收设备需安装相应字体。
-- DOCX 引擎的开源许可、字体声明及字距补丁说明见 [licenses](licenses/README.md)。底层样本测试不能替代从 App 编辑、导出到 Word/WPS 修改保存的完整使用流程验收。
+- DOCX 引擎的开源许可、字体声明及字距补丁说明见 [licenses](nsh/assets/licenses/README.md)。底层样本测试不能替代从 App 编辑、导出到 Word/WPS 修改保存的完整使用流程验收。
 
 - PDF 导出调用本机已安装的 Chromium 系浏览器（Chrome / Edge / Brave / Vivaldi / Opera / Arc 均可）；未安装时可先导出 HTML 再用浏览器打印
 - GitHub Actions 只构建 `aarch64-apple-darwin` 与 `x86_64-pc-windows-msvc`；Intel Mac / Linux 需本地构建

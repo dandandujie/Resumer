@@ -45,20 +45,11 @@ pub async fn export_pdf(
     Ok(Some(path.to_string_lossy().to_string()))
 }
 
-/// Locate the bundled `fonts/` directory holding the embeddable export fonts.
-/// In a packaged app they live under the Tauri resource dir; in `tauri dev`
-/// they live next to the crate (CARGO_MANIFEST_DIR/fonts).
+/// 可嵌入导出文件的内置字体所在的目录：由宿主给出（随应用分发的那一份）。
 fn resolve_font_dir(app: &Host) -> Option<PathBuf> {
-    if let Some(fonts) = &app.fonts_dir
-        && fonts.join("NotoSansSC-Regular.woff2").exists()
-    {
-        return Some(fonts.clone());
-    }
-    let dev = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("fonts");
-    if dev.join("NotoSansSC-Regular.woff2").exists() {
-        return Some(dev);
-    }
-    None
+    app.fonts_dir
+        .clone()
+        .filter(|fonts| fonts.join("NotoSansSC-Regular.woff2").exists())
 }
 
 #[derive(serde::Deserialize)]

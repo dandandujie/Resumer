@@ -93,16 +93,21 @@ fn data_dir() -> Result<PathBuf, String> {
         .ok_or_else(|| "无法确定应用数据目录".to_owned())
 }
 
-/// 可嵌入导出文件的字体：打包后在可执行文件旁的资源里，开发时在核心 crate 下。
+/// 内置字体在应用文件里的路径：界面以资源的方式导入它们（lib/bundled-font-assets.ts），所以随应用分发。
+const FONTS_ASSET_PATH: &str = "assets/export-fonts";
+
+/// 可嵌入导出文件的字体所在的目录。打包后的应用里，资源在可执行文件旁的 nsh/assets 下
+/// （macOS 的应用包里是 Contents/Resources/nsh/assets）；开发时就是本目录下的那一份。
 fn fonts_dir() -> Option<PathBuf> {
-    let bundled = std::env::current_exe().ok().and_then(|exe| {
+    let packaged = std::env::current_exe().ok().and_then(|exe| {
         let dir = exe.parent()?;
-        [dir.join("../Resources/fonts"), dir.join("fonts")]
+        [dir.join("../Resources/nsh/assets"), dir.join("nsh/assets")]
             .into_iter()
+            .map(|assets| assets.join(FONTS_ASSET_PATH))
             .find(|fonts| fonts.is_dir())
     });
-    bundled.or_else(|| {
-        let dev = Path::new(env!("CARGO_MANIFEST_DIR")).join("../crates/resumer-core/fonts");
+    packaged.or_else(|| {
+        let dev = Path::new(env!("CARGO_MANIFEST_DIR")).join(FONTS_ASSET_PATH);
         dev.is_dir().then_some(dev)
     })
 }
