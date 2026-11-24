@@ -20,9 +20,10 @@ import type {
   SkillCategory,
   WorkExperienceItem,
 } from "../../../types/resume";
-import { Button, Segments, TextAction } from "../../../ui/Button";
+import { Button, TextAction } from "../../../ui/Button";
 import { Input } from "../../../ui/Field";
-import { Icon } from "../../../ui/Icon";
+import { Icon, type IconName } from "../../../ui/Icon";
+import { FEEDBACK } from "../../../ui/Motion";
 import { Sortable } from "../../../ui/Sortable";
 import { toast } from "../../../ui/Toast";
 import { EditableDate, EditableRichText, EditableSelect, EditableText, FieldRow } from "../fields/Fields";
@@ -51,6 +52,10 @@ function FieldGroup(props: { title: string; open: boolean; children?: JSX.Elemen
 
 /** 头像保存为不超过这个边长的 JPEG。 */
 const AVATAR_MAX_SIZE = 200;
+const AVATAR_SHAPES: { value: "circle" | "oneInch"; icon: IconName; label: string }[] = [
+  { value: "circle", icon: "circle", label: "themeEditor.avatarCircle" },
+  { value: "oneInch", icon: "rectangleVertical", label: "themeEditor.avatarOneInch" },
+];
 const AVATAR_QUALITY = 0.85;
 const GITHUB_REPO_RE = /github\.com\/[^/]+\/[^/]+/;
 /** 仓库地址停止输入多久后读取仓库信息。 */
@@ -111,15 +116,20 @@ function PersonalInfoSection(props: SectionProps) {
           </If>
         </BaseButton>
         <View class="gap-2">
-          <Segments
-            label={t("themeEditor.avatarCircle")}
-            value={avatarStyle()}
-            options={[
-              { value: "circle", icon: "circle", label: t("themeEditor.avatarCircle") },
-              { value: "oneInch", icon: "rectangleVertical", label: t("themeEditor.avatarOneInch") },
-            ]}
-            onChange={(value) => useResumeStore.getState().updateThemeConfig({ avatarStyle: value })}
-          />
+          <View class="flex-row self-start rounded-lg bg-app-hover p-0.5">
+            <Each of={AVATAR_SHAPES} key={(shape) => shape.value}>
+              {(shape) => (
+                <BaseButton
+                  selected={avatarStyle() === shape().value}
+                  onPress={() => useResumeStore.getState().updateThemeConfig({ avatarStyle: shape().value })}
+                  class={`flex-row items-center gap-1.5 rounded-md px-2.5 py-1 selected:bg-app-surface selected:shadow-sm focus:outline-2 focus:outline-app-accent ${FEEDBACK}`}
+                >
+                  <Icon name={shape().icon} size={12} color={avatarStyle() === shape().value ? "app-text" : "app-text-muted"} />
+                  <Text class={`text-xs ${avatarStyle() === shape().value ? "font-medium text-app-text" : "text-app-text-muted"}`}>{t(shape().label)}</Text>
+                </BaseButton>
+              )}
+            </Each>
+          </View>
           <If when={content().avatar}>
             <TextAction icon="x" onPress={() => props.onUpdate({ avatar: "" })}>
               {tf("clear")}

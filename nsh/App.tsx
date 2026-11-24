@@ -28,6 +28,7 @@ import { Icon, type IconName } from "./ui/Icon";
 import { ErrorLog } from "./ui/ErrorLog";
 import { FEEDBACK } from "./ui/Motion";
 import { ConfirmHost } from "./ui/Overlay";
+import { PageBoundary } from "./ui/PageBoundary";
 import { APP_SCROLLBARS, PAGE_SCROLLBAR } from "./ui/Scrollbars";
 import { Toaster } from "./ui/Toast";
 import { UnsavedGuard } from "./ui/UnsavedGuard";
@@ -146,7 +147,9 @@ function Shell() {
             <Button size="icon-xs" variant="ghost" icon="settings" label={t("settings.title")} onPress={() => openModal("settings")} />
           </View>
         </View>
-        <Page />
+        <PageBoundary>
+          <Page />
+        </PageBoundary>
       </View>
       <CreateResumeDialog open={modal() === "create-resume"} onClose={closeModal} onImport={() => openModal("import")} />
       <GenerateResumeDialog open={modal() === "generate-resume"} onClose={closeModal} onCreated={() => void refreshResumes()} />
@@ -204,7 +207,13 @@ function App() {
       <If when={editorId()} else={<Shell />}>
         {(id) => (
           // 每份简历一个编辑器实例：换简历时整块重建。
-          <Each of={[id()]}>{(current) => <Editor id={current()} />}</Each>
+          <Each of={[id()]}>
+            {(current) => (
+              <PageBoundary>
+                <Editor id={current()} />
+              </PageBoundary>
+            )}
+          </Each>
         )}
       </If>
       <If when={useUIStore().activeModal === "settings"}>

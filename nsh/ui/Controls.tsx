@@ -108,8 +108,8 @@ export function Popover(props: {
   );
 }
 
-// 三角的大小与它到文字的距离取自原界面在系统 WebKit 里的实测（details 的标记在那里很小）。
-const DISCLOSURE_SIZES = { xs: { text: "text-xs", marker: 3.5, gap: "gap-[4.5px]" }, sm: { text: "text-sm", marker: 4, gap: "gap-[6.5px]" } };
+// 三角的大小与位置取自原界面在系统 WebKit 里的实测（details 的标记在那里很小）：三角离左缘 1.5，文字离左缘 9.5（14px 字时 12.5）。
+const DISCLOSURE_SIZES = { xs: { text: "text-xs", marker: 3.5, gap: "gap-[4.5px]" }, sm: { text: "text-sm", marker: 4, gap: "gap-[7px]" } };
 
 /**
  * 可折叠内容：标题前一个实心小三角，点按展开或收起，本身无外框（原生 details 的形态）。
@@ -132,7 +132,7 @@ export function Disclosure(props: {
   const size = () => DISCLOSURE_SIZES[props.size ?? "xs"];
   return (
     <View class={props.class}>
-      <BaseButton accessibilityLabel={props.title} onPress={props.onToggle} class={`flex-row items-center ${size().gap} focus:outline-2 focus:outline-offset-[3px] focus:outline-app-accent`}>
+      <BaseButton accessibilityLabel={props.title} onPress={props.onToggle} class={`flex-row items-center pl-[1.5px] ${size().gap} focus:outline-2 focus:outline-offset-[3px] focus:outline-app-accent`}>
         <View style={{ transform: [{ rotate: props.open ? "90deg" : "0deg" }] }}>
           <Icon name="disclosureMarker" size={size().marker} color={tone()} />
         </View>
