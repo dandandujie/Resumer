@@ -26,6 +26,11 @@ function filesUnder(root, path) {
   }
   return out;
 }
+/**
+ * @param {{ root?: string, overrides?: Record<string, string>, extraFiles?: string[] }} [options]
+ *   overrides 以给定内容代替磁盘上的文件，extraFiles 追加要扫描的文件（供自测构造漂移）。
+ * @returns {string[]} 违反设计契约之处；空数组表示通过。
+ */
 export function checkDesignContract({
   root = projectRoot,
   overrides = {},

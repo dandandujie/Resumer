@@ -1,6 +1,6 @@
 # Resumer
 
-本地优先的求职工作台：**写好简历 → 投出去 → 记住每一步进展 → 面试前有准备**。基于 **Tauri 2 + React 19 + Vite** 构建，所有数据存在本机 SQLite，不需要登录、不需要服务器。
+本地优先的求职工作台：**写好简历 → 投出去 → 记住每一步进展 → 面试前有准备**。基于 **[nsh](https://github.com/longbridge/nsh)（原生界面）+ Rust 核心** 构建，所有数据存在本机 SQLite，不需要登录、不需要服务器。
 
 原项目链接：<https://github.com/twwch/JadeAI>
 
@@ -79,25 +79,31 @@
 
 | 层级 | 技术 |
 | --- | --- |
-| 桌面壳 | Tauri 2（Rust） |
-| 前端 | React 19 + Vite 7 + Tailwind CSS 4 + shadcn/ui |
-| 原文档编辑 | `@docx-editor.dev/core/react` 2.24.0（Apache-2.0） |
-| 状态 | Zustand |
-| 数据库 | SQLite（rusqlite 内嵌，13 个迁移；FTS5 全文检索） |
+| 界面 | [nsh](https://github.com/longbridge/nsh) 原生控件，TSX 编写（`nsh/`），不经浏览器内核渲染 |
+| 核心 | Rust crate `crates/resumer-core`：全部业务命令，与界面宿主无关 |
+| 简历纸张 | HTML 模板（`nsh/lib/paper`）在 WebView 中预览，与导出共用同一份排版 |
+| 原文档编辑 | `@docx-editor.dev/core/react` 2.24.0（Apache-2.0），预先构建为单页装入 WebView |
+| 数据库 | SQLite（rusqlite 内嵌，22 个迁移；FTS5 全文检索） |
 | AI 调用 | Rust `reqwest` 流式代理 OpenAI 兼容 / Anthropic / Gemini 三种协议 |
 | 导出 | 系统 Chromium 系浏览器渲染 PDF；`docx-rs`；自渲染 HTML / Markdown |
 
 ## 快速开始
 
-需要 Node.js 22.13+、pnpm 11.7.0 和 Rust stable，以及 [Tauri 2 对应平台的系统依赖](https://v2.tauri.app/start/prerequisites/)。`packageManager` 固定 pnpm 版本，本地和 CI 使用同一份补丁锁文件。字体资源、第三方许可和 DOCX 引擎补丁随仓库提供，安装依赖时会自动应用补丁。
+运行与打包只需要 Rust stable（1.97+）和 nsh 命令行工具。应用固定在 nsh 的一个提交上（`nsh/Cargo.toml` 里的 `rev`），命令行工具按同一提交从源码安装：
+
+```bash
+cargo install --git https://github.com/longbridge/nsh --rev dc5607cfb5f8944a7b9c5dc946a95754d8be7917 --locked nsh-cli
+```
+
+Node.js 22.13+ 与 pnpm 11.7.0 只用于脚本测试、设计守卫和几个生成工具（图标、文案、纸面样式、原文档编辑页）；生成结果已随仓库提交，改动对应来源后才需要重新生成。`packageManager` 固定 pnpm 版本，DOCX 引擎补丁在安装依赖时自动应用。
 
 ```bash
 corepack enable
 pnpm install
-pnpm dev        # Vite + Tauri 窗口
+pnpm dev        # nsh run nsh：开发窗口，改动界面即时生效
 ```
 
-常用命令：`pnpm build`（打包）、`pnpm build:mac` / `pnpm build:win`、`pnpm lint`、`pnpm type-check`、`pnpm test`（前端断言脚本）；Rust 侧 `cd src-tauri && cargo test`。提交前完整验收：`pnpm type-check && pnpm lint && pnpm test && (cd src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test) && pnpm build:vite`（CI 跑同一组）。
+常用命令：`pnpm check`（界面类型检查）、`pnpm test:app`（界面无头用例）、`pnpm package:mac` / `pnpm package:win`（打包到 `nsh/.nsh/out`）、`pnpm lint`、`pnpm type-check`（原文档编辑页）、`pnpm test`（脚本断言，含设计守卫与模块边界）；核心 `cargo test --manifest-path crates/resumer-core/Cargo.toml`。界面用例会写数据目录，运行时用 `RESUMER_DATA_DIR` 指到临时目录。提交前完整验收与 CI 相同，见 [ci.yml](.github/workflows/ci.yml)。
 
 首次使用：设置 → AI 渠道，选一个渠道（OpenAI / Anthropic / Gemini 官方，或 DeepSeek、Kimi、智谱、任意 OpenAI 格式中转）填入 API Key，「测试连接」后挑几个常用模型即可。
 
@@ -107,15 +113,17 @@ pnpm dev        # Vite + Tauri 窗口
 - 独立服务：Tavily、Grok / xAI、豆包 / 火山方舟、DeepSeek 原生搜索、DeepSeek 直接检索；均提供独立测试按钮。
 - 豆包需要支持搜索的模型或推理接入点。DeepSeek 两种方式参照[官方 Harness](https://github.com/deepseek-ai/deepseek-harness)的 Messages 与 Search API 实现，实际可用性取决于账号权限。搜索配置与主聊天模型配置分开保存。
 
-浏览器交互回归使用隔离的虚构数据，不连接个人资料库，启动方法和各专项脚本见 [测试说明](scripts/tauri-mock/README.md)。本地 HTTP 协议测试覆盖搜索请求与结果解析，不代表已使用真实付费账号联调全部服务。
+界面用例（`nsh/App.test.tsx` 等）与真窗口走查（`nsh/.acceptance`，需图形环境，不在 CI 内）都使用隔离的虚构数据，不连接个人资料库。本地 HTTP 协议测试覆盖搜索请求与结果解析，不代表已使用真实付费账号联调全部服务。
 
 ## 数据与隐私
 
 所有数据均在本机：
 
-- `app_data_dir/reseumer.db` —— 简历与版本历史、投递记录、模拟面试存档、AI 对话（macOS: `~/Library/Application Support/com.reseumer.desktop/`）
+- `app_data_dir/reseumer.db` —— 简历与版本历史、投递记录、模拟面试存档、AI 对话（macOS: `~/Library/Application Support/com.reseumer.desktop.nsh/`）
 - `app_data_dir/knowledge/` —— 知识库：Wiki（Markdown，可用 Obsidian 打开）、`materials/` 普通原件、`skills/` 技能包；完整解析文本和索引存在数据库中
-- API Key 仅存本机 localStorage，请求由桌面端直接发给你配置的模型服务商，不经过任何中间服务器
+- `app_data_dir/ui-settings.json` —— 界面设置与 AI / 搜索配置（含 API Key）；请求由桌面端直接发给你配置的模型服务商，不经过任何中间服务器
+
+0.7.1 及更早的版本（Tauri）使用 `com.reseumer.desktop/`。当前版本不读取、也不改动那个目录；旧数据通过旧版的「导出备份」和当前版本的「从备份恢复」带入。
 
 换设备或清理应用数据前，用「设置 → 通用设置 → 数据与备份 → 导出备份」得到一个 zip（含数据库、知识库与 AI / 搜索配置），在新设备「从备份恢复」即可。备份包含 API Key，请妥善保管。
 
@@ -126,7 +134,7 @@ pnpm dev        # Vite + Tauri 窗口
 - DOCX 引擎的开源许可、字体声明及字距补丁说明见 [licenses](nsh/assets/licenses/README.md)。底层样本测试不能替代从 App 编辑、导出到 Word/WPS 修改保存的完整使用流程验收。
 
 - PDF 导出调用本机已安装的 Chromium 系浏览器（Chrome / Edge / Brave / Vivaldi / Opera / Arc 均可）；未安装时可先导出 HTML 再用浏览器打印
-- GitHub Actions 只构建 `aarch64-apple-darwin` 与 `x86_64-pc-windows-msvc`；Intel Mac / Linux 需本地构建
+- GitHub Actions 只构建 Apple Silicon 的 macOS 包与 x64 的 Windows 包；Intel Mac / Linux 需本地构建
 
 ## macOS 首次启动
 

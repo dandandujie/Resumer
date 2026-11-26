@@ -21,6 +21,9 @@ await build({
   base: './',
   logLevel: 'warn',
   plugins: [react()],
+  // 编译不读 tsconfig（它们只用于类型检查）：否则 vite 会为从 lib/ 引入的 docx-bridge.ts 去找最近的 tsconfig，
+  // 而那一份继承 `nsh check` 生成的 .nsh/tsconfig.json，新检出的仓库里没有它。
+  esbuild: { tsconfigRaw: '{}' },
   build: {
     outDir: staging,
     emptyOutDir: true,

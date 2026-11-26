@@ -1,5 +1,4 @@
-# Tauri & Rust 自动忽略编译文件
-src-tauri/target/
+# Rust 编译产物
 target/
 node_modules/
 dist/

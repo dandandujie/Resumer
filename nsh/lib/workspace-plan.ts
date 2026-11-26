@@ -138,7 +138,7 @@ export function assertUnchanged(base: unknown, current: unknown) {
 export function buildJournalDraft(
   actions: WorkspaceAction[],
   base: Application[],
-  createId = () => crypto.randomUUID(),
+  createId: () => string = () => crypto.randomUUID(),
 ) {
   const drafts = new Map<
     string,

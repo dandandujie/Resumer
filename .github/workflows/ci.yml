@@ -2,6 +2,8 @@ name: CI
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  # 应用固定的 nsh 提交（与 nsh/Cargo.toml 里的 rev 一致）。这个提交没有对应的发行版，命令行工具从源码安装。
+  NSH_REV: dc5607cfb5f8944a7b9c5dc946a95754d8be7917
 
 on:
   pull_request:
@@ -11,9 +13,10 @@ on:
       - 'feat/**'
       - 'fix/**'
 
-# 与本地验收串保持同一条命令：type-check / lint / 前端断言脚本 / cargo fmt+clippy+test / vite build。
+# 与本地验收串保持同一组命令。
 jobs:
-  verify:
+  # 核心（宿主无关的 Rust crate）与仍经 Node 工具链的部分：脚本测试、设计守卫、原文档编辑页的类型检查。
+  core:
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -22,15 +25,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: 22
-
       - name: Setup pnpm
         uses: pnpm/action-setup@v5.0.0
 
-      - name: Cache pnpm store
+      - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
           node-version: 22
@@ -47,35 +45,62 @@ jobs:
           workspaces: |
             crates/resumer-core
 
-      # Tauri 在 Linux 上编译需要 WebKitGTK 等系统库
-      - name: Install Tauri system deps
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
-
-      - name: Install frontend deps
+      - name: Install Node deps
         run: pnpm install --frozen-lockfile
 
-      - name: Type check
+      - name: Type check (DOCX editor page)
         run: pnpm type-check
 
       - name: Lint
         run: pnpm lint
 
-      - name: Frontend assertions
+      # 含设计守卫与模块边界的自测。
+      - name: Script tests
         run: pnpm test
 
       - name: Rust format
-        run: |
-          cargo fmt --manifest-path crates/resumer-core/Cargo.toml --check
+        run: cargo fmt --manifest-path crates/resumer-core/Cargo.toml --check
 
       - name: Rust clippy
-        run: |
-          cargo clippy --manifest-path crates/resumer-core/Cargo.toml --all-targets -- -D warnings
+        run: cargo clippy --manifest-path crates/resumer-core/Cargo.toml --all-targets -- -D warnings
 
       - name: Rust tests
-        run: |
-          cargo test --manifest-path crates/resumer-core/Cargo.toml
+        run: cargo test --manifest-path crates/resumer-core/Cargo.toml
 
-      - name: Vite build
-        run: pnpm build:vite
+  # 界面（nsh 应用）：类型检查与无头用例。真窗口走查（nsh/.acceptance）需要图形环境，不在这里跑。
+  app:
+    runs-on: macos-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            nsh
+
+      - name: Install nsh
+        run: cargo install --git https://github.com/longbridge/nsh --rev "$NSH_REV" --locked nsh-cli
+
+      - name: Host crate format
+        run: cargo fmt --manifest-path nsh/Cargo.toml --check
+
+      - name: Host crate clippy
+        run: cargo clippy --manifest-path nsh/Cargo.toml -- -D warnings
+
+      - name: Check
+        run: nsh check nsh
+
+      - name: Headless tests
+        run: nsh test nsh
+        env:
+          RESUMER_DATA_DIR: ${{ runner.temp }}/resumer-data

@@ -5,7 +5,7 @@ import {
   validateWorkspaceFields,
 } from "../nsh/lib/workspace-plan";
 import type { Application } from "../nsh/stores/journal-store";
-import type { WorkspaceAction } from "../nsh/lib/tauri-api";
+import type { WorkspaceAction } from "../nsh/lib/api";
 const app: Application = {
   id: "existing",
   resumeId: null,

@@ -3,7 +3,6 @@ packages:
 
 allowBuilds:
   esbuild: true
-  msw: false
 
 minimumReleaseAgeExclude:
   - '@docx-editor.dev/core@2.24.0'

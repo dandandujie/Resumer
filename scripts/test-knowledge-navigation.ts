@@ -16,7 +16,7 @@ import {
   wikiExtraProperties,
   reorderWikiTabs,
 } from "../nsh/lib/wiki-workspace";
-import type { KnowledgePageSummary } from "../nsh/lib/tauri-api";
+import type { KnowledgePageSummary } from "../nsh/lib/api";
 assert.deepEqual(collectionTags({ category: "旧分类,不拆分" }), [
   "旧分类,不拆分",
 ]);
