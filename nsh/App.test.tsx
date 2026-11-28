@@ -63,11 +63,13 @@ test("搜索、复制、重命名与删除", async () => {
   await app.submit("label:重命名");
   await app.waitFor("产品经理（数据方向）");
 
-  // 刚改名的那份按最近编辑排到了第一行，副本在第二行。
-  await app.press("label:更多 >> nth=1");
+  // 用搜索定位未改名的那一份，避免在同一秒内复制与改名时受时间戳并列顺序影响。
+  await app.type("label:搜索简历...", "产品经理简历");
+  await app.press("label:更多");
   await app.press("删除");
   await app.waitFor("确认删除简历");
   await app.press("id:confirm");
+  await app.clear("label:搜索简历...");
   await app.waitFor("共 1 份简历");
   expect(app.texts()).toContain("产品经理（数据方向）");
   expect(app.texts()).not.toContain("产品经理简历 (Copy)");
@@ -115,6 +117,10 @@ test("编辑器：撤销恢复被删除的模块，未保存时离开会询问",
   await app.waitUntil(() => !app.shows("示例科技"));
   await app.press("撤销");
   await app.waitFor("示例科技");
+  await app.keyboard.press("mod+q");
+  await app.waitFor("有尚未保存的修改");
+  await app.press("取消");
+  await app.waitUntil(() => !app.shows("有尚未保存的修改"));
   await app.press("id:editor-back");
   await app.waitFor("有尚未保存的修改");
   await app.press("不保存");

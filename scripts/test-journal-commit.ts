@@ -6,8 +6,30 @@ import { runInNewContext } from 'node:vm';
 import { randomUUID } from 'node:crypto';
 import ts from 'typescript';
 
-// 执行真实 store / 编排，只替换 IPC；保留真实 Zustand、Promise 和保存队列。
+// 执行真实 store / 编排，只替换 IPC；保留真实状态容器、Promise 和保存队列。
 const require = createRequire(import.meta.url);
+function createMemoryStore<T>(creator?: (set: any, get: () => T) => T): any {
+  if (!creator) return (deferred: (set: any, get: () => T) => T) => createMemoryStore(deferred);
+  const listeners = new Set<(state: T, previous: T) => void>();
+  let current!: T;
+  const setState = (partial: any, replace?: boolean) => {
+    const next = typeof partial === 'function' ? partial(current) : partial;
+    if (Object.is(next, current)) return;
+    const previous = current;
+    current = replace ? next : { ...current, ...next };
+    for (const listener of [...listeners]) listener(current, previous);
+  };
+  const getState = () => current;
+  current = creator(setState, getState);
+  const store: any = (selector?: (state: T) => unknown) => (selector ? selector(current) : current);
+  store.getState = getState;
+  store.setState = setState;
+  store.subscribe = (listener: (state: T, previous: T) => void) => {
+    listeners.add(listener);
+    return () => void listeners.delete(listener);
+  };
+  return store;
+}
 const defer = () => {
   let resolve!: () => void;
   const promise = new Promise<void>(r => { resolve = r; });
@@ -41,8 +63,8 @@ function setup() {
       exports, require: (name: string) => {
         if (name.endsWith('lib/api')) return api;
         if (name.endsWith('lib/utils')) return { generateId: randomUUID };
-        // 界面的 store 容器依赖 nsh 运行时；这里换成同接口的 zustand。
-        if (name.endsWith('lib/store')) return require('zustand');
+        // 界面的 store 容器依赖 nsh 运行时；测试用同接口的纯内存实现。
+        if (name.endsWith('lib/store')) return { create: createMemoryStore };
         if (name.includes('recording-store')) return { useRecordingStore: { getState: () => ({ drafts: {} }) } };
         if (name.includes('workspace-plan')) return load('nsh/lib/workspace-plan.ts');
         if (name.includes('journal-values')) return load('nsh/lib/journal-values.ts');

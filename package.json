@@ -9,11 +9,12 @@
     "node": ">=22.13"
   },
   "scripts": {
+    "clean": "node scripts/clean.mjs",
     "dev": "nsh run nsh",
     "check": "nsh check nsh",
     "test:app": "nsh test nsh",
-    "package:mac": "nsh package nsh --target macos",
-    "package:win": "nsh package nsh --target windows",
+    "package:mac": "nsh package nsh --target macos --out nsh/.nsh/out",
+    "package:win": "nsh package nsh --target windows --out nsh/.nsh/out",
     "lint": "eslint",
     "type-check": "tsc --noEmit -p nsh/web/docx-editor",
     "test": "for file in scripts/test-*.ts; do tsx \"$file\" || exit 1; done",
@@ -47,7 +48,6 @@
     "tsx": "^4.21.0",
     "typescript": "^5",
     "typescript-eslint": "^8.62.1",
-    "vite": "^7.3.2",
-    "zustand": "^5.0.11"
+    "vite": "^7.3.2"
   }
 }

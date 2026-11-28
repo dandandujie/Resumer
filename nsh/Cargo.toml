@@ -9,9 +9,9 @@ publish = false
 [workspace]
 
 [dependencies]
-# nsh 尚无满足需求的正式版本（多窗口、WebView url_scheme 等只在 main），固定到已核对的提交。
-nsh-core = { git = "https://github.com/longbridge/nsh", rev = "dc5607cfb5f8944a7b9c5dc946a95754d8be7917" }
-nsh-base = { git = "https://github.com/longbridge/nsh", rev = "dc5607cfb5f8944a7b9c5dc946a95754d8be7917" }
+# 跟进 nsh 最新正式发行版（含独立桌面窗口、WebView url_scheme 与桌面生命周期支持）。
+nsh-core = { git = "https://github.com/longbridge/nsh", tag = "v0.7.2" }
+nsh-base = { git = "https://github.com/longbridge/nsh", tag = "v0.7.2" }
 resumer-core = { path = "../crates/resumer-core" }
 base64 = "0.22"
 dirs = "6"

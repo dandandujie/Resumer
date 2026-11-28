@@ -1,4 +1,5 @@
 import { signal, Text } from "nsh";
+import { Application } from "nsh/desktop";
 import { t } from "nsh/i18n";
 import { discardUnsaved, saveUnsaved, useUnsavedStore } from "../stores/unsaved-store";
 import { Button } from "./Button";
@@ -15,6 +16,7 @@ export function UnsavedGuard() {
     if (busy()) return;
     error.set("");
     useUnsavedStore.getState().clear();
+    Application.cancelQuitRequest();
   };
   const finish = async (save: boolean) => {
     const current = request();

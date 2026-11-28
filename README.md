@@ -89,10 +89,10 @@
 
 ## 快速开始
 
-运行与打包只需要 Rust stable（1.97+）和 nsh 命令行工具。应用固定在 nsh 的一个提交上（`nsh/Cargo.toml` 里的 `rev`），命令行工具按同一提交从源码安装：
+运行与打包只需要 Rust stable（1.97+）和 nsh 命令行工具。应用使用 `nsh` 正式版 `v0.7.2`（与 `nsh/Cargo.toml` 里的 `tag` 一致），可从官网安装脚本或源码安装：
 
 ```bash
-cargo install --git https://github.com/longbridge/nsh --rev dc5607cfb5f8944a7b9c5dc946a95754d8be7917 --locked nsh-cli
+cargo install --git https://github.com/longbridge/nsh --tag v0.7.2 --locked nsh-cli
 ```
 
 Node.js 22.13+ 与 pnpm 11.7.0 只用于脚本测试、设计守卫和几个生成工具（图标、文案、纸面样式、原文档编辑页）；生成结果已随仓库提交，改动对应来源后才需要重新生成。`packageManager` 固定 pnpm 版本，DOCX 引擎补丁在安装依赖时自动应用。
@@ -104,6 +104,8 @@ pnpm dev        # nsh run nsh：开发窗口，改动界面即时生效
 ```
 
 常用命令：`pnpm check`（界面类型检查）、`pnpm test:app`（界面无头用例）、`pnpm package:mac` / `pnpm package:win`（打包到 `nsh/.nsh/out`）、`pnpm lint`、`pnpm type-check`（原文档编辑页）、`pnpm test`（脚本断言，含设计守卫与模块边界）；核心 `cargo test --manifest-path crates/resumer-core/Cargo.toml`。界面用例会写数据目录，运行时用 `RESUMER_DATA_DIR` 指到临时目录。提交前完整验收与 CI 相同，见 [ci.yml](.github/workflows/ci.yml)。
+
+`pnpm run clean --dry-run` 预览可清理目录，`pnpm clean` 删除 Rust 编译缓存、本地打包输出、旧版 Web 构建产物及临时测试文件。运行前停止开发、测试与打包进程；清理后首次编译会重新生成缓存。依赖、内置字体、设计基线、验收截图和应用数据均保留。
 
 首次使用：设置 → AI 渠道，选一个渠道（OpenAI / Anthropic / Gemini 官方，或 DeepSeek、Kimi、智谱、任意 OpenAI 格式中转）填入 API Key，「测试连接」后挑几个常用模型即可。
 
@@ -123,7 +125,7 @@ pnpm dev        # nsh run nsh：开发窗口，改动界面即时生效
 - `app_data_dir/knowledge/` —— 知识库：Wiki（Markdown，可用 Obsidian 打开）、`materials/` 普通原件、`skills/` 技能包；完整解析文本和索引存在数据库中
 - `app_data_dir/ui-settings.json` —— 界面设置与 AI / 搜索配置（含 API Key）；请求由桌面端直接发给你配置的模型服务商，不经过任何中间服务器
 
-0.7.1 及更早的版本（Tauri）使用 `com.reseumer.desktop/`。当前版本不读取、也不改动那个目录；旧数据通过旧版的「导出备份」和当前版本的「从备份恢复」带入。
+0.7.1 及更早的版本（Tauri）使用 `com.reseumer.desktop/`。当前版本首次启动时若检测到旧目录存在数据库且新目录为空，会自动将数据库与知识库无损复制到 `com.reseumer.desktop.nsh/`（不修改或删除旧目录）；原 WebView 里的 API Key 等前端设置仍可通过旧版「导出备份」再「从备份恢复」或手动重填。
 
 换设备或清理应用数据前，用「设置 → 通用设置 → 数据与备份 → 导出备份」得到一个 zip（含数据库、知识库与 AI / 搜索配置），在新设备「从备份恢复」即可。备份包含 API Key，请妥善保管。
 

@@ -52,7 +52,7 @@ export function ImportDialog(props: { open: boolean; targetResumeId?: string; on
   };
   const choose = async () => {
     const [picked] = await Picker.pickFiles({ filters: [{ name: ti("supportedFiles"), extensions: Object.keys(MIME_BY_EXTENSION) }] });
-    if (!picked) return;
+    if (!picked?.file) return;
     const type = fileType(picked.file);
     if (!Object.values(MIME_BY_EXTENSION).includes(type)) return fail(ti("invalidFormat"));
     const max = type === MIME_BY_EXTENSION.docx ? MAX_DOCX_MB : MAX_FILE_MB;

@@ -1,5 +1,5 @@
 /**
- * Client-side AI service — wraps Tauri AI commands.
+ * Client-side AI service — wraps resumer-core AI commands via nsh native bridge.
  * Provides a unified interface for frontend components.
  */
 import * as api from "../api";

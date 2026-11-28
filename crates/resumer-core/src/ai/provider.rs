@@ -149,7 +149,7 @@ pub struct GenerateResponse {
 
 pub fn http_client() -> reqwest::Client {
     reqwest::Client::builder()
-        .user_agent("reseumer-tauri/1.0")
+        .user_agent(concat!("reseumer/", env!("CARGO_PKG_VERSION")))
         .build()
         .unwrap_or_else(|_| reqwest::Client::new())
 }

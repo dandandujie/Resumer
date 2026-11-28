@@ -9,9 +9,13 @@ use resumer_core::host::{Host, Platform};
 use serde_json::json;
 use tokio::sync::{Mutex, mpsc};
 
-/// 切换完成前新版使用独立数据目录，不触碰 Tauri 版的正式数据。
+/// 新版独立数据目录；首次启动若检测到旧版 Tauri 数据目录存在，会自动无损迁入。
 const DATA_DIR_NAME: &str = "com.reseumer.desktop.nsh";
-/// 指定数据目录（绝对路径），供测试与验收隔离数据。
+/// 旧版 Tauri 应用的数据目录名，用于首次启动自动迁入（只复制不删除原目录）。
+const LEGACY_DATA_DIR_NAME: &str = "com.reseumer.desktop";
+/// 自动迁移完成标记，避免重复迁移或覆盖新数据。
+const MIGRATED_MARKER: &str = ".migrated-from-legacy";
+/// 指定数据目录（绝对路径），供测试与验收隔离数据（设置后不触发旧版自动迁入）。
 const DATA_DIR_ENV: &str = "RESUMER_DATA_DIR";
 /// 由界面执行的重启请求，见 lib/api.ts。
 const RESTART_EVENT: &str = "app-restart";
@@ -84,13 +88,108 @@ impl Platform for Desktop {
     }
 }
 
+fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<(), String> {
+    std::fs::create_dir_all(dst)
+        .map_err(|e| format!("创建迁移目录 {} 失败: {e}", dst.display()))?;
+    for entry in
+        std::fs::read_dir(src).map_err(|e| format!("读取旧目录 {} 失败: {e}", src.display()))?
+    {
+        let entry = entry.map_err(|e| format!("遍历旧目录失败: {e}"))?;
+        let from = entry.path();
+        let to = dst.join(entry.file_name());
+        if from.is_dir() {
+            copy_dir_recursive(&from, &to)?;
+        } else if from.is_file() {
+            std::fs::copy(&from, &to).map_err(|e| format!("复制 {} 失败: {e}", from.display()))?;
+        }
+    }
+    Ok(())
+}
+
+/// 首次启动时将旧版目录（`com.reseumer.desktop`）中的数据库、知识库与设置无损复制到新目录。
+/// 仅当新目录尚无数据库、无待恢复备份、未打过迁移标记且旧目录存在数据库时执行；原目录保持不动。
+fn migrate_legacy_dir(legacy: &Path, target: &Path) -> Result<bool, String> {
+    let legacy_db = legacy.join("reseumer.db");
+    if !legacy_db.is_file() {
+        return Ok(false);
+    }
+    if target.join(MIGRATED_MARKER).exists()
+        || target.join("reseumer.db").exists()
+        || target.join("reseumer.db.pending").exists()
+    {
+        return Ok(false);
+    }
+
+    std::fs::create_dir_all(target)
+        .map_err(|e| format!("创建新数据目录 {} 失败: {e}", target.display()))?;
+    let staging = target.join(".legacy-migration-tmp");
+    if staging.exists() {
+        let _ = std::fs::remove_dir_all(&staging);
+    }
+    std::fs::create_dir_all(&staging).map_err(|e| format!("创建迁移暂存目录失败: {e}"))?;
+
+    let copy_result = (|| -> Result<(), String> {
+        for name in ["reseumer.db", "reseumer.db-wal", "reseumer.db-shm"] {
+            let src = legacy.join(name);
+            if src.is_file() {
+                std::fs::copy(&src, staging.join(name))
+                    .map_err(|e| format!("复制旧数据库文件 {name} 失败: {e}"))?;
+            }
+        }
+        let legacy_knowledge = legacy.join("knowledge");
+        if legacy_knowledge.is_dir() {
+            copy_dir_recursive(&legacy_knowledge, &staging.join("knowledge"))?;
+        }
+        let legacy_settings = legacy.join(SETTINGS_FILE);
+        if legacy_settings.is_file() {
+            std::fs::copy(&legacy_settings, staging.join(SETTINGS_FILE))
+                .map_err(|e| format!("复制旧设置文件失败: {e}"))?;
+        }
+
+        let staged_knowledge = staging.join("knowledge");
+        if staged_knowledge.is_dir() && !target.join("knowledge").exists() {
+            std::fs::rename(&staged_knowledge, target.join("knowledge"))
+                .map_err(|e| format!("放置迁移知识库失败: {e}"))?;
+        }
+        let staged_settings = staging.join(SETTINGS_FILE);
+        if staged_settings.is_file() && !target.join(SETTINGS_FILE).exists() {
+            std::fs::rename(&staged_settings, target.join(SETTINGS_FILE))
+                .map_err(|e| format!("放置迁移设置失败: {e}"))?;
+        }
+        for name in ["reseumer.db-wal", "reseumer.db-shm", "reseumer.db"] {
+            let staged = staging.join(name);
+            if staged.is_file() {
+                std::fs::rename(&staged, target.join(name))
+                    .map_err(|e| format!("放置迁移数据库文件 {name} 失败: {e}"))?;
+            }
+        }
+        std::fs::write(
+            target.join(MIGRATED_MARKER),
+            b"migrated from com.reseumer.desktop\n",
+        )
+        .map_err(|e| format!("写入迁移标记失败: {e}"))?;
+        Ok(())
+    })();
+
+    let _ = std::fs::remove_dir_all(&staging);
+    copy_result?;
+    Ok(true)
+}
+
 fn data_dir() -> Result<PathBuf, String> {
     if let Some(dir) = std::env::var_os(DATA_DIR_ENV) {
         return Ok(PathBuf::from(dir));
     }
-    dirs::data_dir()
-        .map(|dir| dir.join(DATA_DIR_NAME))
-        .ok_or_else(|| "无法确定应用数据目录".to_owned())
+    let base = dirs::data_dir().ok_or_else(|| "无法确定应用数据目录".to_owned())?;
+    let target = base.join(DATA_DIR_NAME);
+    static MIGRATED: OnceLock<Result<(), String>> = OnceLock::new();
+    MIGRATED
+        .get_or_init(|| {
+            let legacy = base.join(LEGACY_DATA_DIR_NAME);
+            migrate_legacy_dir(&legacy, &target).map(|_| ())
+        })
+        .clone()?;
+    Ok(target)
 }
 
 /// 内置字体在应用文件里的路径：界面以资源的方式导入它们（lib/bundled-font-assets.ts），所以随应用分发。
@@ -316,5 +415,75 @@ impl Fonts {
         })
         .await
         .map_err(|e| e.to_string())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn migrates_legacy_data_once_without_modifying_source() {
+        let root =
+            std::env::temp_dir().join(format!("resumer-legacy-migrate-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let legacy = root.join("com.reseumer.desktop");
+        let target = root.join("com.reseumer.desktop.nsh");
+        std::fs::create_dir_all(legacy.join("knowledge/wiki")).unwrap();
+        std::fs::write(legacy.join("reseumer.db"), b"legacy-db").unwrap();
+        std::fs::write(legacy.join("reseumer.db-wal"), b"legacy-wal").unwrap();
+        std::fs::write(legacy.join("knowledge/wiki/note.md"), b"# hello").unwrap();
+        std::fs::write(legacy.join(SETTINGS_FILE), b"{\"theme\":\"dark\"}").unwrap();
+
+        assert!(migrate_legacy_dir(&legacy, &target).unwrap());
+        assert_eq!(
+            std::fs::read(target.join("reseumer.db")).unwrap(),
+            b"legacy-db"
+        );
+        assert_eq!(
+            std::fs::read(target.join("reseumer.db-wal")).unwrap(),
+            b"legacy-wal"
+        );
+        assert_eq!(
+            std::fs::read(target.join("knowledge/wiki/note.md")).unwrap(),
+            b"# hello"
+        );
+        assert_eq!(
+            std::fs::read(target.join(SETTINGS_FILE)).unwrap(),
+            b"{\"theme\":\"dark\"}"
+        );
+        assert!(target.join(MIGRATED_MARKER).is_file());
+        // 旧目录原样保留，不删除。
+        assert!(legacy.join("reseumer.db").is_file());
+
+        // 再次调用幂等跳过，不覆盖新目录里的修改。
+        std::fs::write(target.join("reseumer.db"), b"new-db").unwrap();
+        assert!(!migrate_legacy_dir(&legacy, &target).unwrap());
+        assert_eq!(
+            std::fs::read(target.join("reseumer.db")).unwrap(),
+            b"new-db"
+        );
+
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn skips_migration_when_target_already_has_database() {
+        let root = std::env::temp_dir().join(format!("resumer-legacy-skip-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let legacy = root.join("com.reseumer.desktop");
+        let target = root.join("com.reseumer.desktop.nsh");
+        std::fs::create_dir_all(&legacy).unwrap();
+        std::fs::create_dir_all(&target).unwrap();
+        std::fs::write(legacy.join("reseumer.db"), b"legacy-db").unwrap();
+        std::fs::write(target.join("reseumer.db"), b"existing-db").unwrap();
+
+        assert!(!migrate_legacy_dir(&legacy, &target).unwrap());
+        assert_eq!(
+            std::fs::read(target.join("reseumer.db")).unwrap(),
+            b"existing-db"
+        );
+
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

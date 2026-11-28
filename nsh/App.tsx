@@ -1,6 +1,6 @@
 import { cleanup, effect, Image, keymap, mount, Scroll, setColorScheme, signal, Text, View } from "nsh";
 import { Button as BaseButton, Scrollbar } from "nsh/base";
-import { Application, currentWindow, titleBar, Tray } from "nsh/desktop";
+import { Application, Menu, titleBar, Tray, Window, type WindowRef } from "nsh/desktop";
 import { t } from "nsh/i18n";
 import Sora from "./assets/fonts/sora-latin-wght-normal.woff2";
 import logo from "./assets/logo-icon.svg";
@@ -162,41 +162,11 @@ function Shell() {
 
 const RESTART_EVENT = "app-restart";
 
-function App() {
-  // 应用外观跟随设置；简历纸张不受影响。
-  effect(() => setColorScheme(useUIStore().theme));
+function MainContent() {
   const editorId = () => {
     const current = route();
     return current.name === "editor" ? current.id : null;
   };
-  const main = currentWindow();
-  const showMain = () => main.focus();
-  const reminderEnabled = signal(false);
-  const loadReminder = () => getNoteReminder().then((state) => reminderEnabled.set(state.config.enabled), (error) => logError("桌面提醒", String((error as Error)?.message || error)));
-  void loadReminder();
-  void listen("note-reminder-changed", () => void loadReminder());
-  void listen(RESTART_EVENT, () => Application.restart());
-  /** 有未保存的修改时先询问，再执行会丢弃界面状态的动作。 */
-  const guarded = (action: () => void) => (hasUnsaved() ? useUnsavedStore.getState().ask(action) : action());
-  // 开着提醒时关闭主窗口只是收起，应用留在托盘里等下一次提醒；否则关闭即退出。
-  main.set({ closeOnPress: false });
-  main.on("closePress", () => (reminderEnabled() ? main.hide() : guarded(() => Application.quit())));
-  effect(() =>
-    Tray.set(
-      reminderEnabled()
-        ? {
-            tooltip: "Resumer · 随手记",
-            menu: [
-              { label: "打开 Resumer", onSelect: showMain },
-              { label: "随手记一段", onSelect: () => showDesktopNote(true) },
-              { label: "退出 Resumer", onSelect: () => guarded(() => Application.quit()) },
-            ],
-          }
-        : null,
-    ),
-  );
-  const clock = startReminderClock(() => !!main.state()?.visible && !!main.state()?.focused);
-  cleanup(() => clearInterval(clock));
   keymap.bind({
     "mod+shift+j": () => {
       const { activeModal } = useUIStore.getState();
@@ -221,12 +191,125 @@ function App() {
       <If when={useUIStore().activeModal === "settings"}>
         <Settings />
       </If>
-      <DesktopNote onShowMain={showMain} />
       <ConfirmHost />
       <UnsavedGuard />
       <ErrorLog />
       <Toaster />
     </View>
+  );
+}
+
+function App() {
+  // 应用外观跟随设置；简历纸张不受影响。
+  effect(() => setColorScheme(useUIStore().theme));
+  let main: WindowRef | undefined;
+  const showMain = () => (main ?? Window.get("main"))?.focus();
+  const reminderEnabled = signal(false);
+  const loadReminder = () => getNoteReminder().then((state) => reminderEnabled.set(state.config.enabled), (error) => logError("桌面提醒", String((error as Error)?.message || error)));
+  void loadReminder();
+  void listen("note-reminder-changed", () => void loadReminder());
+  void listen(RESTART_EVENT, () => Application.restart());
+  /** 有未保存的修改时先唤起主窗并询问，再执行会丢弃界面状态的动作。 */
+  const guarded = (action: () => void) => {
+    if (!hasUnsaved()) return action();
+    showMain();
+    useUnsavedStore.getState().ask(action);
+  };
+  // 用自定义退出项替代系统默认 role: "quit"，保证 ⌘Q 与菜单栏退出同样经过未保存确认。
+  effect(() => {
+    const chinese = zh();
+    Menu.setApplicationMenu([
+      {
+        label: APP_NAME,
+        submenu: [
+          { role: "about" },
+          { type: "separator" },
+          {
+            label: chinese ? "设置…" : "Settings…",
+            shortcut: "mod+,",
+            onSelect: () => {
+              showMain();
+              useUIStore.getState().openModal("settings");
+            },
+          },
+          { type: "separator" },
+          { role: "hide" },
+          { role: "hideOthers" },
+          { role: "showAll" },
+          { type: "separator" },
+          {
+            label: chinese ? `退出 ${APP_NAME}` : `Quit ${APP_NAME}`,
+            shortcut: "mod+q",
+            onSelect: () => guarded(() => Application.quit()),
+          },
+        ],
+      },
+      {
+        label: chinese ? "编辑" : "Edit",
+        submenu: [
+          { role: "undo" },
+          { role: "redo" },
+          { type: "separator" },
+          { role: "cut" },
+          { role: "copy" },
+          { role: "paste" },
+          { role: "selectAll" },
+        ],
+      },
+      {
+        label: chinese ? "窗口" : "Window",
+        submenu: [
+          { role: "minimize" },
+          { role: "zoom" },
+          { role: "toggleFullScreen" },
+          { type: "separator" },
+          { role: "close" },
+        ],
+      },
+    ]);
+  });
+  // 接入 nsh v0.7 桌面生命周期：拦截 Dock/菜单/快捷键退出请求，并在点 Dock 图标时重新唤起主窗。
+  const offQuitRequest = Application.on("quitRequest", () => guarded(() => Application.quit()));
+  const offReopen = Application.on("reopen", showMain);
+  cleanup(() => {
+    offQuitRequest();
+    offReopen();
+  });
+  effect(() => {
+    const chinese = zh();
+    Tray.set(
+      reminderEnabled()
+        ? {
+            tooltip: chinese ? "Resumer · 随手记" : "Resumer · Quick Note",
+            menu: [
+              { label: chinese ? "打开 Resumer" : "Open Resumer", onSelect: showMain },
+              { label: chinese ? "随手记一段" : "Quick Note", onSelect: () => showDesktopNote(true) },
+              { label: chinese ? "退出 Resumer" : "Quit Resumer", onSelect: () => guarded(() => Application.quit()) },
+            ],
+          }
+        : null,
+    );
+  });
+  const clock = startReminderClock(() => !!(main ?? Window.get("main"))?.state()?.visible && !!(main ?? Window.get("main"))?.state()?.focused);
+  cleanup(() => clearInterval(clock));
+  return (
+    <>
+      {/* nsh v0.7 窗口模型 v2：多窗口桌面应用在根部显式声明各顶层 <Window> 场景。 */}
+      <Window
+        id="main"
+        ref={(node: WindowRef) => (main = node)}
+        title={APP_NAME}
+        defaultSize={{ width: 1440, height: 960 }}
+        minSize={{ width: 1200, height: 760 }}
+        defaultPosition="center"
+        titleBar={{ style: "hidden", height: 28 }}
+        closeOnPress={false}
+        onClosePress={() => (reminderEnabled() ? (main ?? Window.get("main"))?.hide() : guarded(() => Application.quit()))}
+      >
+        <MainContent />
+      </Window>
+      <DesktopNote onShowMain={showMain} />
+    </>
   );
 }
 

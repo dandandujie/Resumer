@@ -2,9 +2,9 @@
 
 ## 未发布 — 2026-11-25
 
-- 应用从 Tauri 2 + React 迁到 nsh：界面改为原生控件（`nsh/`），业务命令全部移入与宿主无关的核心 `crates/resumer-core`；功能、界面与设计基线 v2.0 保持不变。简历纸张仍由同一份 HTML 模板排版，预览与导出共用。
-- 移除原 React 应用、Vite 构建与浏览器模拟后端；Node 工具链只保留脚本测试、设计守卫与生成工具，直接依赖由 58 个减到 21 个。
-- 数据目录暂为 `com.reseumer.desktop.nsh`，与旧版 `com.reseumer.desktop` 分开；旧数据经「导出备份 / 从备份恢复」带入（备份格式与设置键未变，尚未用旧版实际导出的备份验证）。
+- 应用从 Tauri 2 + React 迁到 nsh（`v0.7.2`）：界面改为原生控件（`nsh/`），业务命令全部移入与宿主无关的核心 `crates/resumer-core`；功能、界面与设计基线 v2.0 保持不变。简历纸张仍由同一份 HTML 模板排版，预览与导出共用。
+- 移除原 React 应用、Vite 构建、浏览器模拟后端与未使用的 `zustand`；Node 工具链只保留脚本测试、设计守卫与生成工具。
+- 补齐原生应用菜单与 `⌘Q` 未保存退出守卫；首次启动自动从旧版 `com.reseumer.desktop/` 无损迁入数据库与知识库到 `com.reseumer.desktop.nsh/`（不改动原目录），同时继续支持「导出备份 / 从备份恢复」。
 - CI 改为核心（Linux）与界面（macOS）两组；安装包由 `nsh package` 生成，macOS 为 dmg、Windows 为安装程序与 zip。Windows 包在本次迁移中未构建、未运行过。
 
 ## 未发布 — 2026-11-04

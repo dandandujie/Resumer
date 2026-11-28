@@ -543,7 +543,10 @@ pub async fn ai_fetch_github_repo(url: String) -> Result<Value, CommandError> {
     let res = client
         .get(&api_url)
         .header("Accept", "application/vnd.github.v3+json")
-        .header("User-Agent", "reseumer-tauri")
+        .header(
+            "User-Agent",
+            concat!("reseumer/", env!("CARGO_PKG_VERSION")),
+        )
         .send()
         .await
         .map_err(|e| CommandError {
