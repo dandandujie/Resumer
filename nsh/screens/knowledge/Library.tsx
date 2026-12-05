@@ -3,8 +3,6 @@ import { Button as BaseButton } from "nsh/base";
 import * as api from "../../lib/api";
 import { collectionTags, countTags, EMPTY_TAG_FILTER, matchesTags, normalizeTags, type TagFilterState } from "../../lib/knowledge-tags";
 import { assertUnchanged, validateWorkspaceFields } from "../../lib/workspace-actions";
-import { useKnowledgeStore } from "../../stores/knowledge-store";
-import { useSettingsStore } from "../../stores/settings-store";
 import { Button } from "../../ui/Button";
 import { Disclosure, Switch } from "../../ui/Controls";
 import { Input, Textarea } from "../../ui/Field";
@@ -101,7 +99,7 @@ interface Queued {
 const QUEUE_ICON: Record<Queued["status"], IconName> = { queued: "fileText", importing: "loaderCircle", ready: "circleCheck", error: "circleAlert" };
 
 /** 批量导入：一次选中同一主题的多份文件；新建资料集时可顺带命名与打标签。 */
-function BatchImport(props: { kind: LibraryKind; existing?: api.LibraryCollection; categories: string[]; onClose: () => void; onDone: (id: string) => Promise<void>; onCompile?: (id: string) => void }) {
+function BatchImport(props: { kind: LibraryKind; existing?: api.LibraryCollection; categories: string[]; onClose: () => void; onDone: (id: string) => Promise<void> }) {
   const { kind, existing } = props;
   const title = signal(existing?.title || "");
   const purpose = signal(existing?.purpose || "");
@@ -111,8 +109,6 @@ function BatchImport(props: { kind: LibraryKind; existing?: api.LibraryCollectio
   const error = signal("");
   const collectionId = signal(existing?.id || "");
   const detailsOpen = signal(false);
-  const aiConfigured = () => Boolean(useSettingsStore().aiApiKey.trim() && useSettingsStore().aiBaseURL.trim());
-  const autoWiki = signal(aiConfigured() && kind === "document");
   // 选过但没导入的文件由核心暂存着，离开时交还。
   const pickedTokens: string[] = [];
   cleanup(() => pickedTokens.length && void api.libraryReleasePicks(pickedTokens).catch(() => undefined));
@@ -135,24 +131,18 @@ function BatchImport(props: { kind: LibraryKind; existing?: api.LibraryCollectio
     try {
       const id = collectionId() || (await api.libraryPutCollection({ title: title(), purpose: purpose(), tags: tags(), category: tags()[0] || "", kind, enabled: true }));
       collectionId.set(id);
-      let allSuccess = true;
-      let canCompile = queue().some((item) => item.status === "ready" && !api.isAudioAsset(item.file.name));
       for (const item of queue().filter((row) => row.status !== "ready")) {
         mark(item.key, { status: "importing", error: undefined });
         try {
           if (item.file.size > (api.isAudioAsset(item.file.name) ? MAX_AUDIO_MB : MAX_DOCUMENT_MB) * MEGABYTE) throw new Error(`文档最大${MAX_DOCUMENT_MB} MB，录音最大${MAX_AUDIO_MB} MB`);
           const result = await api.libraryImportPickedFile(id, item.file.token);
           const imported = IMPORTED.includes(result.status);
-          if (!imported) allSuccess = false;
-          if (result.status === "ready") canCompile = true;
           mark(item.key, { status: imported ? "ready" : "error", error: result.error });
         } catch (cause) {
-          allSuccess = false;
           mark(item.key, { status: "error", error: describe(cause) });
         }
       }
       await props.onDone(id);
-      if (allSuccess && canCompile && autoWiki() && kind === "document") props.onCompile?.(id);
     } catch (cause) {
       error.set(describe(cause));
     } finally {
@@ -200,7 +190,7 @@ function BatchImport(props: { kind: LibraryKind; existing?: api.LibraryCollectio
           </Button>
           <If when={!complete()}>
             <Button testID="library-import" variant="primary" icon={busy() ? "loaderCircle" : "archive"} disabled={busy() || queue().length === 0 || (!collectionId() && !title().trim())} onPress={() => void run()}>
-              {busy() ? "正在导入" : queue().some((item) => item.status === "error") ? "重试未完成文件" : `导入${autoWiki() && kind === "document" ? "并整理" : ""} ${queue().length} 个文件`}
+              {busy() ? "正在导入" : queue().some((item) => item.status === "error") ? "重试未完成文件" : `导入 ${queue().length} 个文件`}
             </Button>
           </If>
         </View>
@@ -266,15 +256,7 @@ function BatchImport(props: { kind: LibraryKind; existing?: api.LibraryCollectio
               onApply={applyAssistant}
             />
           </If>
-          <If when={kind === "document" && aiConfigured()}>
-            <View class="flex-row items-center justify-between gap-3 rounded-md bg-app-surface-muted/50 p-3">
-              <View class="min-w-0 flex-1">
-                <Text class="text-xs text-app-text">导入后生成 Wiki 更新建议</Text>
-                <Text class="mt-1 text-[10px] text-app-text-muted">会用已配置的AI逐段阅读文档；录音需先完成转写与提炼。</Text>
-              </View>
-              <Switch label="导入后整理Wiki" checked={autoWiki()} disabled={busy()} onChange={autoWiki.set} />
-            </View>
-          </If>
+
           <If when={error()}>
             <Text role="alert" class="text-sm text-app-status-danger">
               {error()}
@@ -289,14 +271,11 @@ function BatchImport(props: { kind: LibraryKind; existing?: api.LibraryCollectio
 /** 资料集：按主题收纳原始资料与 Skill，左侧列表、右侧文件与原文检索。 */
 export function Library(props: {
   kind: LibraryKind;
-  /** 递增即打开“新建资料集”对话框（页头按钮与 Wiki 的“添加来源”共用）。 */
+  /** 递增即打开“新建资料集”对话框。 */
   createRequest: number;
-  task: string;
   onCollections: (hasAny: boolean) => void;
-  onCompile: (label: string, collectionId: string) => void;
   onAudio: (asset: api.LibraryAsset) => void;
-  onOpenWiki: () => void;
-  /** 资料集数据的修订号：外部采纳提案、转写后递增以重新读取。 */
+  /** 资料集数据的修订号：外部转写后递增以重新读取。 */
   revision: number;
 }) {
   const collections = signal<api.LibraryCollection[]>([]);
@@ -434,11 +413,6 @@ export function Library(props: {
             examples={["根据这些资料，整理面试准备重点并给出来源", "帮我建立一个星河科技面试资料集，打上「前端」和「面试」标签"]}
             context={() => ({ collectionId: current()?.id, collections: ofKind() })}
             targetLabel={(action, base) => (base as { collections: api.LibraryCollection[] }).collections.find((c) => c.id === action.targetId)?.title || "新建资料集"}
-            onSaveAnswer={async (answer) => {
-              const path = await api.knowledgeSaveAnswer(answer);
-              useKnowledgeStore.setState({ pendingOpen: { path, edit: false } });
-              props.onOpenWiki();
-            }}
             onApply={applyAssistant}
           />
         </View>
@@ -547,11 +521,6 @@ export function Library(props: {
                         <Button variant="outline" size="sm" icon="pencil" onPress={() => editing.set(collection())}>
                           编辑资料集
                         </Button>
-                        <If when={!skill()}>
-                          <Button variant="outline" size="sm" icon="sparkles" disabled={!!props.task || collection().readyCount === 0} onPress={() => props.onCompile("正在编译 Wiki", collection().id)}>
-                            整理 / 更新 Wiki
-                          </Button>
-                        </If>
                         <Button size="sm" icon="upload" onPress={() => batch.set({ kind: collection().kind, collection: collection() })}>
                           {`批量添加${skill() ? " Skill" : "资料"}`}
                         </Button>
@@ -669,10 +638,6 @@ export function Library(props: {
                 existing={request().collection}
                 categories={tagCounts().map((tag) => tag.name)}
                 onClose={() => batch.set(null)}
-                onCompile={(id) => {
-                  batch.set(null);
-                  props.onCompile("正在整理新资料", id);
-                }}
                 onDone={async (id) => {
                   await refresh();
                   selected.set(id);

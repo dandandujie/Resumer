@@ -301,30 +301,27 @@ test("求职动态：列表、筛选、详情与看板", async () => {
   await app.waitFor("拖动卡片更新进度 · 横向滚动查看全部阶段");
   await app.press("图谱");
   await app.waitFor("拖动节点定位 · 空白处平移 · 右上角缩放");
+  await app.press("id:boss-helper-open");
+  await app.waitFor("快速同步与智能入库");
+  await app.press("本机邮箱同步");
+  await app.waitFor("拉取招聘邮件");
+  await app.press("关闭 >> nth=0");
 });
 
-test("知识库：资料集空状态、Wiki 新建笔记并保存、待复习", async () => {
+test("知识库：SAG-Wiki 本地目录与极速检索、资料集空状态、待复习", async () => {
   const app = await start();
   await app.press("知识库 >> nth=0");
+  await app.waitFor("本地知识目录");
+  await app.waitFor("原文证据极速检索");
+  await app.press("id:sag-reindex");
+  await app.waitFor("引用问答");
+  await app.press("引用问答");
+  await app.waitFor("带原文溯源的引用问答");
+  await app.press("资料与技能");
   await app.waitFor("围绕一个主题，收好所有资料");
   await app.press("id:library-create");
   await app.waitFor("点击选择多个文件");
   await app.press("取消 >> nth=0");
-  await app.press("求职 Wiki");
-  await app.waitFor("文件目录");
-  await app.press("id:wiki-new");
-  await app.type("id:wiki-create-name", "星河科技面经");
-  await app.press("id:wiki-create-confirm");
-  await app.waitUntil(() => app.texts().some((text) => text.startsWith("编辑模式")));
-  await app.type("id:wiki-editor", "\n## 一面\n\n问了项目架构。");
-  await app.waitFor("有未保存的草稿，点击编辑可继续。");
-  await app.press("id:wiki-save");
-  await app.waitUntil(() => app.texts().some((text) => text.startsWith("阅读模式")));
-  await app.waitFor("问了项目架构。");
-  await app.press("label:大纲与反向链接");
-  await app.waitFor("当前笔记大纲");
-  await app.press("id:wiki-graph");
-  await app.waitFor("拖动节点定位 · 空白处平移 · 右上角缩放");
   await app.press("待复习 >> nth=0");
   await app.waitFor("完成一次经历练习并生成复盘后，有回答依据的待补内容会出现在这里。");
 });

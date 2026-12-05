@@ -79,6 +79,10 @@ impl Platform for Desktop {
         }
     }
 
+    fn pick_folder(&self, title: &str) -> Option<PathBuf> {
+        rfd::FileDialog::new().set_title(title).pick_folder()
+    }
+
     fn open_path(&self, path: &Path) -> Result<(), String> {
         open::that(path).map_err(|e| e.to_string())
     }

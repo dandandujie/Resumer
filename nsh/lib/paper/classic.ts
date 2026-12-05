@@ -180,14 +180,15 @@ function sectionContent(section: ResumeSection, lang: string | undefined, theme:
 
   if (section.type === 'skills') {
     const categories = (content as SkillsContent).categories || [];
+    const colon = lang !== 'en' ? '：' : ': ';
     return el(
       'div',
       { class: 'space-y-1' },
       ...categories.map((cat) =>
         el(
           'div',
-          { class: 'flex text-sm', 'data-item-id': cat.id },
-          el('span', { class: `font-medium ${BODY} w-28 shrink-0`, 'data-field': 'name' }, inline(cat.name), ':'),
+          { class: 'text-sm leading-relaxed', 'data-item-id': cat.id },
+          cat.name && el('span', { class: `font-semibold ${BODY}`, 'data-field': 'name' }, inline(cat.name), colon),
           el('span', { class: BODY, 'data-field': 'skills' }, commaList(cat.skills ?? [], 'skills')),
         ),
       ),

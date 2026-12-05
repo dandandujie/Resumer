@@ -145,6 +145,25 @@ export async function aiTestConnection(config: AIRequestConfig) {
   return invoke<any>('ai_test_connection', { config });
 }
 
+export interface AiQuotaWindow {
+  label: string;
+  usedPercent: number | null;
+  valueText: string;
+  resetAt: string | null;
+}
+
+export interface AiQuotaInfo {
+  supported: boolean;
+  providerLabel: string;
+  summary: string;
+  windows: AiQuotaWindow[];
+  note: string | null;
+}
+
+export async function aiFetchQuota(config: AIRequestConfig) {
+  return invoke<AiQuotaInfo>('ai_fetch_quota', { config });
+}
+
 // ── 简历 ──
 
 export async function listResumes() {
@@ -849,3 +868,268 @@ export const practiceSummarize = (id: string, expectedRevision: number) => invok
 export const practiceReviewList = (resumeId?: string) => invoke<import('../types/practice').PracticeReview[]>('practice_review_list', {resumeId});
 export const practiceReviewUpdate = (sessionId: string, index: number, status: 'open' | 'mastered', note: string) => invoke<void>('practice_review_update', {sessionId,index,status,note});
 export const practiceWikiPrepare = (id: string) => invoke<{id:string}>('practice_wiki_prepare', {id});
+
+// ── SAG-Wiki：本地目录挂载、零 LLM 极速原文索引、精准行号溯源与引用问答 ──
+export interface SagFolder {
+  id: string;
+  path: string;
+  name: string;
+  isBuiltin: boolean;
+  lastIndexedAt: number;
+  docCount: number;
+  passageCount: number;
+}
+export interface SagDocument {
+  id: string;
+  folderId: string;
+  folderName: string;
+  relPath: string;
+  absPath: string;
+  title: string;
+  ext: string;
+  sizeBytes: number;
+  mtimeSecs: number;
+  charCount: number;
+  lineCount: number;
+  status: string;
+  error: string;
+  indexedAt: number;
+}
+export interface SagEvidencePassage {
+  passageId: string;
+  docId: string;
+  folderId: string;
+  folderName: string;
+  relPath: string;
+  absPath: string;
+  title: string;
+  headingPath: string;
+  lineStart: number;
+  lineEnd: number;
+  charStart: number;
+  charEnd: number;
+  content: string;
+  snippet: string;
+  score: number;
+}
+export interface SagIndexStats {
+  folders: number;
+  docsIndexed: number;
+  docsSkipped: number;
+  docsRemoved: number;
+  passagesTotal: number;
+  elapsedMs: number;
+}
+export interface SagNumberedLine {
+  number: number;
+  text: string;
+  highlighted: boolean;
+}
+export interface SagPassageView {
+  docId: string;
+  title: string;
+  relPath: string;
+  absPath: string;
+  headingPath: string;
+  highlightStart: number;
+  highlightEnd: number;
+  totalLines: number;
+  lines: SagNumberedLine[];
+}
+export interface SagCitation {
+  passageId: string;
+  docId: string;
+  folderName: string;
+  title: string;
+  relPath: string;
+  headingPath: string;
+  lineStart: number;
+  lineEnd: number;
+  quote: string;
+}
+export interface SagAskResult {
+  question: string;
+  answer: string;
+  citations: SagCitation[];
+  passages: SagEvidencePassage[];
+}
+
+export const sagFolders = () => invoke<SagFolder[]>('sag_folders');
+export const sagAddFolder = (path?: string) =>
+  invoke<{ cancelled: boolean; folder?: SagFolder; stats?: SagIndexStats }>('sag_add_folder', {
+    path: path ?? null,
+  });
+export const sagRemoveFolder = (folderId: string) => invoke<void>('sag_remove_folder', { folderId });
+export const sagReindex = (folderId?: string) =>
+  invoke<SagIndexStats>('sag_reindex', { folderId: folderId ?? null });
+export const sagDocuments = (folderId?: string, query?: string) =>
+  invoke<SagDocument[]>('sag_documents', {
+    folderId: folderId ?? null,
+    query: query ?? null,
+  });
+export const sagSearch = (query: string, folderId?: string, docIds?: string[], limit = 14) =>
+  invoke<SagEvidencePassage[]>('sag_search', {
+    query,
+    folderId: folderId ?? null,
+    docIds: docIds && docIds.length > 0 ? docIds : null,
+    limit,
+  });
+export const sagReadPassage = (opts: { docId?: string; passageId?: string; contextLines?: number }) =>
+  invoke<SagPassageView>('sag_read_passage', {
+    docId: opts.docId ?? null,
+    passageId: opts.passageId ?? null,
+    contextLines: opts.contextLines ?? 14,
+  });
+export const sagOpenDocument = (docId: string) => invoke<void>('sag_open_document', { docId });
+export const sagAsk = (question: string, folderId?: string, docIds?: string[]) =>
+  invoke<SagAskResult>('sag_ask', {
+    config: getAIConfig(),
+    question,
+    folderId: folderId ?? null,
+    docIds: docIds && docIds.length > 0 ? docIds : null,
+  });
+
+// ── 零表单智能入库与纯本机只读 IMAP 邮箱同步 ──
+export interface SmartIntakeInterview {
+  round?: string;
+  scheduledAt?: string;
+  format?: 'phone' | 'video' | 'onsite' | 'take-home' | 'other' | string;
+  location?: string;
+  interviewer?: string;
+  topics?: string;
+  notes?: string;
+}
+export interface SmartIntakeOutcome {
+  result?: 'offer' | 'rejected' | 'withdrew' | 'ghosted' | string;
+  reason?: string;
+  date?: string;
+}
+export interface SmartIntakeEntry {
+  mailUid?: string;
+  mailSubject?: string;
+  company: string;
+  role?: string;
+  channel?: string;
+  appliedDate?: string;
+  status?: string;
+  hrName?: string;
+  hrContact?: string;
+  jd?: string;
+  notes?: string;
+  nextFollowUp?: string;
+  interview?: SmartIntakeInterview | null;
+  outcome?: SmartIntakeOutcome | null;
+}
+export interface MatchedApplicationSummary {
+  id: string;
+  company: string;
+  role: string;
+  status: string;
+  channel?: string;
+}
+export interface SmartIntakeParseResult {
+  extracted: SmartIntakeEntry;
+  matchedApplication: MatchedApplicationSummary | null;
+}
+export interface ImapConfig {
+  host: string;
+  port: number;
+  username: string;
+  password: string;
+  mailbox: string;
+}
+export interface MailSyncItem {
+  entry: SmartIntakeEntry;
+  matchedApplication: MatchedApplicationSummary | null;
+}
+export interface MailSyncResult {
+  scanned: number;
+  matchedEmails: number;
+  items: MailSyncItem[];
+}
+
+const IMAP_CONFIG_KEY = 'resumer_imap_config';
+export function loadImapConfig(): ImapConfig {
+  try {
+    const raw = localStorage.getItem(IMAP_CONFIG_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<ImapConfig>;
+      return {
+        host: parsed.host || 'imap.qq.com',
+        port: Number(parsed.port) || 993,
+        username: parsed.username || '',
+        password: parsed.password || '',
+        mailbox: parsed.mailbox || 'INBOX',
+      };
+    }
+  } catch {
+    // ignore corrupted local setting
+  }
+  return { host: 'imap.qq.com', port: 993, username: '', password: '', mailbox: 'INBOX' };
+}
+export function saveImapConfig(cfg: ImapConfig) {
+  localStorage.setItem(IMAP_CONFIG_KEY, JSON.stringify(cfg));
+}
+
+export const intakePickImage = () =>
+  invoke<{ cancelled: boolean; filename?: string; mimeType?: string; dataBase64?: string }>('intake_pick_image');
+export const intakeParseSmart = (opts: { text?: string; imageBase64?: string; imageMime?: string }) =>
+  invoke<SmartIntakeParseResult>('intake_parse_smart', {
+    config: getAIConfig(),
+    text: opts.text ?? null,
+    imageBase64: opts.imageBase64 ?? null,
+    imageMime: opts.imageMime ?? null,
+  });
+export const intakeCommitSmart = (opts: {
+  entry: SmartIntakeEntry;
+  targetApplicationId?: string | null;
+  resumeId?: string | null;
+  resumeVersionId?: string | null;
+}) =>
+  invoke<ApplicationRecord>('intake_commit_smart', {
+    entry: opts.entry,
+    targetApplicationId: opts.targetApplicationId ?? null,
+    resumeId: opts.resumeId ?? null,
+    resumeVersionId: opts.resumeVersionId ?? null,
+  });
+export const mailTestImap = (mailConfig: ImapConfig) =>
+  invoke<{ ok: boolean; totalMessages: number }>('mail_test_imap', { mailConfig });
+export const mailSyncApplications = (mailConfig: ImapConfig, days = 14) =>
+  invoke<MailSyncResult>('mail_sync_applications', {
+    config: getAIConfig(),
+    mailConfig,
+    days,
+  });
+
+// ── Ocyss/boss-helper 插件自动检测与数据接入 ──
+export interface BossHelperInstallation {
+  browser: string;
+  profile: string;
+  extensionId: string;
+  version: string;
+  name: string;
+  storageDir: string | null;
+}
+export interface BossHelperStatus {
+  installed: boolean;
+  installations: BossHelperInstallation[];
+  links: {
+    chromeStore: string;
+    github: string;
+    releases: string;
+  };
+}
+export interface BossHelperSyncResult {
+  ok?: boolean;
+  cancelled?: boolean;
+  scannedRecords?: number;
+  created?: number;
+  updated?: number;
+  skipped?: number;
+}
+
+export const bossHelperStatus = () => invoke<BossHelperStatus>('boss_helper_status');
+export const bossHelperSync = () => invoke<BossHelperSyncResult>('boss_helper_sync');
+export const bossHelperImportFile = () => invoke<BossHelperSyncResult>('boss_helper_import_file');
+export const bossHelperOpenInstallUrl = (target: 'chrome' | 'releases' | 'github') =>
+  invoke<void>('boss_helper_open_install_url', { target });

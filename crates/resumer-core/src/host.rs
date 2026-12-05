@@ -23,6 +23,11 @@ pub trait Platform: Send + Sync {
         extensions: &[&str],
         multiple: bool,
     ) -> Vec<PathBuf>;
+    /// 让用户选择一个本地文件夹（供 SAG-Wiki 挂载本地知识目录）；取消时为 None。
+    fn pick_folder(&self, title: &str) -> Option<PathBuf> {
+        let _ = title;
+        None
+    }
     /// 用系统默认方式打开文件或目录。
     fn open_path(&self, path: &Path) -> Result<(), String>;
     /// 重新启动应用。
@@ -58,9 +63,11 @@ impl Host {
         {
             let conn = db.conn.lock().map_err(|e| e.to_string())?;
             knowledge::import_registry::recover(&conn, &root)?;
+            if let Err(err) = knowledge::sag::sync_all(&conn, &root) {
+                log::warn!("SAG-Wiki initial sync warning: {err}");
+            }
         }
         knowledge::reindex(&db, &root)?;
-        knowledge::index::rebuild_from_disk(&root)?;
         Ok(Self {
             db,
             data_dir: data_dir.to_path_buf(),

@@ -23,6 +23,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../../migrations/020_work_note_reminder.sql"),
     include_str!("../../migrations/021_work_experiences.sql"),
     include_str!("../../migrations/022_resume_workspace.sql"),
+    include_str!("../../migrations/023_sag_wiki.sql"),
 ];
 
 pub fn run(conn: &Connection) -> Result<(), rusqlite::Error> {

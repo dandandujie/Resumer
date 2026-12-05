@@ -100,6 +100,8 @@ export function RichTextInput(props: {
   const runs = (): InlineRun[] => fromDoc(editor.getJSON(), paragraph(), multiline ? "\n" : " ");
   const text = (current: InlineRun[]) => current.map((run) => run.text).join("");
 
+  const padY = props.bare ? 1 : PADDING_Y;
+  const border = props.bare ? 0 : BORDER;
   const measure = () =>
     requestAnimationFrame(() => {
       if (disposed) return;
@@ -107,7 +109,7 @@ export function RichTextInput(props: {
       const lengths = lineLengths(doc);
       const end = offsetToPos(lengths, lengths.reduce((sum, length) => sum + length + 1, -1));
       const box = editor.coordsAtPos(end) as { y: number; height: number } | null;
-      if (box) contentHeight.set(box.y + box.height + PADDING_Y + BORDER * 2);
+      if (box) contentHeight.set(box.y + box.height + padY + border * 2);
     });
 
   const registerMarkStyles = (extra?: InlineStyle) => {
@@ -210,7 +212,7 @@ export function RichTextInput(props: {
 
   const parts = () => parseParagraph(paragraph());
   const collapsed = () => !!props.collapseOnBlur && !focused() && useFormatTarget().target?.id !== id;
-  const minHeight = () => (props.bare ? 24 : multiline ? MULTILINE_MIN_HEIGHT : SINGLE_LINE_HEIGHT);
+  const minHeight = () => (props.bare ? 20 : multiline ? MULTILINE_MIN_HEIGHT : SINGLE_LINE_HEIGHT);
   const height = () => (collapsed() ? minHeight() : Math.max(minHeight(), contentHeight() + ((parts()?.[0] ?? 0) + (parts()?.[1] ?? 0)) * PX_PER_PT));
 
   return (
@@ -228,13 +230,13 @@ export function RichTextInput(props: {
       )}
       style={{ height: height() }}
       classes={{
-        content: props.bare ? "px-1" : "px-3 py-1.5",
+        content: props.bare ? "px-0.5" : "px-3 py-1.5",
         placeholder: "text-app-text-muted",
-        nodes: { paragraph: props.bare ? "text-[13px] leading-6 text-app-text" : "text-sm leading-6 text-app-text" },
+        nodes: { paragraph: props.bare ? "text-xs leading-5 text-app-text" : "text-sm leading-6 text-app-text" },
         marks: { bold: "font-bold", italic: "italic", underline: "underline", code: "rounded-[3px] bg-app-text/6 font-mono" },
       }}
       styles={{
-        content: { paddingTop: PADDING_Y + (parts()?.[0] ?? 0) * PX_PER_PT, paddingBottom: PADDING_Y + (parts()?.[1] ?? 0) * PX_PER_PT },
+        content: { paddingTop: padY + (parts()?.[0] ?? 0) * PX_PER_PT, paddingBottom: padY + (parts()?.[1] ?? 0) * PX_PER_PT },
         nodes: parts()?.[2] === undefined ? {} : { paragraph: { lineHeight: parts()![2] } },
         marks: markStyles(),
       }}

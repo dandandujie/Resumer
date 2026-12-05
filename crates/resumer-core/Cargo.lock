@@ -1677,6 +1677,7 @@ dependencies = [
  "log",
  "lopdf",
  "mime_guess",
+ "native-tls",
  "pdf-extract",
  "quick-xml 0.38.4",
  "regex",

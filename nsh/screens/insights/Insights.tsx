@@ -33,6 +33,7 @@ import { ApplicationEditor } from "../journal/ApplicationEditor";
 import { FORMAT_KEY, formatDateTime, STATUS_KEY, statusTone } from "../journal/labels";
 import { ApplicationKanban } from "./Kanban";
 import { KnowledgeGraph } from "./KnowledgeGraph";
+import { type IntakeMode, SmartIntakeDialog } from "./SmartIntakeDialog";
 
 type FilterKey = "all" | "open" | "interview" | "offer" | "closed" | "overdue";
 type SortMode = "updated" | "applied";
@@ -248,6 +249,7 @@ export function Insights() {
   const view = signal<InsightsView>("list");
   const graph = signal<api.KnowledgeGraphData>({ nodes: [], edges: [] });
   const funnelOpen = signal(false);
+  const intakeModal = signal<IntakeMode | null>(null);
 
   void journal.hydrate();
   api.listResumes().then((items) => resumes.set(items as Resume[]), (error) => logError(td("journalTitle"), String(error)));
@@ -336,6 +338,15 @@ export function Insights() {
                     {tj("strategyReview")}
                   </Button>
                 </If>
+                <Button testID="boss-helper-open" variant="outline" size="sm" icon="plugZap" onPress={() => intakeModal.set("boss-helper")}>
+                  {l("Boss直聘助手", "Boss-Helper")}
+                </Button>
+                <Button testID="smart-intake-open" variant="outline" size="sm" icon="camera" onPress={() => intakeModal.set("capture")}>
+                  {l("截图/文本入库", "Quick capture")}
+                </Button>
+                <Button testID="mail-sync-open" variant="outline" size="sm" icon="mail" onPress={() => intakeModal.set("mail")}>
+                  {l("邮箱同步", "Sync mail")}
+                </Button>
                 <Button testID="application-create" variant="primary" size="sm" icon="plus" onPress={() => void create()}>
                   {tj("addApplication")}
                 </Button>
@@ -473,6 +484,13 @@ export function Insights() {
                 </If>
               </View>
             </View>
+            <SmartIntakeDialog
+              open={intakeModal() !== null}
+              initialMode={intakeModal() ?? "capture"}
+              resumes={resumes().map((r) => ({ id: r.id, title: r.title }))}
+              onClose={() => intakeModal.set(null)}
+              onCommitted={() => undefined}
+            />
           </Reveal>
         </Scroll>
       }

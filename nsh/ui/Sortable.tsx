@@ -51,12 +51,12 @@ export function Sortable<T>(props: {
     }).panHandlers;
 
   return (
-    <View class={props.class}>
+    <View class={cn("min-w-0", props.class)}>
       <Each of={props.items} key={props.itemKey}>
         {(item, index) => (
           <View
             onLayout={({ bounds: box }) => bounds.set(index(), box)}
-            class={cn("min-w-0", props.itemClass)}
+            class={cn("min-w-0 max-w-full", props.itemClass)}
             classList={{ "opacity-50": drag()?.index === index(), "rounded-md outline-2 outline-app-accent": drag()?.over === index() }}
             style={
               drag()?.index === index() ? { zIndex: 10, transform: [{ translateX: drag()!.dx }, { translateY: drag()!.dy }] } : { zIndex: 0, transform: [] }

@@ -71,16 +71,25 @@ pub fn tool_specs(web_search_enabled: bool) -> Vec<ToolSpec> {
         },
     ];
     specs.extend([
-        ToolSpec {name:"listKnowledgeCollections".into(),description:"列出可用资料集及多标签、用途和已启用 Skill；按主题选择后检索或阅读。".into(),parameters:json!({"type":"object","properties":{}})},
+        ToolSpec {
+            name: "listKnowledgeCollections".into(),
+            description: "列出已挂载的 SAG-Wiki 本地知识目录（文档数/段落数）以及资料集与已启用 Skill。".into(),
+            parameters: json!({"type":"object","properties":{}}),
+        },
         ToolSpec {
             name: "searchKnowledge".into(),
-            description: "搜索知识库原文分块和旧 Wiki，返回来源与 assetId/offset；用 readKnowledge 继续读取。".into(),
+            description: "基于 SAG-Wiki 原文索引检索证据段落，返回 passageId、docId、headingPath、行号范围(lineStart..lineEnd)及原文片段；可按 folderId 或 docIds 限定范围，并同时检索资料集。".into(),
             parameters: json!({
                 "type": "object",
                 "properties": {
-                    "query": { "type": "string" },
-                    "collectionId": {"type":"string"}, "category":{"type":"string","description":"兼容旧单标签"}, "tags":{"type":"array","items":{"type":"string"}}, "tagMatch":{"type":"string","enum":["all","any"]}, "kind":{"type":"string","enum":["document","skill"]},
-                    "type": { "type": "string" },
+                    "query": { "type": "string", "description": "检索关键词或短语" },
+                    "folderId": { "type": "string", "description": "限定 SAG-Wiki 文件夹 ID（可选）" },
+                    "docIds": { "type": "array", "items": { "type": "string" }, "description": "限定特定文档 ID 列表（可选）" },
+                    "collectionId": { "type": "string" },
+                    "category": { "type": "string", "description": "兼容旧单标签" },
+                    "tags": { "type": "array", "items": { "type": "string" } },
+                    "tagMatch": { "type": "string", "enum": ["all", "any"] },
+                    "kind": { "type": "string", "enum": ["document", "skill"] },
                     "limit": { "type": "integer" }
                 },
                 "required": ["query"]
@@ -88,23 +97,18 @@ pub fn tool_specs(web_search_enabled: bool) -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "readKnowledge".into(),
-            description: "按 assetId 分页读取完整资料，依据 nextOffset 继续；旧 Wiki 使用 path。引用文件名和资料集，不要仅凭摘要作答。".into(),
-            parameters: json!({
-                "type": "object",
-                "properties": { "path": { "type": "string" }, "assetId":{"type":"string"}, "offset":{"type":"integer"}, "limit":{"type":"integer"} }
-            }),
-        },
-        ToolSpec {
-            name: "proposeKnowledgeUpdate".into(),
-            description: "提出知识库页面修改建议，不会直接写盘，等待用户采纳。".into(),
+            description: "读取原文用于精确引用：传 passageId（推荐）或 docId 读取带行号原文段落；传 assetId/offset 分页读取资料集文件；兼容旧 path。引用时注明文件名与行号。".into(),
             parameters: json!({
                 "type": "object",
                 "properties": {
+                    "passageId": { "type": "string", "description": "SAG-Wiki 段落 ID，返回带行号和高亮标记的原文上下文" },
+                    "docId": { "type": "string", "description": "SAG-Wiki 文档 ID" },
+                    "contextLines": { "type": "integer", "description": "上下文额外行数（默认 12）" },
                     "path": { "type": "string" },
-                    "content": { "type": "string" },
-                    "reason": { "type": "string" }
-                },
-                "required": ["path", "content", "reason"]
+                    "assetId": { "type": "string" },
+                    "offset": { "type": "integer" },
+                    "limit": { "type": "integer" }
+                }
             }),
         },
     ]);

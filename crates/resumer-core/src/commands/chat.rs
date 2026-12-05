@@ -262,29 +262,48 @@ pub async fn ai_chat(
                 let conn = db.conn.lock().map_err(|e| CommandError {
                     message: e.to_string(),
                 })?;
-                match knowledge::library::collections(&conn, true) {
-                    Ok(value) => json!(value),
-                    Err(error) => json!({"error":error}),
-                }
+                let sag_folders = knowledge::sag::list_folders(&conn).unwrap_or_default();
+                let collections = knowledge::library::collections(&conn, true).unwrap_or_default();
+                json!({
+                    "sagFolders": sag_folders,
+                    "collections": collections,
+                })
             } else if tc.name == "searchKnowledge" {
                 let query = tc
                     .arguments
                     .get("query")
                     .and_then(|v| v.as_str())
                     .unwrap_or("");
-                let kind = tc.arguments.get("type").and_then(|v| v.as_str());
                 let limit = tc
                     .arguments
                     .get("limit")
                     .and_then(|v| v.as_u64())
                     .unwrap_or(8) as usize;
+                let folder_id = tc.arguments.get("folderId").and_then(Value::as_str);
+                let doc_ids: Option<Vec<String>> = tc
+                    .arguments
+                    .get("docIds")
+                    .and_then(Value::as_array)
+                    .map(|arr| {
+                        arr.iter()
+                            .filter_map(Value::as_str)
+                            .map(String::from)
+                            .collect()
+                    });
                 crate::commands::knowledge_root(&app)
                     .map_err(|message| CommandError { message })?;
                 let conn = db.conn.lock().map_err(|e| CommandError {
                     message: e.to_string(),
                 })?;
-                let legacy = knowledge::fts::search(&conn, query, kind, limit).unwrap_or_default();
-                match knowledge::library::search_tagged(
+                let passages = knowledge::sag::search_evidence(
+                    &conn,
+                    query,
+                    folder_id,
+                    doc_ids.as_deref(),
+                    limit,
+                )
+                .unwrap_or_default();
+                let materials = knowledge::library::search_tagged(
                     &conn,
                     query,
                     tc.arguments.get("collectionId").and_then(Value::as_str),
@@ -312,11 +331,20 @@ pub async fn ai_chat(
                     false,
                     tc.arguments.get("kind").and_then(Value::as_str),
                     limit,
-                ) {
-                    Ok(hits) => json!({"materials":hits,"wiki":legacy}),
-                    Err(error) => json!({"error":error,"wiki":legacy}),
-                }
+                )
+                .unwrap_or_default();
+                json!({
+                    "passages": passages,
+                    "materials": materials,
+                })
             } else if tc.name == "readKnowledge" {
+                let passage_id = tc.arguments.get("passageId").and_then(Value::as_str);
+                let doc_id = tc.arguments.get("docId").and_then(Value::as_str);
+                let context_lines = tc
+                    .arguments
+                    .get("contextLines")
+                    .and_then(Value::as_u64)
+                    .unwrap_or(12) as usize;
                 let path = tc
                     .arguments
                     .get("path")
@@ -324,7 +352,15 @@ pub async fn ai_chat(
                     .unwrap_or("");
                 let root = crate::commands::knowledge_root(&app)
                     .map_err(|message| CommandError { message })?;
-                if let Some(id) = tc.arguments.get("assetId").and_then(Value::as_str) {
+                if passage_id.is_some() || doc_id.is_some() {
+                    let conn = db.conn.lock().map_err(|e| CommandError {
+                        message: e.to_string(),
+                    })?;
+                    match knowledge::sag::read_passage(&conn, doc_id, passage_id, context_lines) {
+                        Ok(view) => json!(view),
+                        Err(error) => json!({ "success": false, "error": error }),
+                    }
+                } else if let Some(id) = tc.arguments.get("assetId").and_then(Value::as_str) {
                     let conn = db.conn.lock().map_err(|e| CommandError {
                         message: e.to_string(),
                     })?;

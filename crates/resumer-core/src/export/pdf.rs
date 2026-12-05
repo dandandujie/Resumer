@@ -78,22 +78,49 @@ pub fn find_chrome() -> Option<PathBuf> {
     None
 }
 
-/// 为主题引用的内置字体提供离线资源；字体优先级与 App 预览相同。
-/// 系统字体的 PDF 表示由打印引擎决定，不能仅凭嵌入成功推断 Office 可编辑性。
+/// 为主题引用的内置字体提供离线资源；在 macOS 上同时把 Chromium Skia 无法嵌入为 TrueType 的
+/// 系统 CJK 字体（PingFang SC / Songti SC / Kaiti SC 等，打印 PDF 时会降级成 Type3 乱码字体）
+/// 映射到内置可嵌入字体，确保导出的 PDF 在 WPS / Acrobat 中是真实可识别字体而非 Type3 轮廓。
 fn build_local_font_css(font_dir: &std::path::Path, temp_dir: &std::path::Path) -> Option<String> {
-    // (css family name, regular file, optional bold file)
-    let families: [(&str, &str, Option<&str>); 3] = [
-        (
+    // (css family names, regular file, optional bold file)
+    let sans_names: &[&str] = if cfg!(target_os = "macos") {
+        &[
             "Reseumer Hei",
+            "PingFang SC",
+            "Heiti SC",
+            "Hiragino Sans GB",
+        ]
+    } else {
+        &["Reseumer Hei"]
+    };
+    let serif_names: &[&str] = if cfg!(target_os = "macos") {
+        &[
+            "Reseumer Song",
+            "Songti SC",
+            "STZhongsong",
+            "STFangsong",
+            "STSong",
+        ]
+    } else {
+        &["Reseumer Song"]
+    };
+    let kai_names: &[&str] = if cfg!(target_os = "macos") {
+        &["Reseumer Kai", "Kaiti SC"]
+    } else {
+        &["Reseumer Kai"]
+    };
+    let families: [(&[&str], &str, Option<&str>); 3] = [
+        (
+            sans_names,
             "NotoSansSC-Regular.woff2",
             Some("NotoSansSC-Bold.woff2"),
         ),
         (
-            "Reseumer Song",
+            serif_names,
             "NotoSerifSC-Regular.woff2",
             Some("NotoSerifSC-Bold.woff2"),
         ),
-        ("Reseumer Kai", "LXGWWenKai-Regular.woff2", None),
+        (kai_names, "LXGWWenKai-Regular.woff2", None),
     ];
     // Require at least the sans regular; otherwise skip injection entirely.
     if !font_dir.join("NotoSansSC-Regular.woff2").exists() {
@@ -112,19 +139,21 @@ fn build_local_font_css(font_dir: &std::path::Path, temp_dir: &std::path::Path) 
         ))
     };
     let mut css = String::from("<style>\n");
-    for (family, regular, bold) in families {
+    for (names, regular, bold) in families {
         let Some(reg_url) = copy_font(regular) else {
             continue;
         };
-        css.push_str(&format!(
-            "@font-face{{font-family:'{family}';font-weight:100 500;font-style:normal;src:url('{reg_url}') format('woff2');}}\n"
-        ));
         // Use a real bold file when available; otherwise reuse regular (Chrome
         // synthesizes bold) so 600-900 weights still resolve to this family.
         let bold_url = bold.and_then(copy_font).unwrap_or_else(|| reg_url.clone());
-        css.push_str(&format!(
-            "@font-face{{font-family:'{family}';font-weight:600 900;font-style:normal;src:url('{bold_url}') format('woff2');}}\n"
-        ));
+        for family in names {
+            css.push_str(&format!(
+                "@font-face{{font-family:'{family}';font-weight:100 500;font-style:normal;src:url('{reg_url}') format('woff2');}}\n"
+            ));
+            css.push_str(&format!(
+                "@font-face{{font-family:'{family}';font-weight:600 900;font-style:normal;src:url('{bold_url}') format('woff2');}}\n"
+            ));
+        }
     }
     css.push_str("</style>");
     Some(css)

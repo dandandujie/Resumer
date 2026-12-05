@@ -389,6 +389,9 @@ function AiPage() {
   const fetchedOnce = signal(false);
   const connection = signal<{ state: ConnectionState; message: string }>({ state: "idle", message: "" });
   const testingConnection = signal(false);
+  const quota = signal<api.AiQuotaInfo | null>(null);
+  const fetchingQuota = signal(false);
+  const quotaError = signal("");
   let queried = "";
 
   const canQuery = () => Boolean(s().aiApiKey.trim() && s().aiBaseURL.trim());
@@ -400,6 +403,23 @@ function AiPage() {
   const applyModels = (models: { id: string }[]) => {
     fetched.set([...new Set((models || []).map((m) => m.id).filter(Boolean))]);
     fetchedOnce.set(true);
+  };
+  const fetchQuota = async (silent = false) => {
+    if (!canQuery()) {
+      quota.set(null);
+      quotaError.set("");
+      return;
+    }
+    fetchingQuota.set(true);
+    quotaError.set("");
+    try {
+      quota.set(await api.aiFetchQuota(config() as api.AIRequestConfig));
+    } catch (error) {
+      quota.set(null);
+      if (!silent) quotaError.set(message(error));
+    } finally {
+      fetchingQuota.set(false);
+    }
   };
   const fetchModels = async (silent = false) => {
     if (!canQuery()) {
@@ -430,13 +450,14 @@ function AiPage() {
       applyModels(result.models || []);
       const missing = result.currentModel && !result.currentModelAvailable;
       connection.set({ state: missing ? "warning" : "success", message: ts(missing ? "ai.connectionSuccessModelMissing" : "ai.connectionSuccess", { count: result.modelCount }) });
+      void fetchQuota(true);
     } catch (error) {
       connection.set({ state: "error", message: (error as Error)?.message || ts("ai.connectionFailedGeneric") });
     } finally {
       testingConnection.set(false);
     }
   };
-  // 渠道的地址、密钥或协议变了：旧的模型列表与连接结果作废，稍后静默重新拉取。
+  // 渠道的地址、密钥或协议变了：旧的模型列表、连接结果与额度作废，稍后静默重新拉取。
   let timer: ReturnType<typeof setTimeout> | undefined;
   effect(() => {
     const current = signature();
@@ -445,7 +466,14 @@ function AiPage() {
     fetched.set([]);
     fetchedOnce.set(false);
     connection.set({ state: "idle", message: "" });
-    if (current) timer = setTimeout(() => void fetchModels(true), MODEL_FETCH_DELAY_MS);
+    quota.set(null);
+    quotaError.set("");
+    if (current) {
+      timer = setTimeout(() => {
+        void fetchModels(true);
+        void fetchQuota(true);
+      }, MODEL_FETCH_DELAY_MS);
+    }
   });
 
   const available = () => [...new Set([s().aiModel, ...fetched()].filter(Boolean))];
@@ -599,6 +627,9 @@ function AiPage() {
                   <Button size="sm" variant="outline" icon={fetching() ? "loaderCircle" : "refreshCw"} disabled={!canQuery() || fetching() || testingConnection()} onPress={() => void fetchModels()}>
                     {fetching() ? ts("ai.fetchingModels") : ts("ai.fetchModels")}
                   </Button>
+                  <Button testID="channel-quota" size="sm" variant="outline" icon={fetchingQuota() ? "loaderCircle" : "chartColumn"} disabled={!canQuery() || fetchingQuota()} onPress={() => void fetchQuota(false)}>
+                    {fetchingQuota() ? "查询额度中…" : "刷新额度"}
+                  </Button>
                   <Button testID="channel-test" size="sm" variant="primary" icon={testingConnection() ? "loaderCircle" : "plugZap"} disabled={!canQuery() || testingConnection() || fetching()} onPress={() => void testConnection()}>
                     {testingConnection() ? ts("ai.testingConnection") : ts("ai.testConnection")}
                   </Button>
@@ -610,6 +641,47 @@ function AiPage() {
                       {connection().state === "error" ? <Text class={`mb-1 text-xs font-medium ${toneText()}`}>{t(`errors.hint.${classifyAiError(connection().message)}`)}</Text> : null}
                       <Text class={`text-xs leading-relaxed ${toneText()}`}>{connection().message}</Text>
                     </View>
+                  </View>
+                </If>
+                <If when={quota() || quotaError()}>
+                  <View class="gap-2 rounded-md border border-app-border bg-app-surface p-3">
+                    <View class="flex-row items-center justify-between gap-2">
+                      <Text class="text-xs font-semibold text-app-text">订阅额度 / 余额</Text>
+                      <If when={quota()}>
+                        <Text class="text-[11px] font-medium text-app-accent">{quota()!.summary}</Text>
+                      </If>
+                    </View>
+                    <If when={quotaError()}>
+                      <Text class="text-xs text-app-status-danger">{quotaError()}</Text>
+                    </If>
+                    <If when={quota() && quota()!.windows.length > 0}>
+                      <View class="gap-2">
+                        <Each of={quota()!.windows}>
+                          {(win) => (
+                            <View class="gap-1">
+                              <View class="flex-row items-center justify-between gap-2">
+                                <Text class="text-[11px] text-app-text-secondary">{win().label}</Text>
+                                <Text class="text-[11px] text-app-text tabular-nums">{win().valueText}</Text>
+                              </View>
+                              <If when={win().usedPercent !== null}>
+                                <View class="h-1.5 overflow-hidden rounded-full bg-app-border">
+                                  <View
+                                    class={`h-full rounded-full ${(win().usedPercent ?? 0) >= 90 ? "bg-app-status-danger" : (win().usedPercent ?? 0) >= 75 ? "bg-app-status-warning" : "bg-app-accent"}`}
+                                    style={{ width: `${Math.min(100, Math.max(2, win().usedPercent ?? 0))}%` }}
+                                  />
+                                </View>
+                              </If>
+                              <If when={win().resetAt}>
+                                <Text class="text-[10px] text-app-text-muted">{`重置时间：${win().resetAt}`}</Text>
+                              </If>
+                            </View>
+                          )}
+                        </Each>
+                      </View>
+                    </If>
+                    <If when={quota()?.note}>
+                      <Text class="text-[11px] leading-5 text-app-text-muted">{quota()!.note!}</Text>
+                    </If>
                   </View>
                 </If>
               </View>

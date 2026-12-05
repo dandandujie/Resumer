@@ -21,23 +21,35 @@ pub(crate) async fn prefetch_context(
 ) -> String {
     let mut sections = Vec::new();
     if let Ok(root) = crate::commands::knowledge_root(app) {
-        if let Ok(conn) = db.conn.lock()
-            && let Ok(hits) = crate::knowledge::fts::search(&conn, query, None, 5)
-            && !hits.is_empty()
-        {
-            sections.push(format!(
-                "本地知识库：{}",
-                serde_json::to_string(&hits).unwrap_or_default()
-            ));
-        }
-        if let Ok(conn) = db.conn.lock()
-            && let Ok(hits) = crate::knowledge::library::search(&conn, query, None, None, None, 5)
-            && !hits.is_empty()
-        {
-            sections.push(format!(
-                "资料原文（引用文件名与资料集）：{}",
-                serde_json::to_string(&hits).unwrap_or_default()
-            ));
+        if let Ok(conn) = db.conn.lock() {
+            if let Ok(passages) = crate::knowledge::sag::search_evidence(&conn, query, None, None, 6)
+                && !passages.is_empty()
+            {
+                let formatted = passages
+                    .iter()
+                    .map(|p| {
+                        let loc = if p.heading_path.is_empty() {
+                            format!("{} L{}-L{}", p.rel_path, p.line_start, p.line_end)
+                        } else {
+                            format!(
+                                "{} ({}) L{}-L{}",
+                                p.rel_path, p.heading_path, p.line_start, p.line_end
+                            )
+                        };
+                        format!("- [{} | {}]\n  {}", p.title, loc, p.snippet)
+                    })
+                    .collect::<Vec<_>>()
+                    .join("\n");
+                sections.push(format!("本地知识库原文证据（SAG-Wiki）：\n{formatted}"));
+            }
+            if let Ok(hits) = crate::knowledge::library::search(&conn, query, None, None, None, 5)
+                && !hits.is_empty()
+            {
+                sections.push(format!(
+                    "资料原文（引用文件名与资料集）：{}",
+                    serde_json::to_string(&hits).unwrap_or_default()
+                ));
+            }
         }
         let _ = root;
     }
@@ -91,6 +103,15 @@ pub async fn ai_test_connection(
 ) -> Result<ai::provider::AiConnectionTest, CommandError> {
     let cfg = cfg_from(config)?;
     ai::provider::test_connection(&cfg)
+        .await
+        .map_err(|e| CommandError {
+            message: e.to_string(),
+        })
+}
+
+pub async fn ai_fetch_quota(config: Value) -> Result<ai::provider::AiQuotaInfo, CommandError> {
+    let cfg = cfg_from(config)?;
+    ai::provider::fetch_quota(&cfg)
         .await
         .map_err(|e| CommandError {
             message: e.to_string(),

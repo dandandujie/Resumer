@@ -162,8 +162,118 @@ pub async fn generate(req: GenerateRequest<'_>) -> Result<GenerateResponse, Prov
     match req.config.provider.as_str() {
         "anthropic" => generate_anthropic(req).await,
         "gemini" => generate_gemini(req).await,
-        _ => generate_openai(req).await,
+        _ => {
+            if req.config.model.to_ascii_lowercase().contains("codex") {
+                match generate_openai_responses(&req).await {
+                    Ok(res) => Ok(res),
+                    Err(err) => {
+                        log::warn!(
+                            "responses API unavailable ({err}); falling back to chat/completions"
+                        );
+                        generate_openai(req).await
+                    }
+                }
+            } else {
+                generate_openai(req).await
+            }
+        }
     }
+}
+
+/// OpenAI Responses API (`/responses`)：Codex 系列模型原生协议。
+async fn generate_openai_responses(
+    req: &GenerateRequest<'_>,
+) -> Result<GenerateResponse, ProviderError> {
+    let client = http_client();
+    let url = format!("{}/responses", req.config.base_url.trim_end_matches('/'));
+    let input: Vec<Value> = req
+        .messages
+        .iter()
+        .map(|m| json!({ "role": m.role, "content": m.content }))
+        .collect();
+    let mut body = json!({
+        "model": req.config.model,
+        "input": input,
+        "store": false,
+    });
+    if let Some(sys) = req.system
+        && !sys.is_empty()
+    {
+        body["instructions"] = json!(sys);
+    }
+    if let Some(max) = req.max_tokens {
+        body["max_output_tokens"] = json!(max);
+    }
+    if let Some(tools) = req.tools
+        && !tools.is_empty()
+    {
+        body["tools"] = json!(
+            tools
+                .iter()
+                .map(|t| json!({
+                    "type": "function",
+                    "name": t.name,
+                    "description": t.description,
+                    "parameters": t.parameters,
+                }))
+                .collect::<Vec<_>>()
+        );
+    }
+    let res = client
+        .post(&url)
+        .bearer_auth(&req.config.api_key)
+        .json(&body)
+        .send()
+        .await?;
+    if !res.status().is_success() {
+        let status = res.status();
+        let txt = res.text().await.unwrap_or_default();
+        return Err(api_error(status, &txt, req.config));
+    }
+    let data: Value = res.json().await?;
+    let mut text = String::new();
+    let mut tool_calls = Vec::new();
+    if let Some(output_text) = data.get("output_text").and_then(Value::as_str) {
+        text.push_str(output_text);
+    }
+    if let Some(outputs) = data.get("output").and_then(Value::as_array) {
+        for item in outputs {
+            match item.get("type").and_then(Value::as_str) {
+                Some("message") if text.is_empty() => {
+                    if let Some(parts) = item.get("content").and_then(Value::as_array) {
+                        for p in parts {
+                            if let Some(t) = p.get("text").and_then(Value::as_str) {
+                                text.push_str(t);
+                            }
+                        }
+                    }
+                }
+                Some("function_call") => {
+                    let id = item
+                        .get("call_id")
+                        .or_else(|| item.get("id"))
+                        .and_then(Value::as_str)
+                        .unwrap_or("")
+                        .to_string();
+                    let name = item
+                        .get("name")
+                        .and_then(Value::as_str)
+                        .unwrap_or("")
+                        .to_string();
+                    let args_str = item.get("arguments").and_then(Value::as_str).unwrap_or("{}");
+                    let arguments = serde_json::from_str(args_str)
+                        .unwrap_or(Value::Object(Default::default()));
+                    tool_calls.push(ToolCall {
+                        id,
+                        name,
+                        arguments,
+                    });
+                }
+                _ => {}
+            }
+        }
+    }
+    Ok(GenerateResponse { text, tool_calls })
 }
 
 async fn generate_openai(req: GenerateRequest<'_>) -> Result<GenerateResponse, ProviderError> {
@@ -581,6 +691,312 @@ pub async fn test_connection(config: &AIConfig) -> Result<AiConnectionTest, Prov
     })
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AiQuotaWindow {
+    pub label: String,
+    pub used_percent: Option<f64>,
+    pub value_text: String,
+    pub reset_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AiQuotaInfo {
+    pub supported: bool,
+    pub provider_label: String,
+    pub summary: String,
+    pub windows: Vec<AiQuotaWindow>,
+    pub note: Option<String>,
+}
+
+fn num_at(v: &Value, keys: &[&str]) -> Option<f64> {
+    for k in keys {
+        if let Some(val) = v.get(*k) {
+            if let Some(f) = val.as_f64() {
+                return Some(f);
+            }
+            if let Some(s) = val.as_str()
+                && let Ok(f) = s.trim().parse::<f64>()
+            {
+                return Some(f);
+            }
+        }
+    }
+    None
+}
+
+fn str_at(v: &Value, keys: &[&str]) -> Option<String> {
+    for k in keys {
+        if let Some(s) = v.get(*k).and_then(Value::as_str)
+            && !s.trim().is_empty()
+        {
+            return Some(s.trim().to_string());
+        }
+    }
+    None
+}
+
+fn parse_opencode_go_usage(data: &Value) -> AiQuotaInfo {
+    let root = data.get("data").unwrap_or(data);
+    let specs = [
+        ("5 小时窗口", &["rolling", "fiveHour", "five_hour", "5h", "short"][..]),
+        ("本周额度", &["weekly", "week", "7d"][..]),
+        ("本月额度", &["monthly", "month", "30d"][..]),
+    ];
+    let mut windows = Vec::new();
+    let mut summary_parts = Vec::new();
+
+    for (label, keys) in specs {
+        let Some(obj) = keys.iter().find_map(|k| root.get(*k)).filter(|v| v.is_object()) else {
+            continue;
+        };
+        let mut pct = num_at(
+            obj,
+            &["percent", "usedPercent", "used_percent", "usagePercent", "usage_percent"],
+        );
+        if pct.is_none()
+            && let (Some(used), Some(limit)) = (
+                num_at(obj, &["used", "usage", "spent"]),
+                num_at(obj, &["limit", "quota", "total", "max"]),
+            )
+            && limit > 0.0
+        {
+            pct = Some((used / limit) * 100.0);
+        }
+        let pct = pct.map(|p| p.clamp(0.0, 100.0));
+        // 上游在 percent == 0 时会返回占位 resetsAt，此时忽略重置时间
+        let reset_at = if pct.is_some_and(|p| p <= 0.01) {
+            None
+        } else {
+            str_at(obj, &["resetsAt", "resetAt", "reset_at", "resets_at"])
+        };
+        if let Some(p) = pct {
+            let rounded = (p * 10.0).round() / 10.0;
+            let display_pct = rounded.round() as u32;
+            let remain_pct = 100u32.saturating_sub(display_pct);
+            let short_label = match label {
+                "5 小时窗口" => "5h",
+                "本周额度" => "周",
+                _ => "月",
+            };
+            summary_parts.push(format!("{short_label} 已用 {display_pct}%"));
+            windows.push(AiQuotaWindow {
+                label: label.into(),
+                used_percent: Some(rounded),
+                value_text: format!("已用 {display_pct}%（剩余 {remain_pct}%）"),
+                reset_at,
+            });
+        }
+    }
+
+    if windows.is_empty() {
+        return AiQuotaInfo {
+            supported: true,
+            provider_label: "OpenCode Go".into(),
+            summary: "已连接 OpenCode Go，暂未解析到窗口额度字段".into(),
+            windows,
+            note: Some("可在 opencode.ai/console/go 查看完整账单".into()),
+        };
+    }
+
+    AiQuotaInfo {
+        supported: true,
+        provider_label: "OpenCode Go".into(),
+        summary: summary_parts.join(" · "),
+        windows,
+        note: None,
+    }
+}
+
+fn parse_deepseek_balance(data: &Value) -> AiQuotaInfo {
+    let mut windows = Vec::new();
+    let mut parts = Vec::new();
+    if let Some(infos) = data.get("balance_infos").and_then(Value::as_array) {
+        for info in infos {
+            let currency = info.get("currency").and_then(Value::as_str).unwrap_or("CNY");
+            let sym = if currency == "USD" { "$" } else { "¥" };
+            let total = info.get("total_balance").and_then(Value::as_str).unwrap_or("0");
+            let granted = info.get("granted_balance").and_then(Value::as_str).unwrap_or("0");
+            let topped = info.get("topped_up_balance").and_then(Value::as_str).unwrap_or("0");
+            parts.push(format!("可用 {sym}{total}"));
+            windows.push(AiQuotaWindow {
+                label: format!("DeepSeek 余额 ({currency})"),
+                used_percent: None,
+                value_text: format!("{sym}{total}（充值 {sym}{topped} + 赠金 {sym}{granted}）"),
+                reset_at: None,
+            });
+        }
+    }
+    AiQuotaInfo {
+        supported: true,
+        provider_label: "DeepSeek".into(),
+        summary: if parts.is_empty() {
+            "已查询 DeepSeek 余额".into()
+        } else {
+            parts.join(" · ")
+        },
+        windows,
+        note: None,
+    }
+}
+
+fn parse_openrouter_key(data: &Value) -> AiQuotaInfo {
+    let root = data.get("data").unwrap_or(data);
+    let usage = num_at(root, &["usage"]).unwrap_or(0.0);
+    let limit = num_at(root, &["limit"]);
+    let remaining = num_at(root, &["limit_remaining"]);
+    let is_free = root
+        .get("is_free_tier")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let mut windows = Vec::new();
+    let summary = if let Some(lim) = limit.filter(|l| *l > 0.0) {
+        let pct = ((usage / lim) * 100.0).clamp(0.0, 100.0);
+        let rem = remaining.unwrap_or((lim - usage).max(0.0));
+        windows.push(AiQuotaWindow {
+            label: "OpenRouter 额度".into(),
+            used_percent: Some((pct * 10.0).round() / 10.0),
+            value_text: format!("已用 ${usage:.2} / ${lim:.2}（剩余 ${rem:.2}）"),
+            reset_at: None,
+        });
+        format!("已用 ${usage:.2} / ${lim:.2}（剩余 ${rem:.2}）")
+    } else {
+        windows.push(AiQuotaWindow {
+            label: "OpenRouter 累计用量".into(),
+            used_percent: None,
+            value_text: format!(
+                "已用 ${usage:.4}{}",
+                if is_free { " · 免费层" } else { " · 无上限 Key" }
+            ),
+            reset_at: None,
+        });
+        format!("累计已用 ${usage:.4}")
+    };
+    AiQuotaInfo {
+        supported: true,
+        provider_label: "OpenRouter".into(),
+        summary,
+        windows,
+        note: None,
+    }
+}
+
+fn origin_of(url: &str) -> String {
+    reqwest::Url::parse(url)
+        .ok()
+        .map(|u| u.origin().ascii_serialization())
+        .unwrap_or_else(|| url.trim_end_matches('/').to_string())
+}
+
+/// 查询当前 AI 订阅 / 渠道的额度或余额信息（仅对提供官方 API 的服务发起请求）。
+pub async fn fetch_quota(config: &AIConfig) -> Result<AiQuotaInfo, ProviderError> {
+    if config.api_key.trim().is_empty() {
+        return Err(ProviderError::MissingApiKey);
+    }
+    let base = config.base_url.trim().trim_end_matches('/');
+    let lower = base.to_lowercase();
+    let client = http_client();
+
+    if lower.contains("opencode.ai/zen/go") || lower.contains("opencode.ai/go") {
+        let url = "https://opencode.ai/zen/go/v1/usage";
+        let res = client.get(url).bearer_auth(&config.api_key).send().await?;
+        if !res.status().is_success() {
+            let status = res.status();
+            let txt = res.text().await.unwrap_or_default();
+            return Err(api_error(status, &txt, config));
+        }
+        let data: Value = res.json().await?;
+        return Ok(parse_opencode_go_usage(&data));
+    }
+
+    if lower.contains("api.deepseek.com") {
+        let url = "https://api.deepseek.com/user/balance";
+        let res = client.get(url).bearer_auth(&config.api_key).send().await?;
+        if !res.status().is_success() {
+            let status = res.status();
+            let txt = res.text().await.unwrap_or_default();
+            return Err(api_error(status, &txt, config));
+        }
+        let data: Value = res.json().await?;
+        return Ok(parse_deepseek_balance(&data));
+    }
+
+    if lower.contains("openrouter.ai") {
+        let url = "https://openrouter.ai/api/v1/key";
+        let res = client.get(url).bearer_auth(&config.api_key).send().await?;
+        if !res.status().is_success() {
+            let status = res.status();
+            let txt = res.text().await.unwrap_or_default();
+            return Err(api_error(status, &txt, config));
+        }
+        let data: Value = res.json().await?;
+        return Ok(parse_openrouter_key(&data));
+    }
+
+    if lower.contains("api.moonshot.cn") || lower.contains("api.moonshot.ai") {
+        let url = format!("{}/v1/users/me/balance", origin_of(base));
+        let res = client.get(&url).bearer_auth(&config.api_key).send().await?;
+        if !res.status().is_success() {
+            let status = res.status();
+            let txt = res.text().await.unwrap_or_default();
+            return Err(api_error(status, &txt, config));
+        }
+        let data: Value = res.json().await?;
+        let root = data.get("data").unwrap_or(&data);
+        let avail = num_at(root, &["available_balance"]).unwrap_or(0.0);
+        let cash = num_at(root, &["cash_balance"]).unwrap_or(0.0);
+        let voucher = num_at(root, &["voucher_balance"]).unwrap_or(0.0);
+        let sym = if lower.contains(".ai") { "$" } else { "¥" };
+        return Ok(AiQuotaInfo {
+            supported: true,
+            provider_label: "Moonshot (Kimi)".into(),
+            summary: format!("可用余额 {sym}{avail:.2}"),
+            windows: vec![AiQuotaWindow {
+                label: "Kimi 账户余额".into(),
+                used_percent: None,
+                value_text: format!("{sym}{avail:.2}（现金 {sym}{cash:.2} + 代金券 {sym}{voucher:.2}）"),
+                reset_at: None,
+            }],
+            note: None,
+        });
+    }
+
+    if lower.contains("siliconflow.") {
+        let url = format!("{}/v1/user/info", origin_of(base));
+        let res = client.get(&url).bearer_auth(&config.api_key).send().await?;
+        if !res.status().is_success() {
+            let status = res.status();
+            let txt = res.text().await.unwrap_or_default();
+            return Err(api_error(status, &txt, config));
+        }
+        let data: Value = res.json().await?;
+        let root = data.get("data").unwrap_or(&data);
+        let total = num_at(root, &["totalBalance", "balance"]).unwrap_or(0.0);
+        let charge = num_at(root, &["chargeBalance"]).unwrap_or(0.0);
+        return Ok(AiQuotaInfo {
+            supported: true,
+            provider_label: "硅基流动".into(),
+            summary: format!("总余额 ¥{total:.2}"),
+            windows: vec![AiQuotaWindow {
+                label: "硅基流动余额".into(),
+                used_percent: None,
+                value_text: format!("总余额 ¥{total:.2}（充值余额 ¥{charge:.2}）"),
+                reset_at: None,
+            }],
+            note: None,
+        });
+    }
+
+    Ok(AiQuotaInfo {
+        supported: false,
+        provider_label: config.provider.clone(),
+        summary: "该渠道未公开 API 额度查询接口".into(),
+        windows: Vec::new(),
+        note: Some("当前自动支持 OpenCode Go、DeepSeek、OpenRouter、Moonshot (Kimi)、硅基流动的额度同步；其他订阅请在服务商控制台查看。".into()),
+    })
+}
+
 #[cfg(test)]
 mod error_tests {
     use super::*;
@@ -602,5 +1018,36 @@ mod error_tests {
             assert!(!error.contains("test-secret"));
             assert!(!error.contains("test...value"));
         }
+    }
+
+    #[test]
+    fn parses_opencode_go_usage_and_drops_zero_reset_placeholder() {
+        let raw = json!({
+            "rolling": { "percent": 0, "resetsAt": "2026-12-01T05:00:00Z" },
+            "weekly": { "percent": 34.5, "resetsAt": "2026-12-07T00:00:00Z" },
+            "monthly": { "used": 20, "limit": 80, "resetsAt": "2027-01-01T00:00:00Z" }
+        });
+        let info = parse_opencode_go_usage(&raw);
+        assert!(info.supported);
+        assert_eq!(info.windows.len(), 3);
+        assert!(info.windows[0].reset_at.is_none());
+        assert_eq!(info.windows[1].used_percent, Some(34.5));
+        assert_eq!(info.windows[2].used_percent, Some(25.0));
+        assert!(info.summary.contains("周 已用 35%"));
+    }
+
+    #[test]
+    fn parses_deepseek_and_openrouter_quotas() {
+        let ds = parse_deepseek_balance(&json!({
+            "is_available": true,
+            "balance_infos": [{ "currency": "CNY", "total_balance": "18.50", "granted_balance": "8.50", "topped_up_balance": "10.00" }]
+        }));
+        assert!(ds.summary.contains("¥18.50"));
+
+        let or = parse_openrouter_key(&json!({
+            "data": { "usage": 2.5, "limit": 10.0, "limit_remaining": 7.5 }
+        }));
+        assert!(or.summary.contains("$2.50 / $10.00"));
+        assert_eq!(or.windows[0].used_percent, Some(25.0));
     }
 }

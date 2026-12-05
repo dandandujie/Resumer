@@ -83,6 +83,55 @@ export const CHANNEL_PRESETS: Array<
     builtin: true,
   },
   {
+    name: 'OpenAI Codex (Responses)',
+    provider: 'openai',
+    baseURL: 'https://api.openai.com/v1',
+    model: 'gpt-5.3-codex',
+    builtin: true,
+  },
+  {
+    name: 'OpenCode Go',
+    provider: 'openai',
+    baseURL: 'https://opencode.ai/zen/go/v1',
+    model: 'deepseek-v4-pro',
+    builtin: true,
+  },
+  {
+    name: 'OpenCode Zen',
+    provider: 'openai',
+    baseURL: 'https://opencode.ai/zen/v1',
+    model: 'deepseek-v4-pro',
+    builtin: true,
+  },
+  {
+    name: 'OpenRouter',
+    provider: 'openai',
+    baseURL: 'https://openrouter.ai/api/v1',
+    model: 'anthropic/claude-sonnet-4',
+    builtin: true,
+  },
+  {
+    name: '智谱 Coding Plan (GLM)',
+    provider: 'openai',
+    baseURL: 'https://open.bigmodel.cn/api/coding/paas/v4',
+    model: 'glm-5',
+    builtin: true,
+  },
+  {
+    name: 'MiniMax Coding Plan',
+    provider: 'openai',
+    baseURL: 'https://api.minimaxi.com/v1',
+    model: 'MiniMax-M2.5',
+    builtin: true,
+  },
+  {
+    name: '硅基流动 (SiliconFlow)',
+    provider: 'openai',
+    baseURL: 'https://api.siliconflow.cn/v1',
+    model: 'deepseek-ai/DeepSeek-V3',
+    builtin: true,
+  },
+  {
     name: '智谱 (Zhipu GLM)',
     provider: 'openai',
     baseURL: 'https://open.bigmodel.cn/api/paas/v4',
@@ -265,6 +314,28 @@ function loadOrSeedChannels(): {
       } else if (c.model && !c.models.includes(c.model)) {
         c.models.push(c.model);
         mutated = true;
+      }
+    }
+    // 升级老配置时一次性补充 OpenCode Go 等新订阅预设（不改动已有 Key；若用户后续删除不会重复添加）
+    const SUB_SEED_FLAG = 'resumer_sub_presets_seeded_v2';
+    if (!localStorage.getItem(SUB_SEED_FLAG)) {
+      const existingHosts = new Set(stored.map((c) => normHost(c.baseURL)));
+      for (const preset of CHANNEL_PRESETS) {
+        if (!existingHosts.has(normHost(preset.baseURL))) {
+          stored.push({
+            id: genChannelId(),
+            apiKey: '',
+            models: preset.model ? [preset.model] : [],
+            ...preset,
+          });
+          existingHosts.add(normHost(preset.baseURL));
+          mutated = true;
+        }
+      }
+      try {
+        localStorage.setItem(SUB_SEED_FLAG, '1');
+      } catch {
+        /* ignore */
       }
     }
     if (mutated) saveChannels(stored);

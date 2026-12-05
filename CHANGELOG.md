@@ -1,5 +1,12 @@
 # 更新记录
 
+## 未发布 — 2026-12-04
+
+- **知识库全面转向 SAG-Wiki 架构**：在 `crates/resumer-core` 原生实现 [Zleap-AI/SAG-Wiki](https://github.com/Zleap-AI/SAG-Wiki) 引擎（迁移 `023_sag_wiki.sql`），零 LLM 预编译、零向量嵌入直接挂载本地文件夹，SQLite 记录 Markdown 标题路径、精确行号与中英双语 FTS5 索引；支持无 Key 极速检索、`@` 文件限定引用问答与带行号高亮原文溯源，全链路 AI 检索统一接入并移除旧 Karpathy 编译/维护流程。
+- **零表单求职同步与 Ocyss/boss-helper 对接**：新增本机自动检测开源插件 [Ocyss/boss-helper](https://github.com/Ocyss/boss-helper)（已安装可只读同步本地扩展存储或导入 JSON/CSV，未安装提供官方安装引导）；新增多模态截图/文本一键入库、纯本机只读 IMAP 招聘邮件同步（自动匹配归并已有投递与面试安排），以及导出弹窗可选开启的「导出后顺手记一条投递」。
+- **AI 订阅与额度同步**：新增 OpenCode Go、OpenCode Zen、OpenAI Codex (Responses)、OpenRouter、智谱 Coding Plan、MiniMax Coding Plan、硅基流动预设；支持 OpenCode Go（5h/周/月窗口）、DeepSeek、OpenRouter、Moonshot (Kimi) 与硅基流动的订阅额度/余额简要同步显示。
+- **UI 与导出体验打磨**：重构编辑器标签芯片与排版设置页，修复技能特长预览过大空隙，并将 macOS 系统不可嵌入 CJK 字体在 PDF 导出时自动映射为内置 WOFF2 字体，解决 WPS 打开编辑 PDF 时 Type3 乱码字体名问题。
+
 ## 未发布 — 2026-11-25
 
 - 应用从 Tauri 2 + React 迁到 nsh（`v0.7.2`）：界面改为原生控件（`nsh/`），业务命令全部移入与宿主无关的核心 `crates/resumer-core`；功能、界面与设计基线 v2.0 保持不变。简历纸张仍由同一份 HTML 模板排版，预览与导出共用。

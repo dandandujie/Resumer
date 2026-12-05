@@ -1,117 +1,60 @@
-import { cleanup, signal, Text, View } from "nsh";
+import { signal, View } from "nsh";
 import * as api from "../../lib/api";
-import { listen } from "../../lib/native";
-import { useKnowledgeStore } from "../../stores/knowledge-store";
-import { useSettingsStore } from "../../stores/settings-store";
-import { useUIStore } from "../../stores/ui-store";
-import { hasUnsaved, useUnsavedStore } from "../../stores/unsaved-store";
 import { Button, Segments } from "../../ui/Button";
-import { Icon } from "../../ui/Icon";
 import { Eyebrow, PageDescription, PageTitle } from "../../ui/Page";
-import { toast } from "../../ui/Toast";
 import { PracticeReviewBoard } from "../practice/Reviews";
 import { AudioWorkbench } from "./AudioWorkbench";
-import { KnowledgeDraftDialog } from "./DraftDialog";
-import { KnowledgeDraftMenu } from "./DraftMenu";
 import { Library, type LibraryKind } from "./Library";
-import { Wiki } from "./Wiki";
+import { SagWorkspace } from "./SagWorkspace";
 
-type KnowledgeView = "library" | "wiki" | "review";
-interface Progress {
-  stage: string;
-  source: string;
-  done: number;
-  total: number;
-}
+type KnowledgeView = "sag" | "library" | "review";
 
-/** 知识库：资料集（原始资料与 Skill）、求职 Wiki 与待复习三个视图。 */
+/**
+ * 知识库（SAG-Wiki 架构）：
+ * - SAG 知识库：直接挂载本地文件夹，零 LLM 预编译极速索引，支持 @ 指定文件引用问答与精确行号溯源
+ * - 资料与技能：保留按主题归档的原始资料集、录音转写与 Skill 技能管理
+ * - 待复习：保留面试练习复盘的待补清单
+ */
 export function Knowledge() {
-  const view = signal<KnowledgeView>(useKnowledgeStore.getState().pendingOpen ? "wiki" : "library");
+  const view = signal<KnowledgeView>("sag");
   const kind = signal<LibraryKind>("document");
   const hasCollections = signal(false);
   const createRequest = signal(0);
-  const draft = signal<api.KnowledgeDraft | null>(null);
   const audio = signal<api.LibraryAsset | null>(null);
   const revision = signal(0);
-  const task = signal("");
-  const progress = signal<Progress | null>(null);
   const bump = () => revision.update((value) => value + 1);
-
-  let unlisten: (() => void) | undefined;
-  void listen<Progress>("knowledge-progress", ({ payload }) => progress.set(payload)).then((stop) => (unlisten = stop));
-  cleanup(() => unlisten?.());
-
-  /** 让 AI 生成一份待采纳的知识更新；同一时间只跑一个。 */
-  const runKnowledge = async (label: string, work: () => Promise<api.KnowledgeDraft>) => {
-    if (task()) return;
-    const settings = useSettingsStore.getState();
-    if (!(settings.aiApiKey.trim() && settings.aiBaseURL.trim())) {
-      useUIStore.getState().setSettingsTab("ai");
-      return useUIStore.getState().openModal("settings");
-    }
-    task.set(label);
-    progress.set(null);
-    try {
-      draft.set(await work());
-      toast.success("知识更新建议已保存在「待采纳」中");
-      bump();
-    } catch (cause) {
-      toast.error(String((cause as Error)?.message || cause));
-    } finally {
-      task.set("");
-      progress.set(null);
-    }
-  };
-  /** 离开 Wiki 前，未保存的笔记草稿先确认。 */
-  const switchView = (next: KnowledgeView) => (next !== "wiki" && hasUnsaved() ? useUnsavedStore.getState().ask(() => view.set(next)) : view.set(next));
-  const addSource = () => {
-    const open = () => {
-      view.set("library");
-      kind.set("document");
-      createRequest.update((value) => value + 1);
-    };
-    if (hasUnsaved()) useUnsavedStore.getState().ask(open);
-    else open();
-  };
 
   return (
     <View testID="knowledge" class="min-h-0 flex-1 px-6 pt-3.5 pb-[22px]">
-      <If when={view() === "library"}>
-        <View class="mb-4 shrink-0 flex-row flex-wrap items-end justify-between gap-3.5">
-          <View>
-            <Eyebrow>KNOWLEDGE</Eyebrow>
-            <PageTitle>知识库</PageTitle>
-            <PageDescription>按主题整理资料，用标签串联每一次准备。</PageDescription>
-          </View>
-          <View class="flex-row flex-wrap items-center gap-1.5">
-            <KnowledgeDraftMenu revision={revision()} onSelect={draft.set} />
-            <If when={hasCollections()}>
-              <Button variant="primary" size="sm" icon="plus" onPress={() => createRequest.update((value) => value + 1)}>
-                {kind() === "skill" ? "上传 Skill" : "新建资料集"}
-              </Button>
-            </If>
-          </View>
+      <View class="mb-4 shrink-0 flex-row flex-wrap items-end justify-between gap-3.5">
+        <View>
+          <Eyebrow>KNOWLEDGE · SAG-WIKI</Eyebrow>
+          <PageTitle>知识库</PageTitle>
+          <PageDescription>
+            {view() === "sag"
+              ? "直接挂载本地文件夹，零预编译极速原文索引，每次回答均可溯源到精确行号。"
+              : view() === "library"
+                ? "按主题收纳原始文件、录音转写与可启停的 Skill 技能。"
+                : "面试练习中沉淀下来的待复习与待补清单。"}
+          </PageDescription>
         </View>
-      </If>
-      <If when={task()}>
-        <View class="mb-3 shrink-0 flex-row items-center gap-2 rounded-md bg-app-surface p-3">
-          <Icon name="loaderCircle" size={16} color="app-text" />
-          <Text class="text-xs text-app-text">{task()}</Text>
-          <If when={progress()}>
-            <Text class="min-w-0 shrink truncate text-xs text-app-text-muted">{`${progress()?.source} · ${(progress()?.done ?? 0) + 1}/${progress()?.total}`}</Text>
-          </If>
-        </View>
-      </If>
-      <View class={`shrink-0 flex-row flex-wrap items-center justify-between gap-2.5 ${view() === "wiki" ? "mb-2" : "mb-4"}`}>
+        <If when={view() === "library" && hasCollections()}>
+          <Button variant="primary" size="sm" icon="plus" onPress={() => createRequest.update((value) => value + 1)}>
+            {kind() === "skill" ? "上传 Skill" : "新建资料集"}
+          </Button>
+        </If>
+      </View>
+
+      <View class="mb-4 shrink-0 flex-row flex-wrap items-center justify-between gap-2.5">
         <Segments
           label="知识库视图"
           value={view()}
           options={[
-            { value: "library", label: "资料集" },
-            { value: "wiki", label: "求职 Wiki" },
+            { value: "sag", label: "SAG 知识库" },
+            { value: "library", label: "资料与技能" },
             { value: "review", label: "待复习" },
           ]}
-          onChange={switchView}
+          onChange={view.set}
         />
         <If when={view() === "library"}>
           <Segments
@@ -124,48 +67,24 @@ export function Knowledge() {
             onChange={kind.set}
           />
         </If>
-        <If when={view() === "wiki"}>
-          <KnowledgeDraftMenu revision={revision()} onSelect={draft.set} />
-        </If>
       </View>
+
+      <If when={view() === "sag"}>
+        <SagWorkspace />
+      </If>
       <If when={view() === "review"}>
         <PracticeReviewBoard />
-      </If>
-      <If when={view() === "wiki"}>
-        <Wiki onChange={bump} onAddSource={addSource} />
       </If>
       <If when={view() === "library"}>
         <Library
           kind={kind()}
           createRequest={createRequest()}
-          task={task()}
           revision={revision()}
           onCollections={hasCollections.set}
-          onCompile={(label, id) => void runKnowledge(label, () => api.knowledgeCompilePrepare(id))}
           onAudio={audio.set}
-          onOpenWiki={() => view.set("wiki")}
         />
       </If>
-      <If when={draft()}>
-        {(current) => (
-          <Each of={[current().id]}>
-            {() => (
-              <KnowledgeDraftDialog
-                draft={current()}
-                onClose={() => {
-                  draft.set(null);
-                  bump();
-                }}
-                onApplied={() => {
-                  bump();
-                  void useKnowledgeStore.getState().load();
-                }}
-                onNext={draft.set}
-              />
-            )}
-          </Each>
-        )}
-      </If>
+
       <If when={audio()}>
         {(asset) => (
           <Each of={[asset().id]}>
@@ -174,9 +93,8 @@ export function Knowledge() {
                 asset={asset()}
                 onClose={() => audio.set(null)}
                 onChanged={bump}
-                onDraft={(value) => {
+                onDraft={() => {
                   audio.set(null);
-                  draft.set(value);
                   bump();
                 }}
               />
